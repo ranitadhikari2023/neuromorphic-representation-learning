@@ -1,0 +1,77 @@
+# ==============================================================================
+# .gitignore — Neuromorphic Representation Learning
+# ==============================================================================
+
+# Virtual environments & Python caches
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment variables & local secrets / credentials
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+*.p12
+*credentials*.json
+*secret*.json
+.secrets/
+inrc_token*
+spinncloud_token*
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Experiment tracking & generated run artifacts
+mlruns/
+mlartifacts/
+mlflow.db
+wandb/
+experiments/*
+!experiments/.gitkeep
+!experiments/README.md
+results/*
+!results/.gitkeep
+!results/README.md
+
+# Datasets, cached downloads, and large binary checkpoints
+data/
+datasets/
+tonic_cache/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.hdf5
+*.npz
+*.npy
+*.aedat
+*.aedat4
+
+# OS, Editor, and Temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/

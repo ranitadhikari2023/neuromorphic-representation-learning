@@ -1,0 +1,42 @@
+# ==============================================================================
+# Core Python Dependencies — Neuromorphic Representation Learning (Phase 0)
+# Target Python: 3.11 (recommended) | 3.10 (verified local fallback)
+# Note: Install CUDA-enabled PyTorch BEFORE running `pip install -r requirements.txt`
+#       on NVIDIA GPU workstations:
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+# ==============================================================================
+
+# Deep Learning Core (install CUDA wheel from PyTorch index first when GPU available)
+torch>=2.2.0,<2.7.0
+torchvision>=0.17.0
+torchaudio>=2.2.0
+
+# Scientific Computing & Data Analysis
+numpy>=1.26.0,<2.3.0
+scipy>=1.11.0
+pandas>=2.1.0
+scikit-learn>=1.4.0
+
+# Visualization
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# Interactive Research Environment
+jupyterlab>=4.1.0
+ipykernel>=6.29.0
+
+# Neuromorphic Primary Framework & Event Data Loading
+snntorch>=0.9.1
+tonic>=1.4.3
+
+# Neuromorphic Interoperability & Benchmarking (Algorithm Track)
+nir>=1.0.4
+nirtorch>=1.0.2
+neurobench>=2.0.0
+
+# Experiment Tracking & Configuration Management
+mlflow>=2.14.0
+pyyaml>=6.0.1
+pydantic>=2.6.0
+python-dotenv>=1.0.1
+tqdm>=4.66.0

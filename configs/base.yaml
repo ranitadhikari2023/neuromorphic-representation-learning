@@ -1,0 +1,27 @@
+# ==============================================================================
+# Base Reproducibility & Experiment Convention Template (Phase 0)
+# No model training or Phase 1 pipelines are configured here.
+# ==============================================================================
+
+project:
+  name: neuromorphic-representation-learning
+  phase: phase-0
+  experiment_naming: "{phase}_{stream}_{dataset}_{backbone}_{seed}_{timestamp}"
+
+reproducibility:
+  seed: 42
+  seed_sweep_minimum: 3
+  deterministic_cudnn: true
+  warn_only_deterministic_ops: true
+
+paths:
+  data_root: "${NRL_DATA_DIR:-D:/neuromorphic-representation-learning/data}"
+  experiments_dir: "${NRL_EXPERIMENTS_DIR:-D:/neuromorphic-representation-learning/experiments}"
+  results_dir: "${NRL_RESULTS_DIR:-D:/neuromorphic-representation-learning/results}"
+
+tracking:
+  backend: mlflow
+  tracking_uri: "${MLFLOW_TRACKING_URI:-file:///D:/neuromorphic-representation-learning/mlruns}"
+  experiment_name: "neuromorphic-representation-learning"
+  log_git_commit: true
+  log_pip_freeze: true

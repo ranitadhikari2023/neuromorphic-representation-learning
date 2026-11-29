@@ -1,0 +1,85 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuromorphic-representation-learning"
+version = "0.1.0.dev0"
+description = "Research codebase for spatio-temporal spike tokenisation, neuromorphic sequence modelling, and hardware co-design (Phase 0 foundations)."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+authors = [
+    { name = "Ranit Adhikari" },
+]
+keywords = [
+    "neuromorphic-computing",
+    "spiking-neural-networks",
+    "representation-learning",
+    "state-space-models",
+    "spinnaker2",
+    "loihi2",
+]
+dependencies = [
+    "torch>=2.2.0,<2.7.0",
+    "numpy>=1.26.0,<2.3.0",
+    "scipy>=1.11.0",
+    "pandas>=2.1.0",
+    "scikit-learn>=1.4.0",
+    "matplotlib>=3.8.0",
+    "seaborn>=0.13.0",
+    "snntorch>=0.9.1",
+    "tonic>=1.4.3",
+    "mlflow>=2.14.0",
+    "pyyaml>=6.0.1",
+    "pydantic>=2.6.0",
+    "python-dotenv>=1.0.1",
+    "tqdm>=4.66.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+    "types-PyYAML>=6.0.12",
+    "pre-commit>=3.7.0",
+]
+notebooks = [
+    "jupyterlab>=4.1.0",
+    "ipykernel>=6.29.0",
+]
+benchmarks = [
+    "nir>=1.0.4",
+    "nirtorch>=1.0.2",
+    "neurobench>=2.0.0",
+]
+# Optional alternative SNN frameworks (kept separate from primary snnTorch stack)
+spikingjelly = [
+    "spikingjelly>=0.0.0.0.14",
+]
+norse = [
+    "norse>=1.1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
