@@ -1,0 +1,17 @@
+base_config: ../../base.yaml
+
+project:
+  phase: phase-1
+  stream: baseline
+
+dataset:
+  name: sequential_mnist
+  batch_size: 64
+  eval_batch_size: 128
+  val_fraction: 0.1
+  download: false
+  permuted: false
+  window_size: null
+  window_stride: null
+  num_workers: 0
+  pin_memory: false

@@ -1,0 +1,16 @@
+model:
+  architecture: gru
+  hidden_dim: 128
+  num_layers: 2
+  dropout: 0.1
+  bidirectional: false
+  pooling: last
+  input_proj_dim: null
+
+training:
+  optimizer: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 10
+  grad_clip_norm: 1.0
+  device: auto

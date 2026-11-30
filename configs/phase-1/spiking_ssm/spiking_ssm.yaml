@@ -1,0 +1,17 @@
+model:
+  architecture: spiking_ssm
+  d_model: 128
+  d_state: 64
+  num_layers: 2
+  neuron_type: sdn
+  dropout: 0.1
+  bidirectional: false
+  pooling: mean
+
+training:
+  optimizer: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 10
+  grad_clip_norm: 1.0
+  device: auto

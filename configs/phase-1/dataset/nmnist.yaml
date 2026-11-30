@@ -1,0 +1,19 @@
+base_config: ../../base.yaml
+
+project:
+  phase: phase-1
+  stream: baseline
+
+dataset:
+  name: nmnist
+  batch_size: 32
+  eval_batch_size: 64
+  val_fraction: 0.1
+  n_time_bins: 30
+  time_window: null
+  first_saccade_only: true
+  stabilize: false
+  normalize: binary
+  flatten: true
+  num_workers: 0
+  pin_memory: false

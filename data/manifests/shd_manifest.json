@@ -1,0 +1,77 @@
+{
+  "generated_at_utc": "2026-11-30T09:26:17.786048+00:00",
+  "dataset": {
+    "name": "shd",
+    "modality": "spiking_audio",
+    "source": "Zenke Lab / Tonic.datasets.SHD (Cramer et al., 2020)",
+    "license_name": "CC BY 4.0",
+    "version": "tonic-1.7.0",
+    "num_classes": 20,
+    "input_shape": [
+      100,
+      700
+    ],
+    "sensor_resolution": [
+      700,
+      1,
+      1
+    ],
+    "representation": "Tonic.ToFrame(sensor_size=(700, 1, 1), n_time_bins=100, merge_polarities=False, normalize=binary)",
+    "timestamp_handling": "Native microsecond cochlear spike timestamps (us); binned into fixed frames for Phase 1 baselines",
+    "polarity_handling": "Single cochlear spike polarity channel (p=1)",
+    "temporal_preprocessing": "Tonic.ToFrame(sensor_size=(700, 1, 1), n_time_bins=100, merge_polarities=False, normalize=binary)",
+    "sequence_length_summary": "T=100 frames (700 channels)",
+    "train_size": 7340,
+    "val_size": 816,
+    "test_size": 2264,
+    "class_distribution": {
+      "0": 406,
+      "1": 401,
+      "2": 404,
+      "3": 407,
+      "4": 393,
+      "5": 399,
+      "6": 400,
+      "7": 400,
+      "8": 395,
+      "9": 406,
+      "10": 411,
+      "11": 412,
+      "12": 412,
+      "13": 413,
+      "14": 418,
+      "15": 421,
+      "16": 415,
+      "17": 412,
+      "18": 410,
+      "19": 421
+    },
+    "checksums_sha256": {
+      "shd_test.h5": "47d8621a092cb483bea9448a93c0a3375a6726d370045090c2f7a77f70f95df3",
+      "shd_train.h5": "2bddb4bd46732f09982b7d1631b7c29c19853c73d3d240e3eb32bba909bdd6c1",
+      "shd_test.h5.zip": "f50b1d1f614ed84ff92f34aa771c33b237944722455b52ce1ccd2eac7903812c",
+      "shd_train.h5.zip": "d21bf17b71bededa52cc9134717b2bfee25dc4a99a94c1807be9a3c4f9697dc4"
+    },
+    "checksums_md5": {
+      "shd_test.h5": "207ad1295a0ab611e22d1734989c254e",
+      "shd_train.h5": "8e9877c85f29a28dd353ea6a54402667",
+      "shd_test.h5.zip": "1503a5064faa34311c398fb0a1ed0a6f",
+      "shd_train.h5.zip": "f3252aeb598ac776c1b526422d90eecb"
+    },
+    "notes": "Official Tonic MD5s: train=f3252aeb598ac776c1b526422d90eecb, test=1503a5064faa34311c398fb0a1ed0a6f"
+  },
+  "extra": {
+    "verified_train_batch_shape": [
+      32,
+      100,
+      700
+    ],
+    "verified_targets_shape": [
+      32
+    ],
+    "verified_lengths_range": [
+      100,
+      100
+    ]
+  }
+}

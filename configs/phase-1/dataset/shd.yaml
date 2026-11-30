@@ -1,0 +1,17 @@
+base_config: ../../base.yaml
+
+project:
+  phase: phase-1
+  stream: baseline
+
+dataset:
+  name: shd
+  batch_size: 32
+  eval_batch_size: 64
+  val_fraction: 0.1
+  n_time_bins: 100
+  time_window: null
+  normalize: binary
+  use_disk_cache: true
+  num_workers: 0
+  pin_memory: false

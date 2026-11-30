@@ -1,7 +1,7 @@
-"""Neuromorphic Representation Learning research package.
+"""Neuromorphic Representation Learning research package."""
 
-Phase 0 placeholder package metadata only; research algorithms and pipelines
-are intentionally deferred to Phase 1+.
-"""
+from __future__ import annotations
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.2.0.dev0"
+
+__all__ = ["__version__"]

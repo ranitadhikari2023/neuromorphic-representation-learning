@@ -1,0 +1,20 @@
+base_config: ../../base.yaml
+
+project:
+  phase: phase-1
+  stream: pilot
+
+dataset:
+  name: sequential_mnist
+  batch_size: 64
+  eval_batch_size: 128
+  val_fraction: 0.1
+  download: false
+  permuted: false
+  window_size: 7
+  window_stride: 7
+  max_train_samples: 6000
+  max_val_samples: 1000
+  max_test_samples: 2000
+  num_workers: 0
+  pin_memory: false

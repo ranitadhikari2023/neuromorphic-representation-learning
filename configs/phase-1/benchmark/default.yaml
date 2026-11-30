@@ -1,0 +1,10 @@
+benchmark:
+  warmup_iters: 5
+  timed_iters: 15
+  neurobench_max_batches: null
+  quantization_max_batches: null
+
+seeds:
+  - 42
+  - 43
+  - 44

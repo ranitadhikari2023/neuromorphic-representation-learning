@@ -1,0 +1,15 @@
+base_config: ../../base.yaml
+
+project:
+  phase: phase-1
+  stream: baseline
+
+dataset:
+  name: lra_scifar
+  batch_size: 32
+  eval_batch_size: 64
+  val_fraction: 0.1
+  download: false
+  grayscale: true
+  num_workers: 0
+  pin_memory: false

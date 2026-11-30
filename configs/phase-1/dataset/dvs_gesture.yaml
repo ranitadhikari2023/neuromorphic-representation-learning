@@ -1,0 +1,18 @@
+base_config: ../../base.yaml
+
+project:
+  phase: phase-1
+  stream: baseline
+
+dataset:
+  name: dvs_gesture
+  batch_size: 16
+  eval_batch_size: 32
+  val_fraction: 0.1
+  n_time_bins: 60
+  time_window: null
+  spatial_factor: 0.25
+  normalize: binary
+  flatten: true
+  num_workers: 0
+  pin_memory: false

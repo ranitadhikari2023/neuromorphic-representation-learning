@@ -49,9 +49,22 @@ results/*
 !results/README.md
 
 # Datasets, cached downloads, and large binary checkpoints
-data/
-datasets/
+/data/raw/
+/data/processed/
+/data/cache/
+/data/downloads/
+/datasets/
 tonic_cache/
+
+# Preserve dataset manifests and metadata
+!data/manifests/
+!data/manifests/**
+
+# Source-code dataset modules
+!src/neuromorphic_learning/data/
+!src/neuromorphic_learning/data/**
+
+# Model checkpoints and binary artifacts
 *.pt
 *.pth
 *.ckpt
@@ -75,3 +88,7 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Always exclude generated Python bytecode
+**/__pycache__/
+*.py[cod]
