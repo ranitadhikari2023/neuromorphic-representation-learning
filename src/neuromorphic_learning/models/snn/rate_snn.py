@@ -21,7 +21,7 @@ import torch
 import torch.nn as nn
 from snntorch import spikegen, surrogate
 
-from neuromorphic_learning.models.base import BaseSequenceModel, ModelOutput
+from neuromorphic_learning.models.base import BaseSequenceModel, ModelOutput, pool_sequence
 
 
 def _resolve_surrogate(name: str, slope: float = 25.0):
@@ -173,6 +173,7 @@ class RateCodedSNN(BaseSequenceModel):
     """Rate-coded multi-layer LIF SNN baseline built on snnTorch."""
 
     model_family = "snn_rate"
+    baseline_role = "sparse_operation_reference"
 
     def __init__(
         self,
@@ -230,13 +231,12 @@ class RateCodedSNN(BaseSequenceModel):
             prob_mapping=self.prob_mapping,
         )
 
-    def forward_with_stats(
+    def _run_sequence(
         self,
         x: torch.Tensor,
-        lengths: torch.Tensor | None = None,
-    ) -> ModelOutput:
+    ) -> tuple[torch.Tensor, list[list[torch.Tensor]], torch.Tensor, torch.Tensor]:
         spk_in = self.encode_inputs(x)
-        bsz, t_steps, _ = spk_in.shape
+        t_steps = spk_in.shape[1]
         self.core.reset()
 
         n_hidden = len(self.core.lifs)
@@ -253,6 +253,32 @@ class RateCodedSNN(BaseSequenceModel):
 
         out_spk_seq = torch.stack(out_spk_rec, dim=1)  # (B, T_steps, C)
         out_mem_seq = torch.stack(out_mem_rec, dim=1)  # (B, T_steps, C)
+        return spk_in, hidden_rec, out_spk_seq, out_mem_seq
+
+    def extract_embeddings(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        """Return length-masked mean spike activity of the final hidden LIF layer."""
+        spk_in, hidden_rec, _out_spk_seq, _out_mem_seq = self._run_sequence(x)
+        t_steps = spk_in.shape[1]
+        last_hidden = torch.stack(hidden_rec[-1], dim=1)  # (B, T_steps, H)
+        eff_lengths = (
+            (lengths * self.num_substeps).clamp(min=1, max=t_steps)
+            if lengths is not None
+            else None
+        )
+        return pool_sequence(last_hidden, lengths=eff_lengths, mode="mean")
+
+    def forward_with_stats(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+    ) -> ModelOutput:
+        spk_in, hidden_rec, out_spk_seq, out_mem_seq = self._run_sequence(x)
+        bsz, t_steps, _ = spk_in.shape
+        n_hidden = len(self.core.lifs)
 
         if lengths is not None:
             eff_lengths = (lengths * self.num_substeps).clamp(min=1, max=t_steps)

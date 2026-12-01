@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
-from typing import Any, Callable, Sequence
+from typing import Any
 
 import numpy as np
 import torch
@@ -101,7 +102,7 @@ def pad_sequence_collate(
     if not batch:
         raise ValueError("Cannot collate an empty batch.")
 
-    raw_seqs, raw_labels = zip(*batch)
+    raw_seqs, raw_labels = zip(*batch, strict=False)
     processed: list[torch.Tensor] = []
     lengths: list[int] = []
 

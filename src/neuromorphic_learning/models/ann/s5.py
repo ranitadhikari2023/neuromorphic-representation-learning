@@ -177,6 +177,7 @@ class S5Baseline(BaseSequenceModel):
     """Configurable stacked S5 sequence classification baseline."""
 
     model_family = "ann_s5"
+    baseline_role = "ann_reference"
 
     def __init__(
         self,
@@ -197,15 +198,22 @@ class S5Baseline(BaseSequenceModel):
         self.norm = nn.LayerNorm(d_model)
         self.classifier = nn.Linear(d_model, num_classes)
 
+    def extract_embeddings(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        h = self.encoder(x)
+        for block in self.blocks:
+            h = block(h)
+        h = self.norm(h)
+        return pool_sequence(h, lengths=lengths, mode=self.pooling)
+
     def forward_with_stats(
         self,
         x: torch.Tensor,
         lengths: torch.Tensor | None = None,
     ) -> ModelOutput:
-        h = self.encoder(x)
-        for block in self.blocks:
-            h = block(h)
-        h = self.norm(h)
-        pooled = pool_sequence(h, lengths=lengths, mode=self.pooling)
+        pooled = self.extract_embeddings(x, lengths=lengths)
         logits = self.classifier(pooled)
         return ModelOutput(logits=logits)

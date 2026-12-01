@@ -12,6 +12,7 @@ class GRUBaseline(BaseSequenceModel):
     """Configurable multi-layer GRU with optional input projection and readout head."""
 
     model_family = "ann_gru"
+    baseline_role = "conventional_sequence_reference"
 
     def __init__(
         self,
@@ -67,11 +68,11 @@ class GRUBaseline(BaseSequenceModel):
         nn.init.xavier_uniform_(self.classifier.weight)
         nn.init.zeros_(self.classifier.bias)
 
-    def forward_with_stats(
+    def _encode_pooled(
         self,
         x: torch.Tensor,
         lengths: torch.Tensor | None = None,
-    ) -> ModelOutput:
+    ) -> torch.Tensor:
         h = self.input_proj(x)
         lengths_cpu: torch.Tensor | None
         if lengths is not None and lengths.device.type != "cpu":
@@ -91,6 +92,20 @@ class GRUBaseline(BaseSequenceModel):
             out, _ = self.gru(h)
 
         pooled = pool_sequence(out, lengths=lengths, mode=self.pooling)
-        pooled = self.dropout(self.norm(pooled))
+        return self.norm(pooled)
+
+    def extract_embeddings(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        return self._encode_pooled(x, lengths=lengths)
+
+    def forward_with_stats(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+    ) -> ModelOutput:
+        pooled = self.dropout(self._encode_pooled(x, lengths=lengths))
         logits = self.classifier(pooled)
         return ModelOutput(logits=logits)

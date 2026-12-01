@@ -11,7 +11,6 @@ import platform
 import sys
 from importlib import metadata
 
-
 MODULES_TO_CHECK = [
     ("numpy", "numpy"),
     ("scipy", "scipy"),

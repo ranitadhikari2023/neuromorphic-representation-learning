@@ -79,12 +79,17 @@ class SpikeStatsAccumulator:
             totals_vec = self._layer_neuron_totals[name]
             n_neurons = int(fired_vec.numel())
             n_silent = int((~fired_vec).sum().item())
+            n_active = max(0, n_neurons - n_silent)
+            mean_spk_sample = float(spk_count / n_samples)
             avg_spk_neuron = float((totals_vec / n_samples).mean().item()) if n_neurons > 0 else 0.0
 
             layer_entry = {
                 "total_spikes": float(spk_count),
+                "mean_spikes_per_sample": mean_spk_sample,
                 "total_neuron_steps": int(el_count),
                 "num_neurons": n_neurons,
+                "active_neurons": n_active,
+                "fraction_active_neurons": float(n_active / max(1, n_neurons)),
                 "average_firing_rate": float(rate),
                 "spike_sparsity": float(sparsity),
                 "average_spikes_per_neuron_per_sample": avg_spk_neuron,
@@ -100,20 +105,38 @@ class SpikeStatsAccumulator:
             total_silent += n_silent
             sum_avg_spikes_per_neuron += float((totals_vec / n_samples).sum().item())
 
+        used_input_fallback = False
         if total_elements == 0:
             # Fallback if only input spikes exist
+            used_input_fallback = True
             for entry in per_layer.values():
                 total_spikes += entry["total_spikes"]
                 total_elements += entry["total_neuron_steps"]
                 total_neurons += entry["num_neurons"]
                 total_silent += int(round(entry["fraction_silent_neurons"] * entry["num_neurons"]))
+                sum_avg_spikes_per_neuron += entry["average_spikes_per_neuron_per_sample"] * entry["num_neurons"]
 
         agg_rate = total_spikes / max(1, total_elements)
-        return {
+        total_active = max(0, total_neurons - total_silent)
+        component_scope = (
+            "input_spikes_only"
+            if used_input_fallback
+            else (
+                "downstream_spiking_layers_excluding_input"
+                if (exclude_input and "input_spikes" in per_layer)
+                else "all_recorded_spiking_layers"
+            )
+        )
+        result: dict[str, Any] = {
             "available": True,
+            "component_scope": component_scope,
             "samples_evaluated": self._samples_seen,
             "total_spikes": float(total_spikes),
+            "mean_spikes_per_sample": float(total_spikes / n_samples),
             "total_neuron_steps": int(total_elements),
+            "total_neurons": int(total_neurons),
+            "active_neurons": int(total_active),
+            "fraction_active_neurons": float(total_active / max(1, total_neurons)),
             "average_firing_rate": float(agg_rate),
             "spike_sparsity": float(1.0 - agg_rate),
             "average_spikes_per_neuron_per_sample": float(
@@ -122,6 +145,9 @@ class SpikeStatsAccumulator:
             "fraction_silent_neurons": float(total_silent / max(1, total_neurons)),
             "per_layer": per_layer,
         }
+        if exclude_input and "input_spikes" in per_layer:
+            result["input_spike_statistics"] = per_layer["input_spikes"]
+        return result
 
 
 @torch.no_grad()

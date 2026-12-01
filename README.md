@@ -1,8 +1,8 @@
 # Neuromorphic Representation Learning
 
 **Research Leads:** Dr Oliver Rhodes and Dr Luca Peres  
-**Current Phase:** Phase 0 — Research Foundations and Environment Setup (Weeks 1–4)  
-**Repository Status:** Phase 0 Documentation, Literature Review, Gap Analysis, Hypotheses, and Infrastructure Prepared (no Phase 1 algorithms or training pipelines implemented).
+**Current Phase:** Phase 1 Completed — Baselines, Metrics & Phase 2 Tokenizer Evaluation Readiness  
+**Repository Status:** Phase 0 foundations and Phase 1 multi-seed baselines, standardized metrics, NeuroBench 2.4.0 integration, and MLflow tracking completed; Phase 2 spatio-temporal tokenizer evaluation protocol and interfaces ready (Phase 2 tokenizer algorithms not yet implemented).
 
 ---
 
@@ -131,3 +131,7 @@ python scripts\check_environment.py
 - [Consolidated Literature Review & Comparison Table](file:///d:/neuromorphic-representation-learning/research/literature-review/README.md)
 - [Reproducibility & Experiment Management Guide](file:///d:/neuromorphic-representation-learning/docs/reproducibility.md)
 - [Phase 0 Completion Report](file:///d:/neuromorphic-representation-learning/docs/phase-0/phase-0-completion-report.md)
+- [Phase 1 Completion Report](file:///d:/neuromorphic-representation-learning/docs/phase-1/phase-1-completion-report.md)
+- [Phase 1 Baseline Architectures & Hierarchy](file:///d:/neuromorphic-representation-learning/docs/phase-1/baseline-architectures.md)
+- [Phase 1 Standardized Metrics & NeuroBench Methodology](file:///d:/neuromorphic-representation-learning/docs/phase-1/metrics-methodology.md)
+- [Phase 2 Benchmark Protocol (Tokenizer Evaluation Readiness)](file:///d:/neuromorphic-representation-learning/docs/phase-2/benchmark-protocol.md)

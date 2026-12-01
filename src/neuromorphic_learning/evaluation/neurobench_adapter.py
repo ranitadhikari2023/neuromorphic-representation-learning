@@ -60,7 +60,12 @@ def check_neurobench_compatibility(model: nn.Module) -> tuple[bool, str]:
     if isinstance(model, RateCodedSNN):
         return True, "Compatible via SNNTorchModel(model.core) with snn.SpikingNeuron & nn.Linear hooks"
     if isinstance(model, GRUBaseline):
-        return True, "Compatible via TorchModel wrapping nn.Linear and nn.GRU (SUPPORTED_LAYERS)"
+        return (
+            True,
+            "Compatible via TorchModel wrapping nn.Linear and nn.GRU (note: NeuroBench 2.4.0 "
+            "single_layer_MACs returns 0 for multi-step nn.GRU and counts only nn.Linear classifier MACs; "
+            "custom analytical SynOps supplements full GRU MAC accounting).",
+        )
     return (
         False,
         f"{type(model).__name__} relies on attention/FFT/complex-SSM layers outside NeuroBench 2.4.0 "
@@ -79,6 +84,7 @@ def run_neurobench_evaluation(
     if not compatible:
         return {
             "neurobench_compatible": False,
+            "measurement_source": "custom_analytical_fallback",
             "compatibility_note": note,
             "supported_tracks": ["custom_framework_fallback"],
         }
@@ -127,6 +133,7 @@ def run_neurobench_evaluation(
 
     return {
         "neurobench_compatible": True,
+        "measurement_source": "official_neurobench_2.4.0",
         "compatibility_note": note,
         "neurobench_version": "2.4.0",
         "samples_evaluated": int(sum(t.shape[0] for t in xs)),

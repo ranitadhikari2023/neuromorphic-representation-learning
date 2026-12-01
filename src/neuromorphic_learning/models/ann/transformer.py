@@ -37,6 +37,7 @@ class TransformerBaseline(BaseSequenceModel):
     """Configurable Transformer Encoder sequence classifier."""
 
     model_family = "ann_transformer"
+    baseline_role = "conventional_sequence_reference"
 
     def __init__(
         self,
@@ -82,11 +83,11 @@ class TransformerBaseline(BaseSequenceModel):
         nn.init.xavier_uniform_(self.classifier.weight)
         nn.init.zeros_(self.classifier.bias)
 
-    def forward_with_stats(
+    def extract_embeddings(
         self,
         x: torch.Tensor,
         lengths: torch.Tensor | None = None,
-    ) -> ModelOutput:
+    ) -> torch.Tensor:
         h = self.in_dropout(self.pos_enc(self.input_proj(x)))
         pad_mask: torch.Tensor | None = None
         if lengths is not None:
@@ -98,6 +99,13 @@ class TransformerBaseline(BaseSequenceModel):
                 >= lengths.unsqueeze(1)
             )
         encoded = self.encoder(h, src_key_padding_mask=pad_mask)
-        pooled = pool_sequence(self.norm(encoded), lengths=lengths, mode=self.pooling)
+        return pool_sequence(self.norm(encoded), lengths=lengths, mode=self.pooling)
+
+    def forward_with_stats(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+    ) -> ModelOutput:
+        pooled = self.extract_embeddings(x, lengths=lengths)
         logits = self.classifier(pooled)
         return ModelOutput(logits=logits)

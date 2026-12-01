@@ -42,6 +42,7 @@ def main() -> int:
         cfg=cfg,
         device=dev,
         checkpoint_path=args.checkpoint,
+        resolved_config_path=args.config,
         output_json_path=args.out,
         enable_mlflow=args.mlflow,
     )

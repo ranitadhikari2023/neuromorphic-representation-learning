@@ -53,6 +53,48 @@ def estimate_operation_energy(
     }
 
 
+def estimate_split_operation_energy(
+    synops_summary: dict[str, Any],
+    cost_model: EnergyCostModel | None = None,
+) -> dict[str, Any]:
+    """Compute analytical operation-count energy separated into front-end, backbone, and head."""
+    cm = cost_model or EnergyCostModel()
+    breakdown = synops_summary.get("cost_breakdown", {})
+
+    def _part_energy(part_key: str) -> dict[str, float]:
+        part = breakdown.get(part_key, {})
+        ac_ops = float(part.get("ac_ops_per_sample", 0.0))
+        mac_ops = float(part.get("mac_ops_per_sample", 0.0))
+        ac_uj = ac_ops * cm.ac_energy_pj * 1e-6
+        mac_uj = mac_ops * cm.mac_energy_pj * 1e-6
+        return {
+            "estimated_ac_energy_uj": float(ac_uj),
+            "estimated_mac_energy_uj": float(mac_uj),
+            "estimated_total_energy_uj": float(ac_uj + mac_uj),
+        }
+
+    total_ac = float(synops_summary.get("effective_ac_ops_per_sample", 0.0))
+    total_mac = float(synops_summary.get("effective_mac_ops_per_sample", synops_summary.get("dense_mac_ops_per_sample", 0.0)))
+    base = estimate_operation_energy(effective_ac_ops=total_ac, dense_mac_ops=total_mac, cost_model=cm)
+    if breakdown:
+        fe = _part_energy("frontend")
+        bb = _part_energy("backbone")
+        hd = _part_energy("head")
+        total_uj = max(base["estimated_total_energy_uj"], 1e-12)
+        base["component_breakdown"] = {
+            "frontend": fe,
+            "backbone": bb,
+            "head": hd,
+            "downstream": {
+                "estimated_ac_energy_uj": float(bb["estimated_ac_energy_uj"] + hd["estimated_ac_energy_uj"]),
+                "estimated_mac_energy_uj": float(bb["estimated_mac_energy_uj"] + hd["estimated_mac_energy_uj"]),
+                "estimated_total_energy_uj": float(bb["estimated_total_energy_uj"] + hd["estimated_total_energy_uj"]),
+            },
+            "frontend_energy_fraction": float(fe["estimated_total_energy_uj"] / total_uj),
+        }
+    return base
+
+
 def query_gpu_telemetry_note() -> dict[str, Any]:
     """Read instantaneous NVIDIA GPU power draw for host baseline transparency only."""
     try:

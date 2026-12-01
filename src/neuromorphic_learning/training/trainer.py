@@ -11,6 +11,7 @@ from typing import Any
 import torch
 import torch.nn as nn
 
+from neuromorphic_learning import __version__ as PACKAGE_VERSION
 from neuromorphic_learning.data.base import SequenceDataModule
 from neuromorphic_learning.evaluation.accuracy import compute_classification_metrics
 from neuromorphic_learning.models.base import BaseSequenceModel
@@ -163,19 +164,34 @@ def train_baseline_experiment(
                 "phase": proj_cfg.get("phase", "phase-1"),
                 "dataset": ds_name,
                 "model": arch_name,
+                "model_family": model.model_family,
+                "baseline_role": getattr(model, "baseline_role", "baseline"),
                 "seed": seed,
                 "git_commit": git_meta.get("git_commit") or "unknown",
             },
         )
         tracker.log_params(
             {
-                "dataset": ds_name,
+                "dataset_name": ds_name,
+                "dataset": cfg.get("dataset", {"name": ds_name}),
+                "model_version": PACKAGE_VERSION,
+                "model_family": model.model_family,
+                "baseline_role": getattr(model, "baseline_role", "baseline"),
                 "model": cfg.get("model", {}),
                 "training": train_cfg,
                 "seed": seed,
                 "parameter_count": model.count_parameters(),
+                "trainable_parameter_count": model.count_parameters(trainable_only=True),
                 "device": str(device),
-                "hardware_gpu": hw_meta.get("gpu_name"),
+                "hardware": {
+                    "os": hw_meta.get("os"),
+                    "python_version": hw_meta.get("python_version"),
+                    "gpu_name": hw_meta.get("gpu_name"),
+                    "torch_cuda_version": hw_meta.get("torch_cuda_version"),
+                },
+                "git_commit": git_meta.get("git_commit") or "unknown",
+                "checkpoint_path": str(best_ckpt_path),
+                "resolved_config_path": str(resolved_cfg_path),
             }
         )
 

@@ -26,6 +26,7 @@ class BaseSequenceModel(nn.Module):
     """
 
     model_family: str = "base"
+    baseline_role: str = "baseline"
 
     def forward_with_stats(
         self,
@@ -34,6 +35,16 @@ class BaseSequenceModel(nn.Module):
     ) -> ModelOutput:
         """Execute forward pass and return logits alongside optional spike/activity records."""
         raise NotImplementedError
+
+    def extract_embeddings(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        """Return pooled pre-classifier sequence embeddings of shape ``(batch, embed_dim)``."""
+        raise NotImplementedError(
+            f"{type(self).__name__} does not implement extract_embeddings()."
+        )
 
     def forward(
         self,

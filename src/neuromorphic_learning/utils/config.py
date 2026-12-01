@@ -64,6 +64,7 @@ def load_config(
     raw = load_yaml_raw(cfg_path)
 
     merged: dict[str, Any] = {}
+    is_resolved_file = cfg_path.name.endswith(".resolved.yaml")
     if base_config_path is not None:
         merged = deep_merge(merged, load_yaml_raw(base_config_path))
     elif "base_config" in raw:
@@ -71,7 +72,8 @@ def load_config(
         resolved_base = rel_base if rel_base.is_absolute() else (cfg_path.parent / rel_base).resolve()
         if not resolved_base.exists():
             resolved_base = (Path.cwd() / rel_base).resolve()
-        merged = deep_merge(merged, load_config(resolved_base))
+        if resolved_base.exists() or not is_resolved_file:
+            merged = deep_merge(merged, load_config(resolved_base))
 
     # Support list of additional component configs (e.g., dataset_config, model_config)
     for include_key in ("dataset_config", "model_config", "benchmark_config"):
@@ -80,7 +82,8 @@ def load_config(
             resolved_inc = inc_path if inc_path.is_absolute() else (cfg_path.parent / inc_path).resolve()
             if not resolved_inc.exists():
                 resolved_inc = (Path.cwd() / inc_path).resolve()
-            merged = deep_merge(merged, load_config(resolved_inc))
+            if resolved_inc.exists() or not is_resolved_file:
+                merged = deep_merge(merged, load_config(resolved_inc))
 
     merged = deep_merge(merged, raw)
     if overrides:
@@ -91,10 +94,16 @@ def load_config(
     return resolved
 
 
+_INCLUDE_KEYS = ("base_config", "dataset_config", "model_config", "benchmark_config")
+
+
 def save_resolved_config(config: dict[str, Any], output_path: str | Path) -> Path:
-    """Persist a resolved YAML configuration for run-level reproducibility."""
+    """Persist a self-contained resolved YAML configuration for run-level reproducibility."""
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
+    clean_cfg = copy.deepcopy(config)
+    for key in _INCLUDE_KEYS:
+        clean_cfg.pop(key, None)
     with out.open("w", encoding="utf-8") as handle:
-        yaml.safe_dump(config, handle, sort_keys=False, allow_unicode=True)
+        yaml.safe_dump(clean_cfg, handle, sort_keys=False, allow_unicode=True)
     return out

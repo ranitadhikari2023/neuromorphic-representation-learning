@@ -82,6 +82,9 @@ def evaluate_quantization_sensitivity(
     results: dict[str, Any] = {
         "fp32": {
             "supported": True,
+            "quantization_tier": "native",
+            "is_native": True,
+            "is_simulated": False,
             "execution_mode": "native_fp32",
             "accuracy": fp32_acc,
             "delta_acc_vs_fp32": 0.0,
@@ -95,20 +98,32 @@ def evaluate_quantization_sensitivity(
             fp16_acc = _eval_accuracy(model, dataloader, dev, use_amp_fp16=True, max_batches=max_batches)
             results["fp16"] = {
                 "supported": True,
+                "quantization_tier": "native",
+                "is_native": True,
+                "is_simulated": False,
                 "execution_mode": "native_cuda_amp_fp16",
                 "accuracy": fp16_acc,
                 "delta_acc_vs_fp32": float(fp16_acc - fp32_acc),
                 "theoretical_weight_bytes": int(base_param_count * 2),
             }
         except Exception as exc:
-            results["fp16"] = {"supported": False, "reason": str(exc)}
+            results["fp16"] = {
+                "supported": False,
+                "quantization_tier": "unsupported",
+                "is_native": True,
+                "is_simulated": False,
+                "reason": str(exc),
+            }
     else:
         results["fp16"] = {
             "supported": False,
+            "quantization_tier": "unsupported",
+            "is_native": True,
+            "is_simulated": False,
             "reason": "FP16 AMP evaluation requires CUDA device.",
         }
 
-    # INT8: try PyTorch dynamic quantization on CPU when compatible, plus simulated INT8 weight check
+    # INT8: try PyTorch dynamic quantization on CPU when compatible, plus simulated weight checks
     try:
         cpu_model = copy.deepcopy(model).cpu().eval()
         # Only attempt native dynamic quant if model has no complex parameters (S5/SS4D use complex ops)
@@ -124,6 +139,9 @@ def evaluate_quantization_sensitivity(
             )
             results["int8_dynamic_cpu"] = {
                 "supported": True,
+                "quantization_tier": "native",
+                "is_native": True,
+                "is_simulated": False,
                 "execution_mode": "native_pytorch_dynamic_int8_cpu",
                 "accuracy": int8_dyn_acc,
                 "delta_acc_vs_fp32": float(int8_dyn_acc - fp32_acc),
@@ -132,25 +150,52 @@ def evaluate_quantization_sensitivity(
         else:
             results["int8_dynamic_cpu"] = {
                 "supported": False,
+                "quantization_tier": "unsupported",
+                "is_native": True,
+                "is_simulated": False,
                 "reason": "Architecture contains FFT/complex SSM operators unsupported by PyTorch dynamic INT8.",
             }
     except Exception as exc:
-        results["int8_dynamic_cpu"] = {"supported": False, "reason": str(exc)}
+        results["int8_dynamic_cpu"] = {
+            "supported": False,
+            "quantization_tier": "unsupported",
+            "is_native": True,
+            "is_simulated": False,
+            "reason": str(exc),
+        }
 
-    # Simulated symmetric weight-only INT8 and INT4
-    for bits in (8, 4):
+    # Simulated symmetric weight-only INT16, INT8, and INT4 (INT16 prepared for Phase 2/3 hardware co-design)
+    for bits in (16, 8, 4):
         key = f"int{bits}_simulated"
         try:
             sim_model = _apply_simulated_weight_quantization(model, num_bits=bits)
             sim_acc = _eval_accuracy(sim_model, dataloader, dev, use_amp_fp16=False, max_batches=max_batches)
             results[key] = {
                 "supported": True,
+                "quantization_tier": "simulated",
+                "is_native": False,
+                "is_simulated": True,
                 "execution_mode": f"simulated_symmetric_int{bits}_weight_quantization",
                 "accuracy": sim_acc,
                 "delta_acc_vs_fp32": float(sim_acc - fp32_acc),
                 "theoretical_weight_bytes": int((base_param_count * bits) // 8),
             }
         except Exception as exc:
-            results[key] = {"supported": False, "reason": str(exc)}
+            results[key] = {
+                "supported": False,
+                "quantization_tier": "unsupported",
+                "is_native": False,
+                "is_simulated": True,
+                "reason": str(exc),
+            }
+
+    results["hardware_aware_readiness"] = {
+        "target_precisions": ["int8", "int16"],
+        "qat_implemented": False,
+        "notes": (
+            "Post-training simulated INT16/INT8/INT4 sensitivity checks are active; "
+            "hardware-aware QAT and fixed-point deployment target Phase 2/3 (SpiNNaker2/Loihi 2)."
+        ),
+    }
 
     return results

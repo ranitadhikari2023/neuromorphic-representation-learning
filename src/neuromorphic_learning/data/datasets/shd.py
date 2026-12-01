@@ -115,12 +115,17 @@ class SHDDataset(BaseSequenceDataset):
             return int(self._cached_labels.shape[0])
         return len(self.dataset)
 
-    def __getitem__(self, index: int) -> tuple[torch.Tensor, int]:
-        if self._cached_frames is not None and self._cached_labels is not None:
-            return self._cached_frames[index].to(torch.float32), int(self._cached_labels[index].item())
+    def read_raw_events(self, index: int) -> tuple[np.ndarray, int]:
+        """Return raw microsecond SHD events ``(t, x, p)`` and label without frame binning."""
         events, label = self._read_events_and_label(index)
         if self.max_time_us is not None and len(events) > 0:
             events = events[events["t"] <= self.max_time_us]
+        return events, label
+
+    def __getitem__(self, index: int) -> tuple[torch.Tensor, int]:
+        if self._cached_frames is not None and self._cached_labels is not None:
+            return self._cached_frames[index].to(torch.float32), int(self._cached_labels[index].item())
+        events, label = self.read_raw_events(index)
         seq = self.frame_converter(events)
         return seq, label
 

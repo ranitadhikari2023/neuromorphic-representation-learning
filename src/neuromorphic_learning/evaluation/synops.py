@@ -1,4 +1,11 @@
-"""Transparent theoretical Synaptic Operations (SynOps / SOPs) estimation."""
+"""Transparent theoretical Synaptic Operations (SynOps / SOPs) estimation.
+
+Explicitly separates computational cost into:
+1. Front-end encoder / tokenizer operations.
+2. Downstream backbone operations.
+3. Readout / classifier head operations.
+4. Total end-to-end operations.
+"""
 
 from __future__ import annotations
 
@@ -7,8 +14,81 @@ from typing import Any
 import torch
 import torch.nn as nn
 
+from neuromorphic_learning.models.ann.gru import GRUBaseline
+from neuromorphic_learning.models.ann.s5 import S5Baseline
+from neuromorphic_learning.models.ann.transformer import TransformerBaseline
 from neuromorphic_learning.models.snn.rate_snn import RateCodedSNN
 from neuromorphic_learning.models.spiking_ssm.spiking_ssm_adapter import SpikingSSMBaseline
+
+
+def _build_cost_breakdown(
+    frontend_ac: float,
+    frontend_mac: float,
+    backbone_ac: float,
+    backbone_mac: float,
+    head_ac: float,
+    head_mac: float,
+    frontend_desc: str,
+    backbone_desc: str,
+    head_desc: str = "Linear classifier head",
+) -> dict[str, Any]:
+    """Build standardized front-end, backbone, head, and total cost breakdown."""
+    fe_tot = float(frontend_ac + frontend_mac)
+    bb_tot = float(backbone_ac + backbone_mac)
+    hd_tot = float(head_ac + head_mac)
+    ds_ac = float(backbone_ac + head_ac)
+    ds_mac = float(backbone_mac + head_mac)
+    ds_tot = float(bb_tot + hd_tot)
+    tot_ac = float(frontend_ac + ds_ac)
+    tot_mac = float(frontend_mac + ds_mac)
+    tot_all = float(fe_tot + ds_tot)
+
+    return {
+        "frontend": {
+            "ac_ops_per_sample": float(frontend_ac),
+            "mac_ops_per_sample": float(frontend_mac),
+            "total_ops_per_sample": fe_tot,
+            "description": frontend_desc,
+        },
+        "backbone": {
+            "ac_ops_per_sample": float(backbone_ac),
+            "mac_ops_per_sample": float(backbone_mac),
+            "total_ops_per_sample": bb_tot,
+            "description": backbone_desc,
+        },
+        "head": {
+            "ac_ops_per_sample": float(head_ac),
+            "mac_ops_per_sample": float(head_mac),
+            "total_ops_per_sample": hd_tot,
+            "description": head_desc,
+        },
+        "downstream": {
+            "ac_ops_per_sample": ds_ac,
+            "mac_ops_per_sample": ds_mac,
+            "total_ops_per_sample": ds_tot,
+        },
+        "total": {
+            "ac_ops_per_sample": tot_ac,
+            "mac_ops_per_sample": tot_mac,
+            "total_ops_per_sample": tot_all,
+        },
+        "frontend_mac_fraction": float(frontend_mac / tot_mac) if tot_mac > 0.0 else 0.0,
+        "frontend_op_fraction": float(fe_tot / tot_all) if tot_all > 0.0 else 0.0,
+    }
+
+
+def _count_linear_macs(linear: nn.Linear, steps: int) -> float:
+    return float(steps * linear.in_features * linear.out_features)
+
+
+def _count_gru_macs(gru: nn.GRU, seq_len: int) -> float:
+    dirs = 2 if gru.bidirectional else 1
+    total = 0.0
+    for layer_i in range(gru.num_layers):
+        in_sz = gru.input_size if layer_i == 0 else gru.hidden_size * dirs
+        # 3 gates: reset, update, new -> 3 * (in_sz * H + H * H) per direction per step
+        total += float(seq_len * dirs * 3 * (in_sz * gru.hidden_size + gru.hidden_size * gru.hidden_size))
+    return total
 
 
 def estimate_theoretical_synops(
@@ -16,32 +96,41 @@ def estimate_theoretical_synops(
     spike_records: dict[str, torch.Tensor],
     batch_size: int,
     seq_len: int,
+    frontend_ac_ops: float = 0.0,
+    frontend_mac_ops: float = 0.0,
 ) -> dict[str, Any]:
-    """Estimate theoretical SynOps (ACs) and dense equivalent ops per sample.
+    """Estimate theoretical SynOps (ACs) and dense/effective MACs per sample.
 
     Calculation Method
     ------------------
     - For ``RateCodedSNN``: for each linear projection ``l`` with fan-out ``F_out``
       and presynaptic spike tensor ``S_{l-1}``, effective accumulate operations
-      per sample equal ``sum(S_{l-1} != 0) * F_out / B``, while dense operations
-      equal ``numel(S_{l-1}) * F_out / B``.
-    - For ``SpikingSSMBaseline``: for each ``SS4DBlock`` whose spiking neuron
-      emits ``S_l`` feeding a ``Conv1d(D, 2D, k=1)`` output mixer (fan-out ``2D``),
-      effective spike-driven ACs per sample are ``sum(S_l != 0) * 2D / B``, while
-      non-spiking linear encoder, FFT SSM convolution, and classifier head are
-      reported explicitly as dense MACs.
+      per sample equal ``sum(S_{l-1} != 0) * F_out / B``, separated into front-end
+      input synapse (``input_spikes -> hidden_0``), hidden SNN backbone synapses,
+      and readout head synapse.
+    - For ``SpikingSSMBaseline``: separates dense front-end ``Linear(input_dim, d_model)``
+      MACs, downstream continuous SSM kernel/FFT MACs + post-spike ``Conv1d`` ACs,
+      and classifier head MACs.
+    - For ``S5Baseline``, ``TransformerBaseline``, and ``GRUBaseline``: separates
+      front-end input projection MACs from downstream backbone and classifier MACs,
+      while preserving Phase 1 module-level MAC comparability and transparently
+      reporting supplemental attention/complex-SSM projection ops.
 
     Distinguishes theoretical operation estimates from physical hardware counts.
     """
     bs = max(1, int(batch_size))
+
     if isinstance(model, RateCodedSNN):
         effective_acs = 0.0
         dense_ops = 0.0
+        fe_ac = 0.0
+        bb_ac = 0.0
+        hd_ac = 0.0
         layer_breakdown: dict[str, Any] = {}
 
-        # Input -> hidden_0 -> ... -> readout
         in_keys = ["input_spikes"] + [f"hidden_{i}" for i in range(len(model.core.linears))]
         target_layers: list[nn.Linear] = list(model.core.linears) + [model.core.readout_linear]
+        last_idx = len(target_layers) - 1
 
         for idx, (in_key, linear) in enumerate(zip(in_keys, target_layers, strict=False)):
             spk = spike_records.get(in_key)
@@ -54,6 +143,12 @@ def estimate_theoretical_synops(
             dense = total_pre * fan_out
             effective_acs += ac
             dense_ops += dense
+            if idx == 0:
+                fe_ac += ac
+            elif idx == last_idx:
+                hd_ac += ac
+            else:
+                bb_ac += ac
             layer_breakdown[f"synapse_{idx}_{in_key}"] = {
                 "fan_out": fan_out,
                 "active_presynaptic_spikes_per_sample": active_pre,
@@ -61,33 +156,45 @@ def estimate_theoretical_synops(
                 "dense_equivalent_ops": dense,
             }
 
+        cost_breakdown = _build_cost_breakdown(
+            frontend_ac=fe_ac + float(frontend_ac_ops),
+            frontend_mac=float(frontend_mac_ops),
+            backbone_ac=bb_ac,
+            backbone_mac=0.0,
+            head_ac=hd_ac,
+            head_mac=0.0,
+            frontend_desc=f"Input spike encoding + synapse_0 ({model.input_encoding})",
+            backbone_desc="Hidden LIF recurrent/feedforward synapses",
+            head_desc="Readout LIF linear projection (ACs)",
+        )
+        total_ac = float(effective_acs + frontend_ac_ops)
+        total_mac = float(frontend_mac_ops)
         return {
             "available": True,
             "methodology": "theoretical_presynaptic_spikes_times_fanout",
             "is_physical_hardware_measurement": False,
             "simulation_steps": int(spike_records["input_spikes"].shape[1]) if "input_spikes" in spike_records else seq_len,
-            "effective_ac_ops_per_sample": float(effective_acs),
-            "dense_mac_ops_per_sample": 0.0,
+            "effective_ac_ops_per_sample": total_ac,
+            "dense_mac_ops_per_sample": total_mac,
+            "effective_mac_ops_per_sample": total_mac,
+            "synops_total_per_sample": float(total_ac + total_mac),
+            "total_effective_ops_per_sample": float(total_ac + total_mac),
             "dense_equivalent_ops_per_sample": float(dense_ops),
             "synops_reduction_ratio": float(1.0 - effective_acs / max(1.0, dense_ops)),
+            "cost_breakdown": cost_breakdown,
             "layers": layer_breakdown,
         }
 
     if isinstance(model, SpikingSSMBaseline):
         effective_acs = 0.0
-        dense_macs = 0.0
         layer_breakdown = {}
 
-        # Encoder Linear: (seq_len * input_dim * d_model) MACs per sample
-        enc_macs = float(seq_len * model.encoder.in_features * model.encoder.out_features)
-        dense_macs += enc_macs
-        layer_breakdown["encoder_linear_macs"] = enc_macs
-
+        enc_macs = _count_linear_macs(model.encoder, seq_len) + float(frontend_mac_ops)
+        bb_macs = 0.0
         for idx, block in enumerate(model.blocks):
             spk = spike_records.get(f"ssm_layer_{idx}")
-            # SSM kernel + FFT mixing (continuous complex/float ops before spiking neuron)
             ssm_macs = float(seq_len * block.h * (2 * block.d_state + 1))
-            dense_macs += ssm_macs
+            bb_macs += ssm_macs
             if spk is not None:
                 fan_out = int(2 * block.h * block.channels)
                 active_pre = float(torch.count_nonzero(spk).item()) / bs
@@ -99,42 +206,198 @@ def estimate_theoretical_synops(
                     "post_spike_dense_ops": float(spk.numel() / bs) * fan_out,
                 }
 
-        clf_macs = float(model.classifier.in_features * model.classifier.out_features)
-        dense_macs += clf_macs
+        clf_macs = _count_linear_macs(model.classifier, 1)
+        layer_breakdown["encoder_linear_macs"] = enc_macs
         layer_breakdown["classifier_macs"] = clf_macs
 
+        dense_macs = float(enc_macs + bb_macs + clf_macs)
+        total_ac = float(effective_acs + frontend_ac_ops)
+        cost_breakdown = _build_cost_breakdown(
+            frontend_ac=float(frontend_ac_ops),
+            frontend_mac=enc_macs,
+            backbone_ac=effective_acs,
+            backbone_mac=bb_macs,
+            head_ac=0.0,
+            head_mac=clf_macs,
+            frontend_desc=f"Dense Linear({model.encoder.in_features}, {model.encoder.out_features}) front-end",
+            backbone_desc="SS4D continuous SSM/FFT MACs + post-spike Conv1d ACs",
+        )
         return {
             "available": True,
             "methodology": "hybrid_spiking_ssm_theoretical_ac_plus_continuous_ssm_mac",
             "is_physical_hardware_measurement": False,
             "simulation_steps": int(seq_len),
-            "effective_ac_ops_per_sample": float(effective_acs),
-            "dense_mac_ops_per_sample": float(dense_macs),
-            "total_effective_ops_per_sample": float(effective_acs + dense_macs),
+            "effective_ac_ops_per_sample": total_ac,
+            "dense_mac_ops_per_sample": dense_macs,
+            "effective_mac_ops_per_sample": dense_macs,
+            "synops_total_per_sample": float(total_ac + dense_macs),
+            "total_effective_ops_per_sample": float(total_ac + dense_macs),
+            "cost_breakdown": cost_breakdown,
             "layers": layer_breakdown,
         }
 
-    # Conventional ANN fallback: count Linear and GRU MACs analytically
-    dense_macs = 0.0
+    if isinstance(model, S5Baseline):
+        enc_macs = _count_linear_macs(model.encoder, seq_len) + float(frontend_mac_ops)
+        bb_macs = sum(_count_linear_macs(block.mix, seq_len) for block in model.blocks)
+        clf_macs = _count_linear_macs(model.classifier, 1)
+        # S5Layer complex B (P x H) and C (H x P) projections + D skip are non-nn.Linear ops
+        # excluded by the Phase 1 nn.Linear-only counter; report transparently as supplemental.
+        supplemental_s5_macs = sum(
+            float(seq_len * (4 * block.ssm.d_model * block.ssm.state_dim + block.ssm.d_model))
+            for block in model.blocks
+        )
+        dense_macs = float(enc_macs + bb_macs + clf_macs)
+        cost_breakdown = _build_cost_breakdown(
+            frontend_ac=float(frontend_ac_ops),
+            frontend_mac=enc_macs,
+            backbone_ac=0.0,
+            backbone_mac=bb_macs,
+            head_ac=0.0,
+            head_mac=clf_macs,
+            frontend_desc=f"Dense Linear({model.encoder.in_features}, {model.encoder.out_features}) front-end",
+            backbone_desc="S5 GLU mixing linear layers (complex B/C/D reported in supplemental_untracked_mac_ops_per_sample)",
+        )
+        return {
+            "available": True,
+            "methodology": "analytical_dense_ann_mac_estimate",
+            "is_physical_hardware_measurement": False,
+            "simulation_steps": int(seq_len),
+            "effective_ac_ops_per_sample": float(frontend_ac_ops),
+            "dense_mac_ops_per_sample": dense_macs,
+            "effective_mac_ops_per_sample": dense_macs,
+            "synops_total_per_sample": float(frontend_ac_ops + dense_macs),
+            "total_effective_ops_per_sample": float(frontend_ac_ops + dense_macs),
+            "supplemental_untracked_mac_ops_per_sample": float(supplemental_s5_macs),
+            "cost_breakdown": cost_breakdown,
+            "layers": {
+                "encoder_linear_macs": enc_macs,
+                "backbone_mix_linear_macs": bb_macs,
+                "classifier_macs": clf_macs,
+                "s5_complex_projection_supplemental_macs": supplemental_s5_macs,
+            },
+        }
+
+    if isinstance(model, TransformerBaseline):
+        enc_macs = _count_linear_macs(model.input_proj, seq_len) + float(frontend_mac_ops)
+        clf_macs = _count_linear_macs(model.classifier, 1)
+        bb_linear_macs = 0.0
+        supplemental_attn_macs = 0.0
+        for layer in model.encoder.layers:
+            d_model = int(layer.self_attn.embed_dim)
+            bb_linear_macs += _count_linear_macs(layer.self_attn.out_proj, seq_len)
+            bb_linear_macs += _count_linear_macs(layer.linear1, seq_len)
+            bb_linear_macs += _count_linear_macs(layer.linear2, seq_len)
+            # in_proj_weight (Q,K,V projections) + QK^T & Attn*V matmuls are not nn.Linear modules
+            supplemental_attn_macs += float(seq_len * 3 * d_model * d_model + 2 * seq_len * seq_len * d_model)
+
+        dense_macs = float(enc_macs + bb_linear_macs + clf_macs)
+        cost_breakdown = _build_cost_breakdown(
+            frontend_ac=float(frontend_ac_ops),
+            frontend_mac=enc_macs,
+            backbone_ac=0.0,
+            backbone_mac=bb_linear_macs,
+            head_ac=0.0,
+            head_mac=clf_macs,
+            frontend_desc=f"Dense Linear({model.input_proj.in_features}, {model.input_proj.out_features}) front-end",
+            backbone_desc="Transformer out_proj + FFN linears (in_proj & QK^T/AV reported in supplemental)",
+        )
+        return {
+            "available": True,
+            "methodology": "analytical_dense_ann_mac_estimate",
+            "is_physical_hardware_measurement": False,
+            "simulation_steps": int(seq_len),
+            "effective_ac_ops_per_sample": float(frontend_ac_ops),
+            "dense_mac_ops_per_sample": dense_macs,
+            "effective_mac_ops_per_sample": dense_macs,
+            "synops_total_per_sample": float(frontend_ac_ops + dense_macs),
+            "total_effective_ops_per_sample": float(frontend_ac_ops + dense_macs),
+            "supplemental_untracked_mac_ops_per_sample": float(supplemental_attn_macs),
+            "cost_breakdown": cost_breakdown,
+            "layers": {
+                "encoder_linear_macs": enc_macs,
+                "backbone_linear_macs": bb_linear_macs,
+                "classifier_macs": clf_macs,
+                "attention_in_proj_and_matmul_supplemental_macs": supplemental_attn_macs,
+            },
+        }
+
+    if isinstance(model, GRUBaseline):
+        fe_macs = float(frontend_mac_ops)
+        if isinstance(model.input_proj, nn.Sequential):
+            for mod in model.input_proj.modules():
+                if isinstance(mod, nn.Linear):
+                    fe_macs += _count_linear_macs(mod, seq_len)
+        bb_macs = _count_gru_macs(model.gru, seq_len)
+        clf_macs = _count_linear_macs(model.classifier, 1)
+        dense_macs = float(fe_macs + bb_macs + clf_macs)
+        cost_breakdown = _build_cost_breakdown(
+            frontend_ac=float(frontend_ac_ops),
+            frontend_mac=fe_macs,
+            backbone_ac=0.0,
+            backbone_mac=bb_macs,
+            head_ac=0.0,
+            head_mac=clf_macs,
+            frontend_desc="Optional input projection (0 MACs when input_proj_dim is null)",
+            backbone_desc=f"{model.num_layers}-layer GRU recurrent MACs",
+        )
+        return {
+            "available": True,
+            "methodology": "analytical_dense_ann_mac_estimate",
+            "is_physical_hardware_measurement": False,
+            "simulation_steps": int(seq_len),
+            "effective_ac_ops_per_sample": float(frontend_ac_ops),
+            "dense_mac_ops_per_sample": dense_macs,
+            "effective_mac_ops_per_sample": dense_macs,
+            "synops_total_per_sample": float(frontend_ac_ops + dense_macs),
+            "total_effective_ops_per_sample": float(frontend_ac_ops + dense_macs),
+            "cost_breakdown": cost_breakdown,
+            "layers": {
+                "frontend_macs": fe_macs,
+                "gru_macs": bb_macs,
+                "classifier_macs": clf_macs,
+            },
+        }
+
+    # Conventional ANN generic fallback: count Linear and GRU MACs analytically
+    fe_macs = float(frontend_mac_ops)
+    bb_macs = 0.0
+    clf_macs = 0.0
+    clf_mod = getattr(model, "classifier", None)
+    enc_mod = getattr(model, "encoder", None) or getattr(model, "input_proj", None)
+    enc_linears = set(enc_mod.modules()) if isinstance(enc_mod, nn.Module) else set()
+
     for mod in model.modules():
         if isinstance(mod, nn.Linear):
-            # Classifier operates once per sample after pooling; sequence projections operate per step
-            steps = 1 if mod is getattr(model, "classifier", None) else seq_len
-            dense_macs += float(steps * mod.in_features * mod.out_features)
+            if mod is clf_mod:
+                clf_macs += _count_linear_macs(mod, 1)
+            elif mod in enc_linears:
+                fe_macs += _count_linear_macs(mod, seq_len)
+            else:
+                bb_macs += _count_linear_macs(mod, seq_len)
         elif isinstance(mod, nn.GRU):
-            dirs = 2 if mod.bidirectional else 1
-            for layer_i in range(mod.num_layers):
-                in_sz = mod.input_size if layer_i == 0 else mod.hidden_size * dirs
-                # 3 gates: reset, update, new -> 3 * (in_sz * H + H * H) per direction per step
-                dense_macs += float(
-                    seq_len * dirs * 3 * (in_sz * mod.hidden_size + mod.hidden_size * mod.hidden_size)
-                )
+            bb_macs += _count_gru_macs(mod, seq_len)
+
+    dense_macs = float(fe_macs + bb_macs + clf_macs)
+    cost_breakdown = _build_cost_breakdown(
+        frontend_ac=float(frontend_ac_ops),
+        frontend_mac=fe_macs,
+        backbone_ac=0.0,
+        backbone_mac=bb_macs,
+        head_ac=0.0,
+        head_mac=clf_macs,
+        frontend_desc="Detected encoder/input_proj linear front-end",
+        backbone_desc="Remaining analytical Linear/GRU backbone modules",
+    )
     return {
         "available": True,
         "methodology": "analytical_dense_ann_mac_estimate",
         "is_physical_hardware_measurement": False,
         "simulation_steps": int(seq_len),
-        "effective_ac_ops_per_sample": 0.0,
-        "dense_mac_ops_per_sample": float(dense_macs),
+        "effective_ac_ops_per_sample": float(frontend_ac_ops),
+        "dense_mac_ops_per_sample": dense_macs,
+        "effective_mac_ops_per_sample": dense_macs,
+        "synops_total_per_sample": float(frontend_ac_ops + dense_macs),
+        "total_effective_ops_per_sample": float(frontend_ac_ops + dense_macs),
+        "cost_breakdown": cost_breakdown,
         "layers": {},
     }

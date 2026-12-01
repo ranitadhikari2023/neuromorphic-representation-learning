@@ -20,7 +20,7 @@ Executed inside the existing Phase 0 virtual environment (`D:\neuromorphic-repre
 | Tracking & Config Stack | `mlflow 3.18.0`, `PyYAML 6.0.4`, `pydantic 2.14.4`, `python-dotenv 1.2.4` | Verified cleanly |
 | Phase 0 QA Suite | `5/5` tests passed (`Ran 5 tests in 0.906s`) | Executed via `.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v` |
 | Disk Free Space | `D:\` `179.14 GiB` free; `C:\` `18.00 GiB` free | All datasets, checkpoints, and MLflow logs must stay on `D:\` |
-| Linters & Type Checkers | `ruff 0.17.6`, `mypy 2.4.1` | Both functional |
+| Linters & Type Checkers | `ruff 0.17.6`, `mypy 2.4.1` | `ruff` verified with `0` errors after Phase 1 audit cleanup; `mypy` (`mypyc` C-extension DLL) is blocked by local Windows Application Control policy during Phase 1 update audit |
 
 ### Identified Package / API Incompatibilities
 
@@ -28,6 +28,10 @@ Executed inside the existing Phase 0 virtual environment (`D:\neuromorphic-repre
 2. **JupyterLab `_zmq` DLL Host Restriction:** Preserved from Phase 0; all Phase 1 workflows run as modular Python modules and CLI scripts.
 3. **NeuroBench 2.4.0 Layer Coverage:** Inspection of `neurobench.blocks.layer.SUPPORTED_LAYERS` and `single_layer_MACs` confirms native hook support for `nn.Linear`, `nn.Conv1d/2d/3d`, `nn.RNNBase` (`GRU`, `LSTM`, `RNN`), and `nn.RNNCellBase`. Custom attention (`nn.MultiheadAttention`) and FFT/scan SSM blocks (`S5`, `SS4D`) are not covered natively by `SUPPORTED_LAYERS` and require explicit documented custom SynOps/MAC accounting alongside NeuroBench metrics.
 4. **Missing `einops` in Core `.venv`:** Candidate Spiking SSM repo `shenshuaijie/SDN` imports `einops`. Rather than modifying `.venv` unnecessarily, our adapter replaces `einops.rearrange`/`repeat` with standard PyTorch tensor operations and verifies numerical equivalence.
+5. **Phase 1 Audit Resolutions (2026-12-01):**
+   - Fixed `load_config` / `save_resolved_config` so `config.resolved.yaml` artifacts no longer retain broken relative `base_config` paths when reloaded by `evaluate_baseline.py` or `run_benchmark.py`.
+   - Fixed `benchmark_runner.py` SynOps aggregation so per-layer and component breakdowns are sample-weighted across all test batches rather than overwritten by the final batch.
+   - Separated front-end (`encoder` / `input_proj`), downstream backbone, and head operations (`synops.py`, `energy.py`) and added Phase 2 evaluation interfaces (`embeddings.py`, `tokens.py`) without altering historical Phase 1 benchmark outputs.
 
 ---
 

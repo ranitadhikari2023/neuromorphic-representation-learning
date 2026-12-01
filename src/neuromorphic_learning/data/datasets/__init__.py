@@ -1,7 +1,13 @@
 """Dataset implementations and registry."""
 
-from neuromorphic_learning.data.datasets.dvs_gesture import DVSGestureDataset, build_dvs_gesture_datamodule
-from neuromorphic_learning.data.datasets.language import CharLevelLanguageDataset, LanguageDatasetConfig
+from neuromorphic_learning.data.datasets.dvs_gesture import (
+    DVSGestureDataset,
+    build_dvs_gesture_datamodule,
+)
+from neuromorphic_learning.data.datasets.language import (
+    CharLevelLanguageDataset,
+    LanguageDatasetConfig,
+)
 from neuromorphic_learning.data.datasets.lra import (
     ListOpsDataset,
     SequentialCIFARDataset,

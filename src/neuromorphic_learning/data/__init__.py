@@ -9,7 +9,11 @@ from neuromorphic_learning.data.base import (
     stratified_train_val_indices,
 )
 from neuromorphic_learning.data.datasets.registry import build_datamodule, list_supported_datasets
-from neuromorphic_learning.data.manifest import collect_directory_checksums, compute_file_hashes, write_dataset_manifest
+from neuromorphic_learning.data.manifest import (
+    collect_directory_checksums,
+    compute_file_hashes,
+    write_dataset_manifest,
+)
 
 __all__ = [
     "BaseSequenceDataset",

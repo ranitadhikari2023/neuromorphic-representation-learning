@@ -197,6 +197,7 @@ class SpikingSSMBaseline(BaseSequenceModel):
     """Adapted SpikingSSMs sequence classifier wrapping ``SS4DBlock`` layers."""
 
     model_family = "spiking_ssm"
+    baseline_role = "primary_spiking_downstream"
 
     def __init__(
         self,
@@ -232,11 +233,10 @@ class SpikingSSMBaseline(BaseSequenceModel):
         )
         self.classifier = nn.Linear(d_model, num_classes)
 
-    def forward_with_stats(
+    def _encode_sequence(
         self,
         x: torch.Tensor,
-        lengths: torch.Tensor | None = None,
-    ) -> ModelOutput:
+    ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         h = self.encoder(x)  # (B, L, D)
         h_ch = h.transpose(-1, -2)  # (B, D, L)
         spike_records: dict[str, torch.Tensor] = {}
@@ -247,7 +247,22 @@ class SpikingSSMBaseline(BaseSequenceModel):
             spike_records[f"ssm_layer_{idx}"] = spk.transpose(-1, -2).detach()  # (B, L, D)
             h_ch = h_ch + drop(z_out)
 
-        out = h_ch.transpose(-1, -2)  # (B, L, D)
+        return h_ch.transpose(-1, -2), spike_records
+
+    def extract_embeddings(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        out, _ = self._encode_sequence(x)
+        return pool_sequence(out, lengths=lengths, mode=self.pooling)
+
+    def forward_with_stats(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+    ) -> ModelOutput:
+        out, spike_records = self._encode_sequence(x)
         pooled = pool_sequence(out, lengths=lengths, mode=self.pooling)
         logits = self.classifier(pooled)
         return ModelOutput(

@@ -105,6 +105,7 @@ def main() -> int:
                 cfg=run_cfg,
                 device=summary["device"],
                 checkpoint_path=summary["checkpoint_path"],
+                resolved_config_path=summary["resolved_config_path"],
                 output_json_path=bench_out,
                 mlflow_run_id=summary.get("mlflow_run_id"),
                 enable_mlflow=not args.no_mlflow,

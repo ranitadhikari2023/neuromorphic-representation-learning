@@ -23,5 +23,15 @@ We audited the Spiking State Space Model implementations identified in the Phase
 ## 2. Classification of Phase 1 Experiments
 
 - **SHD Multi-Seed Baselines (`GRUBaseline`, `TransformerBaseline`, `S5Baseline`, `RateCodedSNN`, `SpikingSSMBaseline`):** Classified as **New baseline experiments** (for ANN/SNN baselines) and **Reference implementation adaptation** (for `SpikingSSMBaseline`), all run under matched Phase 1 protocols (`3` seeds: `42, 43, 44`, `100` binary frames, 4 GB RTX 3050 Ti GPU).
+  - **Formalized Phase 2 Hierarchy:** `SpikingSSMBaseline` (`SDN-SS4D`) is the **Primary Spiking Downstream Reference**, `S5Baseline` is the **Main Conventional ANN Reference**, `RateCodedSNN` is the **Sparse-Operation Reference** (explicitly rate/direct-spike coded, not an event tokenizer), and `TransformerBaseline` / `GRUBaseline` are conventional sequence comparison baselines.
 - **Sequential MNIST Pilot / Multi-Seed Runs:** Classified as **New baseline / Protocol-adjusted experiments** (documenting exact epoch counts, sequence lengths, and any pilot subsetting or windowing explicitly).
 - **Published LRA (16k Path-X) / WikiText-103 / SSC Full Sweeps:** **Deferred / Resource-Limited** on the 4 GB RTX 3050 Ti laptop GPU; documented transparently for institutional GPU cluster escalation in Phase 2+.
+
+---
+
+## 3. Preserved Phase 1 Limitations & Audit Notes
+
+- **SHD Fixed-Window Control (`ToFrame(100)`):** Discards sub-bin ($\mu\text{s}$) spike timing; retained solely as the Phase 1 control condition alongside native raw SHD event access (`SHDDataset.read_raw_events`).
+- **Front-End Bottleneck in `SpikingSSMBaseline`:** `73.05%` of SHD dense MACs (`8.96M / 12.26M`) originate in `Linear(700, 128)`, demonstrating why downstream spike sparsity alone does not establish end-to-end sparse computation.
+- **No Physical Neuromorphic Silicon Measurements:** Loihi 2 and SpiNNaker2 hardware remain unprovisioned (`energy_measured.status == "unavailable"`); Horowitz 45nm CMOS numbers are analytical proxies only.
+- **No Phase 2 Tokenizers Executed Yet:** Sigma-Delta, ALIF, BRF, and graded-spike tokenizers remain planned Phase 2 implementations (only standardized evaluation interfaces and benchmark protocol templates are prepared).
