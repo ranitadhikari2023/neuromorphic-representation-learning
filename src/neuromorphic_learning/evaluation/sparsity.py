@@ -22,6 +22,28 @@ import torch
 import torch.nn as nn
 
 
+def mask_spike_records(
+    spike_records: dict[str, torch.Tensor],
+    lengths: torch.Tensor | None = None,
+) -> dict[str, torch.Tensor]:
+    """Zero out padded timestep positions beyond ``lengths`` in recorded spike tensors."""
+    if lengths is None or not spike_records:
+        return spike_records
+    len_flat = lengths.detach().to(torch.long).reshape(-1)
+    masked: dict[str, torch.Tensor] = {}
+    for name, spk in spike_records.items():
+        if spk.ndim >= 2 and spk.shape[0] == len_flat.shape[0]:
+            t_max = int(spk.shape[1])
+            step_idx = torch.arange(t_max, device=spk.device).unsqueeze(0)
+            valid_mask = step_idx < len_flat.to(spk.device).unsqueeze(1)
+            while valid_mask.ndim < spk.ndim:
+                valid_mask = valid_mask.unsqueeze(-1)
+            masked[name] = spk * valid_mask.to(spk.dtype)
+        else:
+            masked[name] = spk
+    return masked
+
+
 class SpikeStatsAccumulator:
     """Accumulate exact spike counts and neuron activity distributions across batches."""
 
@@ -32,14 +54,26 @@ class SpikeStatsAccumulator:
         self._layer_neuron_totals: dict[str, torch.Tensor] = {}
         self._samples_seen: int = 0
 
-    def update(self, spike_records: dict[str, torch.Tensor], batch_size: int) -> None:
+    def update(
+        self,
+        spike_records: dict[str, torch.Tensor],
+        batch_size: int,
+        lengths: torch.Tensor | None = None,
+    ) -> None:
         if not spike_records:
             return
+        records = mask_spike_records(spike_records, lengths=lengths) if lengths is not None else spike_records
+        len_cpu = lengths.detach().cpu().to(torch.long).reshape(-1) if lengths is not None else None
         self._samples_seen += int(batch_size)
-        for name, spk in spike_records.items():
+        for name, spk in records.items():
             spk_cpu = spk.detach().to(torch.float32).cpu()
             nz_count = float(torch.count_nonzero(spk_cpu).item())
-            total_el = int(spk_cpu.numel())
+            if len_cpu is not None and spk_cpu.ndim >= 2 and spk_cpu.shape[0] == len_cpu.shape[0]:
+                valid_steps = int(len_cpu.clamp(min=0, max=spk_cpu.shape[1]).sum().item())
+                trailing = int(spk_cpu[0, 0].numel()) if spk_cpu.ndim >= 3 else 1
+                total_el = valid_steps * trailing
+            else:
+                total_el = int(spk_cpu.numel())
             self._layer_spikes[name] = self._layer_spikes.get(name, 0.0) + nz_count
             self._layer_elements[name] = self._layer_elements.get(name, 0) + total_el
 

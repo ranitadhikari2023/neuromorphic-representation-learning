@@ -1,0 +1,20 @@
+tokenizer:
+  name: sigma_delta
+  token_dim: 700
+  threshold: 120.0
+  norm_type: l1
+  tau_r_us: null
+  step_us: 500.0
+  reset_mode: soft_reset
+  binary_output: true
+  max_tokens: 256
+  learnable_proj: false
+  adapter_mode: linear
+
+training:
+  optimizer: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 12
+  grad_clip_norm: 1.0
+  device: auto

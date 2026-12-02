@@ -8,6 +8,7 @@ from typing import Any
 import torch
 import torch.nn as nn
 
+from neuromorphic_learning.data.base import RawEventBatch
 from neuromorphic_learning.models.base import BaseSequenceModel
 
 
@@ -31,6 +32,10 @@ def estimate_state_footprint_bytes(
     from neuromorphic_learning.models.ann.s5 import S5Baseline
     from neuromorphic_learning.models.snn.rate_snn import RateCodedSNN
     from neuromorphic_learning.models.spiking_ssm.spiking_ssm_adapter import SpikingSSMBaseline
+    from neuromorphic_learning.models.tokenized_pipeline import TokenizedSequenceClassifier
+
+    if isinstance(model, TokenizedSequenceClassifier):
+        return estimate_state_footprint_bytes(model.backbone, batch_size=batch_size, seq_len=seq_len)
 
     state_elements = 0
     details = ""
@@ -71,7 +76,7 @@ def estimate_state_footprint_bytes(
 @torch.no_grad()
 def measure_inference_memory(
     model: nn.Module,
-    sample_batch: torch.Tensor,
+    sample_batch: torch.Tensor | RawEventBatch,
     lengths: torch.Tensor | None = None,
     device: torch.device | str = "cpu",
     checkpoint_path: str | Path | None = None,
@@ -98,21 +103,29 @@ def measure_inference_memory(
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats(dev)
 
-    x_in = sample_batch.to(dev)
-    l_in = lengths.to(dev) if lengths is not None else None
-    if isinstance(model, BaseSequenceModel):
-        _ = model(x_in, lengths=l_in)
+    if isinstance(sample_batch, RawEventBatch):
+        x_in = sample_batch.to(dev)
+        out = model.forward_with_stats(x_in) if isinstance(model, BaseSequenceModel) else model(x_in)
+        bs = x_in.batch_size
+        tok_out = out.aux_stats.get("tokenization_output") if hasattr(out, "aux_stats") else None
+        seq_len = int(tok_out.tokens.shape[1]) if tok_out is not None else 1
     else:
-        _ = model(x_in)
+        x_in = sample_batch.to(dev)
+        l_in = lengths.to(dev) if lengths is not None else None
+        if isinstance(model, BaseSequenceModel):
+            _ = model(x_in, lengths=l_in)
+        else:
+            _ = model(x_in)
+        bs = int(sample_batch.shape[0])
+        seq_len = int(sample_batch.shape[1]) if sample_batch.ndim >= 2 else 1
 
     if dev.type == "cuda" and torch.cuda.is_available():
         torch.cuda.synchronize(dev)
         peak_alloc = int(torch.cuda.max_memory_allocated(dev))
         peak_reserved = int(torch.cuda.max_memory_reserved(dev))
 
-    seq_len = int(sample_batch.shape[1]) if sample_batch.ndim >= 2 else 1
     state_info_per_sample = estimate_state_footprint_bytes(model, batch_size=1, seq_len=seq_len)
-    state_info_batch = estimate_state_footprint_bytes(model, batch_size=int(sample_batch.shape[0]), seq_len=seq_len)
+    state_info_batch = estimate_state_footprint_bytes(model, batch_size=bs, seq_len=seq_len)
 
     return {
         "parameter_count": param_count,

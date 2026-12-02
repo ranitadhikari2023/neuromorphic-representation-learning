@@ -77,11 +77,11 @@ def _build_cost_breakdown(
     }
 
 
-def _count_linear_macs(linear: nn.Linear, steps: int) -> float:
+def _count_linear_macs(linear: nn.Linear, steps: int | float) -> float:
     return float(steps * linear.in_features * linear.out_features)
 
 
-def _count_gru_macs(gru: nn.GRU, seq_len: int) -> float:
+def _count_gru_macs(gru: nn.GRU, seq_len: int | float) -> float:
     dirs = 2 if gru.bidirectional else 1
     total = 0.0
     for layer_i in range(gru.num_layers):
@@ -95,9 +95,13 @@ def estimate_theoretical_synops(
     model: nn.Module,
     spike_records: dict[str, torch.Tensor],
     batch_size: int,
-    seq_len: int,
+    seq_len: int | float,
     frontend_ac_ops: float = 0.0,
     frontend_mac_ops: float = 0.0,
+    input_is_binary: bool = False,
+    input_is_graded: bool = False,
+    active_input_ops_per_sample: float | None = None,
+    aux_stats: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Estimate theoretical SynOps (ACs) and dense/effective MACs per sample.
 
@@ -119,6 +123,34 @@ def estimate_theoretical_synops(
     Distinguishes theoretical operation estimates from physical hardware counts.
     """
     bs = max(1, int(batch_size))
+
+    from neuromorphic_learning.models.tokenized_pipeline import TokenizedSequenceClassifier
+
+    if isinstance(model, TokenizedSequenceClassifier):
+        tok_out = aux_stats.get("tokenization_output") if aux_stats else None
+        fe_ac = float(tok_out.tokenizer_ac_ops_per_sample) if tok_out is not None else float(frontend_ac_ops)
+        fe_mac = float(tok_out.tokenizer_mac_ops_per_sample) if tok_out is not None else float(frontend_mac_ops)
+        dense_ctrl = bool(
+            (aux_stats and aux_stats.get("dense_frontend_projection"))
+            or (tok_out is not None and tok_out.metadata.get("dense_frontend_projection", False))
+        )
+        is_graded = bool(tok_out.is_graded) if tok_out is not None else input_is_graded
+        active_in = (
+            aux_stats.get("active_token_inputs_per_sample")
+            if aux_stats and "active_token_inputs_per_sample" in aux_stats
+            else active_input_ops_per_sample
+        )
+        return estimate_theoretical_synops(
+            model=model.backbone,
+            spike_records=spike_records,
+            batch_size=bs,
+            seq_len=seq_len,
+            frontend_ac_ops=fe_ac,
+            frontend_mac_ops=fe_mac,
+            input_is_binary=False if dense_ctrl else (not is_graded),
+            input_is_graded=False if dense_ctrl else is_graded,
+            active_input_ops_per_sample=None if dense_ctrl else active_in,
+        )
 
     if isinstance(model, RateCodedSNN):
         effective_acs = 0.0
@@ -188,12 +220,37 @@ def estimate_theoretical_synops(
     if isinstance(model, SpikingSSMBaseline):
         effective_acs = 0.0
         layer_breakdown = {}
+        steps = float(seq_len)
 
-        enc_macs = _count_linear_macs(model.encoder, seq_len) + float(frontend_mac_ops)
+        if isinstance(model.encoder, nn.Identity):
+            enc_acs = 0.0
+            enc_macs = float(frontend_mac_ops)
+            frontend_desc = "Identity front-end adapter + tokenizer"
+        elif input_is_binary and not input_is_graded and active_input_ops_per_sample is not None:
+            enc_acs = float(active_input_ops_per_sample) * float(model.encoder.out_features)
+            enc_macs = float(frontend_mac_ops)
+            frontend_desc = (
+                f"Sparse binary-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
+                "ACs + tokenizer"
+            )
+        elif input_is_graded and active_input_ops_per_sample is not None:
+            enc_acs = 0.0
+            enc_macs = float(active_input_ops_per_sample) * float(model.encoder.out_features) + float(
+                frontend_mac_ops
+            )
+            frontend_desc = (
+                f"Sparse graded-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
+                "MACs + tokenizer"
+            )
+        else:
+            enc_acs = 0.0
+            enc_macs = _count_linear_macs(model.encoder, steps) + float(frontend_mac_ops)
+            frontend_desc = f"Dense Linear({model.encoder.in_features}, {model.encoder.out_features}) front-end"
+
         bb_macs = 0.0
         for idx, block in enumerate(model.blocks):
             spk = spike_records.get(f"ssm_layer_{idx}")
-            ssm_macs = float(seq_len * block.h * (2 * block.d_state + 1))
+            ssm_macs = float(steps * block.h * (2 * block.d_state + 1))
             bb_macs += ssm_macs
             if spk is not None:
                 fan_out = int(2 * block.h * block.channels)
@@ -203,30 +260,32 @@ def estimate_theoretical_synops(
                 layer_breakdown[f"ssm_block_{idx}"] = {
                     "ssm_continuous_macs": ssm_macs,
                     "post_spike_output_linear_acs": ac,
-                    "post_spike_dense_ops": float(spk.numel() / bs) * fan_out,
+                    "post_spike_dense_ops": float(steps * block.channels * block.h * fan_out),
                 }
 
         clf_macs = _count_linear_macs(model.classifier, 1)
+        layer_breakdown["encoder_linear_acs"] = enc_acs
         layer_breakdown["encoder_linear_macs"] = enc_macs
         layer_breakdown["classifier_macs"] = clf_macs
 
         dense_macs = float(enc_macs + bb_macs + clf_macs)
-        total_ac = float(effective_acs + frontend_ac_ops)
+        total_fe_ac = float(frontend_ac_ops) + enc_acs
+        total_ac = float(effective_acs + total_fe_ac)
         cost_breakdown = _build_cost_breakdown(
-            frontend_ac=float(frontend_ac_ops),
+            frontend_ac=total_fe_ac,
             frontend_mac=enc_macs,
             backbone_ac=effective_acs,
             backbone_mac=bb_macs,
             head_ac=0.0,
             head_mac=clf_macs,
-            frontend_desc=f"Dense Linear({model.encoder.in_features}, {model.encoder.out_features}) front-end",
+            frontend_desc=frontend_desc,
             backbone_desc="SS4D continuous SSM/FFT MACs + post-spike Conv1d ACs",
         )
         return {
             "available": True,
             "methodology": "hybrid_spiking_ssm_theoretical_ac_plus_continuous_ssm_mac",
             "is_physical_hardware_measurement": False,
-            "simulation_steps": int(seq_len),
+            "simulation_steps": float(seq_len) if isinstance(seq_len, float) else int(seq_len),
             "effective_ac_ops_per_sample": total_ac,
             "dense_mac_ops_per_sample": dense_macs,
             "effective_mac_ops_per_sample": dense_macs,

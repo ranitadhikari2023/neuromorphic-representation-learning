@@ -1,0 +1,18 @@
+base_config: ../../base.yaml
+
+project:
+  phase: phase-2
+  stream: stream-1-tokenization
+
+dataset:
+  name: shd
+  representation_mode: raw_events
+  batch_size: 32
+  eval_batch_size: 64
+  val_fraction: 0.1
+  n_time_bins: null
+  time_window: null
+  normalize: raw
+  use_disk_cache: true
+  num_workers: 0
+  pin_memory: false

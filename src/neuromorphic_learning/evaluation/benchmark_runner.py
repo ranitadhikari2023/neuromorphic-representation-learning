@@ -9,9 +9,10 @@ from typing import Any
 import torch
 
 from neuromorphic_learning import __version__ as PACKAGE_VERSION
-from neuromorphic_learning.data.base import SequenceDataModule
+from neuromorphic_learning.data.base import RawEventBatch, SequenceDataModule
 from neuromorphic_learning.evaluation.accuracy import compute_classification_metrics
 from neuromorphic_learning.evaluation.embeddings import (
+    collect_backbone_and_tokenizer_embeddings,
     collect_model_embeddings,
     evaluate_embedding_quality,
     evaluate_temporal_sensitivity,
@@ -27,14 +28,16 @@ from neuromorphic_learning.evaluation.quantization import evaluate_quantization_
 from neuromorphic_learning.evaluation.sparsity import (
     SpikeStatsAccumulator,
     compute_ann_activation_sparsity,
+    mask_spike_records,
 )
 from neuromorphic_learning.evaluation.synops import (
     _build_cost_breakdown,
     estimate_theoretical_synops,
 )
+from neuromorphic_learning.evaluation.tokens import TokenStatsAccumulator
 from neuromorphic_learning.models.base import BaseSequenceModel
 from neuromorphic_learning.tracking.mlflow_logger import MLflowTracker
-from neuromorphic_learning.utils.reproducibility import get_hardware_metadata
+from neuromorphic_learning.utils.reproducibility import generate_run_id, get_hardware_metadata
 
 
 class _SynOpsBatchAggregator:
@@ -162,35 +165,64 @@ def evaluate_full_benchmark(
     y_pred: list[int] = []
     spike_accum = SpikeStatsAccumulator()
     synops_accum = _SynOpsBatchAggregator()
+    token_accum = TokenStatsAccumulator(encoder_type=str(getattr(model, "tokenizer_name", "unspecified")))
 
-    first_batch_x: torch.Tensor | None = None
+    first_batch_x: torch.Tensor | RawEventBatch | None = None
     first_batch_len: torch.Tensor | None = None
     last_spike_records: dict[str, torch.Tensor] = {}
     last_bs = 1
 
-    for x, y, lengths in test_loader:
-        if first_batch_x is None:
-            first_batch_x = x.clone()
-            first_batch_len = lengths.clone()
-        x_dev = x.to(dev)
-        len_dev = lengths.to(dev)
-        out = model.forward_with_stats(x_dev, lengths=len_dev)
+    for batch in test_loader:
+        if isinstance(batch, RawEventBatch):
+            if first_batch_x is None:
+                first_batch_x = batch
+                first_batch_len = None
+            batch_dev = batch.to(dev)
+            y = batch.targets
+            out = model.forward_with_stats(batch_dev)
+            tok_out = out.aux_stats.get("tokenization_output") if out.aux_stats else None
+            bs = batch.batch_size
+            len_dev = (
+                out.aux_stats.get("safe_token_lengths")
+                if out.aux_stats and "safe_token_lengths" in out.aux_stats
+                else (tok_out.token_lengths if tok_out is not None else None)
+            )
+            seq_len = (
+                float(tok_out.token_lengths.float().mean().item())
+                if tok_out is not None
+                else float(len_dev.float().mean().item() if len_dev is not None else 1.0)
+            )
+        else:
+            x, y, lengths = batch
+            if first_batch_x is None:
+                first_batch_x = x.clone()
+                first_batch_len = lengths.clone()
+            x_dev = x.to(dev)
+            len_dev = lengths.to(dev)
+            out = model.forward_with_stats(x_dev, lengths=len_dev)
+            tok_out = out.aux_stats.get("tokenization_output") if out.aux_stats else None
+            bs = int(x.shape[0])
+            seq_len = float(lengths.float().mean().item()) if lengths is not None else float(x.shape[1])
+
         preds = out.logits.argmax(dim=-1).cpu().tolist()
         y_pred.extend(preds)
         y_true.extend(y.tolist())
 
-        bs = int(x.shape[0])
-        seq_len = int(x.shape[1])
-        if out.spike_records:
-            spike_accum.update(out.spike_records, batch_size=bs)
-            last_spike_records = out.spike_records
+        if tok_out is not None:
+            token_accum.update(tok_out)
+
+        masked_records = mask_spike_records(out.spike_records, lengths=len_dev) if out.spike_records else {}
+        if masked_records:
+            spike_accum.update(masked_records, batch_size=bs, lengths=len_dev)
+            last_spike_records = masked_records
         last_bs = bs
 
         batch_syn = estimate_theoretical_synops(
             model,
-            spike_records=out.spike_records,
+            spike_records=masked_records,
             batch_size=bs,
             seq_len=seq_len,
+            aux_stats=out.aux_stats,
         )
         synops_accum.update(batch_syn, batch_size=bs)
 
@@ -209,6 +241,7 @@ def evaluate_full_benchmark(
     )
 
     synops_summary = synops_accum.finalize()
+    token_stats = token_accum.compute()
     est_energy = estimate_split_operation_energy(synops_summary)
     meas_energy = get_measured_neuromorphic_energy_status()
 
@@ -242,17 +275,59 @@ def evaluate_full_benchmark(
     )
 
     embedding_report: dict[str, Any]
+    tokenizer_embedding_report: dict[str, Any]
     temporal_report: dict[str, Any]
     if eval_embeddings:
         try:
-            z_test, y_test_arr = collect_model_embeddings(model, test_loader, device=dev)
-            z_val, y_val_arr = collect_model_embeddings(model, datamodule.val_dataloader(), device=dev)
+            c_grid = bench_cfg.get("linear_probe_c_grid", [0.1, 1.0, 10.0])
+            if hasattr(model, "extract_tokenizer_embeddings"):
+                z_train, tz_train, y_train_arr = collect_backbone_and_tokenizer_embeddings(
+                    model, datamodule.train_dataloader(), device=dev
+                )
+                z_val, tz_val, y_val_arr = collect_backbone_and_tokenizer_embeddings(
+                    model, datamodule.val_dataloader(), device=dev
+                )
+                z_test, tz_test, y_test_arr = collect_backbone_and_tokenizer_embeddings(
+                    model, test_loader, device=dev
+                )
+                tokenizer_embedding_report = evaluate_embedding_quality(
+                    embeddings=tz_test,
+                    labels=y_test_arr,
+                    train_embeddings=tz_train,
+                    train_labels=y_train_arr,
+                    val_embeddings=tz_val,
+                    val_labels=y_val_arr,
+                    seed=seed,
+                    c_grid=c_grid,
+                    standardize=True,
+                )
+            else:
+                z_train, y_train_arr = collect_model_embeddings(model, datamodule.train_dataloader(), device=dev)
+                z_val, y_val_arr = collect_model_embeddings(model, datamodule.val_dataloader(), device=dev)
+                z_test, y_test_arr = collect_model_embeddings(model, test_loader, device=dev)
+                tokenizer_embedding_report = {
+                    "available": False,
+                    "reason": "Model has no separate front-end tokenizer embedding interface.",
+                }
+
             embedding_report = evaluate_embedding_quality(
                 embeddings=z_test,
                 labels=y_test_arr,
-                train_embeddings=z_val,
-                train_labels=y_val_arr,
+                train_embeddings=z_train,
+                train_labels=y_train_arr,
+                val_embeddings=z_val,
+                val_labels=y_val_arr,
                 seed=seed,
+                c_grid=c_grid,
+                standardize=True,
+            )
+            embedding_report["validation_split_metrics"] = evaluate_embedding_quality(
+                embeddings=z_val,
+                labels=y_val_arr,
+                train_embeddings=z_train,
+                train_labels=y_train_arr,
+                seed=seed,
+                standardize=True,
             )
             temporal_report = evaluate_temporal_sensitivity(
                 model,
@@ -263,9 +338,14 @@ def evaluate_full_benchmark(
             )
         except NotImplementedError as exc:
             embedding_report = {"available": False, "reason": str(exc)}
+            tokenizer_embedding_report = {"available": False, "reason": str(exc)}
             temporal_report = {"available": False, "reason": str(exc)}
     else:
         embedding_report = {
+            "available": False,
+            "reason": "Skipped by config (set benchmark.evaluate_embeddings=true to enable).",
+        }
+        tokenizer_embedding_report = {
             "available": False,
             "reason": "Skipped by config (set benchmark.evaluate_embeddings=true to enable).",
         }
@@ -278,6 +358,7 @@ def evaluate_full_benchmark(
     report: dict[str, Any] = {
         "dataset": datamodule.metadata.name,
         "evaluation_split": "test",
+        "tokenizer": str(cfg.get("tokenizer", {}).get("name")) if cfg.get("tokenizer") else getattr(model, "tokenizer_name", None),
         "model_architecture": str(cfg.get("model", {}).get("architecture", model.model_family)),
         "model_family": model.model_family,
         "model_version": PACKAGE_VERSION,
@@ -286,6 +367,7 @@ def evaluate_full_benchmark(
         "device": str(dev),
         "hardware": hw_meta,
         "task_performance": task_metrics,
+        "token_statistics": token_stats,
         "latency_and_throughput": latency_metrics,
         "spike_statistics": spike_stats,
         "ann_activation_sparsity": ann_sparsity,
@@ -296,6 +378,7 @@ def evaluate_full_benchmark(
         "quantization_sensitivity": quant_metrics,
         "neurobench": nb_metrics,
         "embedding_quality": embedding_report,
+        "tokenizer_embedding_quality": tokenizer_embedding_report,
         "temporal_sensitivity": temporal_report,
         "last_batch_size": last_bs,
         "has_spike_records": bool(last_spike_records),
@@ -314,7 +397,24 @@ def evaluate_full_benchmark(
             ),
             experiment_name=str(track_cfg.get("experiment_name", "neuromorphic-representation-learning")),
         )
-        run_name = f"bench_{report['dataset']}_{report['model_architecture']}_s{report['seed']}"
+        proj_cfg = cfg.get("project", {})
+        phase_name = str(proj_cfg.get("phase", "phase-1"))
+        stream_name = str(proj_cfg.get("stream", "stream-1-tokenization"))
+        tok_cfg = cfg.get("tokenizer", {})
+        tok_name = tok_cfg.get("name") if isinstance(tok_cfg, dict) else None
+        if not tok_name:
+            tok_name = getattr(model, "tokenizer_name", None)
+        if tok_name or phase_name == "phase-2":
+            run_name = generate_run_id(
+                phase=phase_name,
+                stream=stream_name,
+                dataset=str(report["dataset"]),
+                backbone=str(report["model_architecture"]),
+                seed=seed,
+                tokenizer=str(tok_name) if tok_name else None,
+            )
+        else:
+            run_name = f"bench_{report['dataset']}_{report['model_architecture']}_s{report['seed']}"
         tracker.start_run(
             run_name=run_name,
             tags={
@@ -376,6 +476,31 @@ def evaluate_full_benchmark(
             flat_metrics["bench_avg_firing_rate"] = float(spike_stats["average_firing_rate"])
             flat_metrics["bench_mean_spikes_per_sample"] = float(spike_stats["mean_spikes_per_sample"])
             flat_metrics["bench_active_neurons"] = float(spike_stats["active_neurons"])
+        if token_stats.get("available"):
+            flat_metrics["bench_mean_tokens_per_sample"] = float(token_stats["mean_tokens_per_sample"])
+            if token_stats.get("average_tokens_per_sec") is not None:
+                flat_metrics["bench_tokens_per_sec"] = float(token_stats["average_tokens_per_sec"])
+            if token_stats.get("token_sparsity") is not None:
+                flat_metrics["bench_token_sparsity"] = float(token_stats["token_sparsity"])
+            tok_cost = token_stats.get("tokenizer_computational_cost", {})
+            flat_metrics["bench_tokenizer_ac_ops"] = float(tok_cost.get("effective_ac_ops_per_sample", 0.0))
+            flat_metrics["bench_tokenizer_mac_ops"] = float(tok_cost.get("dense_mac_ops_per_sample", 0.0))
+        if embedding_report.get("available"):
+            probe = embedding_report.get("frozen_linear_probe", {})
+            if probe.get("available"):
+                flat_metrics["bench_probe_test_acc"] = float(probe["accuracy"])
+                if "validation" in probe:
+                    flat_metrics["bench_probe_val_acc"] = float(probe["validation"]["accuracy"])
+            sep = embedding_report.get("separability", {})
+            if sep.get("available"):
+                flat_metrics["bench_fisher_ratio"] = float(sep["fisher_discriminant_ratio"])
+        if tokenizer_embedding_report.get("available"):
+            tprobe = tokenizer_embedding_report.get("frozen_linear_probe", {})
+            if tprobe.get("available"):
+                flat_metrics["bench_tokenizer_probe_test_acc"] = float(tprobe["accuracy"])
+            tsep = tokenizer_embedding_report.get("separability", {})
+            if tsep.get("available"):
+                flat_metrics["bench_tokenizer_fisher_ratio"] = float(tsep["fisher_discriminant_ratio"])
         for q_key in ("fp32", "fp16", "int16_simulated", "int8_simulated", "int4_simulated"):
             if quant_metrics.get(q_key, {}).get("supported"):
                 flat_metrics[f"bench_quant_{q_key}_acc"] = float(quant_metrics[q_key]["accuracy"])

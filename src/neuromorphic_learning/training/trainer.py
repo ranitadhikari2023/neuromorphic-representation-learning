@@ -12,7 +12,7 @@ import torch
 import torch.nn as nn
 
 from neuromorphic_learning import __version__ as PACKAGE_VERSION
-from neuromorphic_learning.data.base import SequenceDataModule
+from neuromorphic_learning.data.base import RawEventBatch, SequenceDataModule
 from neuromorphic_learning.evaluation.accuracy import compute_classification_metrics
 from neuromorphic_learning.models.base import BaseSequenceModel
 from neuromorphic_learning.tracking.mlflow_logger import MLflowTracker
@@ -64,11 +64,17 @@ def evaluate_split(
     y_true: list[int] = []
     y_pred: list[int] = []
 
-    for x, y, lengths in dataloader:
-        x = x.to(device)
-        y = y.to(device)
-        lengths = lengths.to(device)
-        out = model.forward_with_stats(x, lengths=lengths)
+    for batch in dataloader:
+        if isinstance(batch, RawEventBatch):
+            batch_dev = batch.to(device)
+            y = batch_dev.targets
+            out = model.forward_with_stats(batch_dev)
+        else:
+            x, y, lengths = batch
+            x = x.to(device)
+            y = y.to(device)
+            lengths = lengths.to(device)
+            out = model.forward_with_stats(x, lengths=lengths)
         loss = criterion(out.logits, y)
         bs = int(y.shape[0])
         total_loss += float(loss.item()) * bs
@@ -101,19 +107,26 @@ def train_baseline_experiment(
     )
 
     proj_cfg = cfg.get("project", {})
+    phase_name = str(proj_cfg.get("phase", "phase-1"))
+    stream_name = str(proj_cfg.get("stream", "base"))
+    tok_cfg = cfg.get("tokenizer", {})
+    tok_name = tok_cfg.get("name") if isinstance(tok_cfg, dict) else None
+    if not tok_name:
+        tok_name = getattr(model, "tokenizer_name", None)
     ds_name = datamodule.metadata.name
     arch_name = str(cfg.get("model", {}).get("architecture", model.model_family))
     run_id = generate_run_id(
-        phase=str(proj_cfg.get("phase", "p1")),
-        stream=str(proj_cfg.get("stream", "base")),
+        phase=phase_name,
+        stream=stream_name,
         dataset=ds_name,
         backbone=arch_name,
         seed=seed,
+        tokenizer=str(tok_name) if tok_name else None,
     )
 
     paths_cfg = cfg.get("paths", {})
     exp_root = Path(paths_cfg.get("experiments_dir", "D:/neuromorphic-representation-learning/experiments"))
-    out_dir = Path(run_dir) if run_dir is not None else (exp_root / "phase-1" / run_id)
+    out_dir = Path(run_dir) if run_dir is not None else (exp_root / phase_name / run_id)
     out_dir.mkdir(parents=True, exist_ok=True)
     ckpt_dir = out_dir / "checkpoints"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
@@ -161,9 +174,11 @@ def train_baseline_experiment(
         mlflow_run_id = tracker.start_run(
             run_name=run_id,
             tags={
-                "phase": proj_cfg.get("phase", "phase-1"),
+                "phase": phase_name,
+                "stream": stream_name,
                 "dataset": ds_name,
                 "model": arch_name,
+                "tokenizer": str(tok_name) if tok_name else "none",
                 "model_family": model.model_family,
                 "baseline_role": getattr(model, "baseline_role", "baseline"),
                 "seed": seed,
@@ -174,6 +189,7 @@ def train_baseline_experiment(
             {
                 "dataset_name": ds_name,
                 "dataset": cfg.get("dataset", {"name": ds_name}),
+                "tokenizer": cfg.get("tokenizer", {}),
                 "model_version": PACKAGE_VERSION,
                 "model_family": model.model_family,
                 "baseline_role": getattr(model, "baseline_role", "baseline"),
@@ -190,6 +206,7 @@ def train_baseline_experiment(
                     "torch_cuda_version": hw_meta.get("torch_cuda_version"),
                 },
                 "git_commit": git_meta.get("git_commit") or "unknown",
+                "git_dirty": git_meta.get("git_dirty"),
                 "checkpoint_path": str(best_ckpt_path),
                 "resolved_config_path": str(resolved_cfg_path),
             }
@@ -228,17 +245,27 @@ def train_baseline_experiment(
         for epoch in range(start_epoch, epochs + 1):
             model.train()
             epoch_loss = 0.0
+            epoch_ce_loss = 0.0
             epoch_correct = 0
             epoch_total = 0
+            epoch_tokens_sum = 0.0
 
-            for x, y, lengths in train_loader:
-                x = x.to(device)
-                y = y.to(device)
-                lengths = lengths.to(device)
-
+            for batch in train_loader:
                 optimizer.zero_grad(set_to_none=True)
-                out = model.forward_with_stats(x, lengths=lengths)
-                loss = criterion(out.logits, y)
+                if isinstance(batch, RawEventBatch):
+                    batch_dev = batch.to(device)
+                    y = batch_dev.targets
+                    out = model.forward_with_stats(batch_dev)
+                else:
+                    x, y, lengths = batch
+                    x = x.to(device)
+                    y = y.to(device)
+                    lengths = lengths.to(device)
+                    out = model.forward_with_stats(x, lengths=lengths)
+
+                ce_loss = criterion(out.logits, y)
+                aux_loss = out.aux_stats.get("aux_loss") if out.aux_stats else None
+                loss = ce_loss + aux_loss if isinstance(aux_loss, torch.Tensor) else ce_loss
                 loss.backward()
                 if grad_clip > 0.0:
                     torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
@@ -246,10 +273,15 @@ def train_baseline_experiment(
 
                 bs = int(y.shape[0])
                 epoch_loss += float(loss.item()) * bs
+                epoch_ce_loss += float(ce_loss.item()) * bs
                 epoch_correct += int((out.logits.argmax(dim=-1) == y).sum().item())
                 epoch_total += bs
+                tok_out = out.aux_stats.get("tokenization_output") if out.aux_stats else None
+                if tok_out is not None:
+                    epoch_tokens_sum += float(tok_out.token_lengths.sum().item())
 
             train_loss = epoch_loss / max(1, epoch_total)
+            train_ce_loss = epoch_ce_loss / max(1, epoch_total)
             train_acc = epoch_correct / max(1, epoch_total)
             val_metrics = evaluate_split(
                 model, val_loader, criterion, device, num_classes=datamodule.metadata.num_classes
@@ -259,24 +291,28 @@ def train_baseline_experiment(
             epoch_record = {
                 "epoch": epoch,
                 "train_loss": float(train_loss),
+                "train_ce_loss": float(train_ce_loss),
                 "train_accuracy": float(train_acc),
                 "val_loss": float(val_metrics["loss"]),
                 "val_accuracy": val_acc,
                 "val_f1_macro": float(val_metrics["f1_macro"]),
             }
+            if epoch_tokens_sum > 0.0:
+                epoch_record["train_mean_tokens_per_sample"] = float(epoch_tokens_sum / max(1, epoch_total))
             history.append(epoch_record)
 
             if tracker is not None:
-                tracker.log_metrics(
-                    {
-                        "train_loss": train_loss,
-                        "train_accuracy": train_acc,
-                        "val_loss": float(val_metrics["loss"]),
-                        "val_accuracy": val_acc,
-                        "val_f1_macro": float(val_metrics["f1_macro"]),
-                    },
-                    step=epoch,
-                )
+                step_metrics = {
+                    "train_loss": train_loss,
+                    "train_ce_loss": train_ce_loss,
+                    "train_accuracy": train_acc,
+                    "val_loss": float(val_metrics["loss"]),
+                    "val_accuracy": val_acc,
+                    "val_f1_macro": float(val_metrics["f1_macro"]),
+                }
+                if epoch_tokens_sum > 0.0:
+                    step_metrics["train_mean_tokens_per_sample"] = float(epoch_tokens_sum / max(1, epoch_total))
+                tracker.log_metrics(step_metrics, step=epoch)
 
             if val_acc >= best_val_acc:
                 best_val_acc = val_acc
@@ -325,7 +361,10 @@ def train_baseline_experiment(
         summary: dict[str, Any] = {
             "run_id": run_id,
             "mlflow_run_id": mlflow_run_id,
+            "phase": phase_name,
+            "stream": stream_name,
             "dataset": ds_name,
+            "tokenizer": str(tok_name) if tok_name else None,
             "model_architecture": arch_name,
             "model_family": model.model_family,
             "seed": seed,

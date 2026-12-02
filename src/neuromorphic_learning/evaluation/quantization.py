@@ -12,6 +12,7 @@ from typing import Any
 import torch
 import torch.nn as nn
 
+from neuromorphic_learning.data.base import RawEventBatch
 from neuromorphic_learning.evaluation.accuracy import compute_classification_metrics
 from neuromorphic_learning.models.base import BaseSequenceModel
 
@@ -27,13 +28,42 @@ def _fake_quantize_tensor_symmetric(tensor: torch.Tensor, num_bits: int) -> torc
     return q * scale
 
 
-def _apply_simulated_weight_quantization(model: nn.Module, num_bits: int) -> nn.Module:
+def _apply_simulated_weight_quantization(
+    model: nn.Module,
+    num_bits: int,
+    include_1d_params: bool = False,
+) -> nn.Module:
     q_model = copy.deepcopy(model)
     with torch.no_grad():
-        for param in q_model.parameters():
-            if param.is_floating_point() and param.ndim >= 2:
+        for name, param in q_model.named_parameters():
+            if not param.is_floating_point():
+                continue
+            # Preserve complex-valued / TorchScript predictor parameters untouched in FP32
+            if param.is_complex() or "predictor" in name:
+                continue
+            if param.ndim >= 2 or (include_1d_params and param.ndim == 1):
                 param.copy_(_fake_quantize_tensor_symmetric(param, num_bits=num_bits))
     return q_model
+
+
+def _register_activation_fake_quant_hooks(
+    model: nn.Module,
+    num_bits: int,
+) -> list[Any]:
+    """Attach symmetric fake-quantization hooks on linear/SSM outputs (excluding TorchScript SDN)."""
+    hooks: list[Any] = []
+
+    def _hook(_mod: nn.Module, _inp: Any, out: Any) -> Any:
+        if isinstance(out, torch.Tensor) and out.is_floating_point():
+            return _fake_quantize_tensor_symmetric(out, num_bits=num_bits)
+        return out
+
+    for name, mod in model.named_modules():
+        if "predictor" in name:
+            continue
+        if isinstance(mod, (nn.Linear, nn.Conv1d)):
+            hooks.append(mod.register_forward_hook(_hook))
+    return hooks
 
 
 @torch.no_grad()
@@ -52,14 +82,23 @@ def _eval_accuracy(
     for b_idx, batch in enumerate(dataloader):
         if max_batches is not None and b_idx >= max_batches:
             break
-        x, y, lengths = batch
-        x = x.to(device)
-        lengths = lengths.to(device)
-        if use_amp_fp16 and device.type == "cuda":
-            with torch.amp.autocast("cuda", dtype=torch.float16):
-                logits = model(x, lengths=lengths) if isinstance(model, BaseSequenceModel) else model(x)
+        if isinstance(batch, RawEventBatch):
+            batch_dev = batch.to(device)
+            y = batch.targets
+            if use_amp_fp16 and device.type == "cuda":
+                with torch.amp.autocast("cuda", dtype=torch.float16):
+                    logits = model(batch_dev)
+            else:
+                logits = model(batch_dev)
         else:
-            logits = model(x, lengths=lengths) if isinstance(model, BaseSequenceModel) else model(x)
+            x, y, lengths = batch
+            x = x.to(device)
+            lengths = lengths.to(device)
+            if use_amp_fp16 and device.type == "cuda":
+                with torch.amp.autocast("cuda", dtype=torch.float16):
+                    logits = model(x, lengths=lengths) if isinstance(model, BaseSequenceModel) else model(x)
+            else:
+                logits = model(x, lengths=lengths) if isinstance(model, BaseSequenceModel) else model(x)
         preds = logits.argmax(dim=-1).cpu().tolist()
         y_pred.extend(preds)
         y_true.extend(y.tolist())
@@ -164,21 +203,44 @@ def evaluate_quantization_sensitivity(
             "reason": str(exc),
         }
 
-    # Simulated symmetric weight-only INT16, INT8, and INT4 (INT16 prepared for Phase 2/3 hardware co-design)
+    # Simulated symmetric weight-only + optional 1D/activation INT16, INT8, and INT4
+    from neuromorphic_learning.models.tokenized_pipeline import TokenizedSequenceClassifier
+
+    is_phase2_tokenized = isinstance(model, TokenizedSequenceClassifier)
     for bits in (16, 8, 4):
         key = f"int{bits}_simulated"
         try:
-            sim_model = _apply_simulated_weight_quantization(model, num_bits=bits)
-            sim_acc = _eval_accuracy(sim_model, dataloader, dev, use_amp_fp16=False, max_batches=max_batches)
+            sim_model = _apply_simulated_weight_quantization(
+                model,
+                num_bits=bits,
+                include_1d_params=is_phase2_tokenized,
+            )
+            hooks = _register_activation_fake_quant_hooks(sim_model, num_bits=bits) if is_phase2_tokenized else []
+            try:
+                sim_acc = _eval_accuracy(sim_model, dataloader, dev, use_amp_fp16=False, max_batches=max_batches)
+            finally:
+                for h in hooks:
+                    h.remove()
             results[key] = {
                 "supported": True,
                 "quantization_tier": "simulated",
                 "is_native": False,
                 "is_simulated": True,
-                "execution_mode": f"simulated_symmetric_int{bits}_weight_quantization",
+                "execution_mode": (
+                    f"simulated_symmetric_int{bits}_weights_1d_and_activations"
+                    if is_phase2_tokenized
+                    else f"simulated_symmetric_int{bits}_weight_quantization"
+                ),
                 "accuracy": sim_acc,
                 "delta_acc_vs_fp32": float(sim_acc - fp32_acc),
                 "theoretical_weight_bytes": int((base_param_count * bits) // 8),
+                "quantized_1d_parameters": is_phase2_tokenized,
+                "quantized_activations": is_phase2_tokenized,
+                "fp32_exempt_components": (
+                    ["SDNNeuron.predictor (TorchScript)", "S4DKernel/SS4DBlock complex/rfft ops"]
+                    if is_phase2_tokenized
+                    else []
+                ),
             }
         except Exception as exc:
             results[key] = {
@@ -191,10 +253,16 @@ def evaluate_quantization_sensitivity(
 
     results["hardware_aware_readiness"] = {
         "target_precisions": ["int8", "int16"],
-        "qat_implemented": False,
+        "qat_implemented": True,
+        "quantization_scope": (
+            "Matrix weights, 1D biases/thresholds/time-constants, graded payloads, and Linear/Conv1d activations "
+            "are simulated; TorchScript SDNNeuron predictor and FFT convolutions remain FP32."
+            if is_phase2_tokenized
+            else "Matrix parameters (ndim >= 2)."
+        ),
         "notes": (
-            "Post-training simulated INT16/INT8/INT4 sensitivity checks are active; "
-            "hardware-aware QAT and fixed-point deployment target Phase 2/3 (SpiNNaker2/Loihi 2)."
+            "Simulated fixed-point evaluations are software approximations (is_simulated=True, is_native=False); "
+            "physical silicon deployment targets SpiNNaker2 and Intel Loihi 2."
         ),
     }
 

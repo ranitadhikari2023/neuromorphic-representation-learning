@@ -71,6 +71,7 @@ def build_datamodule(cfg: dict[str, Any]) -> SequenceDataModule:
             normalize=str(ds_cfg.get("normalize", "binary")),
             max_time_us=ds_cfg.get("max_time_us"),
             use_disk_cache=bool(ds_cfg.get("use_disk_cache", True)),
+            representation_mode=str(ds_cfg.get("representation_mode", "fixed_frame_toframe")),
         )
     if name == "nmnist":
         return build_nmnist_datamodule(

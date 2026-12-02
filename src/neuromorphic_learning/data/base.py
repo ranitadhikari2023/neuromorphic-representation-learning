@@ -87,6 +87,156 @@ def stratified_train_val_indices(
     return train_indices, val_indices
 
 
+@dataclass
+class RawEventBatch:
+    """Packed ragged CSR batch of asynchronous microsecond neuromorphic events."""
+
+    events: torch.Tensor  # (N_total, 3) float64 [t_us, x, p]
+    t_us: torch.Tensor  # (N_total,) int64 or float64
+    x: torch.Tensor  # (N_total,) int64
+    p: torch.Tensor  # (N_total,) int8
+    event_counts: torch.Tensor  # (B,) int64
+    durations_us: torch.Tensor  # (B,) float64
+    targets: torch.Tensor  # (B,) int64
+
+    @property
+    def batch_size(self) -> int:
+        return int(self.targets.shape[0])
+
+    def offsets(self) -> torch.Tensor:
+        """Return CSR sample boundary offsets of shape ``(B + 1,)``."""
+        zero = torch.zeros(1, dtype=torch.long, device=self.event_counts.device)
+        return torch.cat([zero, torch.cumsum(self.event_counts, dim=0)], dim=0)
+
+    def to(self, device: torch.device | str, non_blocking: bool = False) -> RawEventBatch:
+        """Move all batch tensors to ``device``."""
+        return RawEventBatch(
+            events=self.events.to(device, non_blocking=non_blocking),
+            t_us=self.t_us.to(device, non_blocking=non_blocking),
+            x=self.x.to(device, non_blocking=non_blocking),
+            p=self.p.to(device, non_blocking=non_blocking),
+            event_counts=self.event_counts.to(device, non_blocking=non_blocking),
+            durations_us=self.durations_us.to(device, non_blocking=non_blocking),
+            targets=self.targets.to(device, non_blocking=non_blocking),
+        )
+
+
+def _unpack_raw_event_sample(
+    sample: Any,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, float | None]:
+    if isinstance(sample, dict):
+        t_raw = sample["t_us"]
+        x_raw = sample["x"]
+        p_raw = sample["p"]
+        dur = sample.get("duration_us")
+    elif isinstance(sample, np.ndarray) and sample.dtype.names is not None:
+        t_raw = sample["t"]
+        x_raw = sample["x"]
+        p_raw = sample["p"]
+        dur = None
+    elif isinstance(sample, (tuple, list)):
+        if len(sample) == 3:
+            t_raw, x_raw, p_raw = sample
+            dur = None
+        elif len(sample) == 4:
+            t_raw, x_raw, p_raw, dur = sample
+        else:
+            raise ValueError(f"Expected 3 or 4 items in raw event tuple, got {len(sample)}")
+    else:
+        raise TypeError(f"Unsupported raw event sample type: {type(sample).__name__}")
+
+    t_np = np.asarray(t_raw)
+    if np.issubdtype(t_np.dtype, np.integer):
+        t_t = torch.as_tensor(t_np, dtype=torch.int64).reshape(-1)
+    else:
+        t_t = torch.as_tensor(t_np, dtype=torch.float64).reshape(-1)
+    x_t = torch.as_tensor(np.asarray(x_raw, dtype=np.int64), dtype=torch.int64).reshape(-1)
+    p_t = torch.as_tensor(np.asarray(p_raw, dtype=np.int8), dtype=torch.int8).reshape(-1)
+    dur_val = float(dur) if dur is not None else None
+    return t_t, x_t, p_t, dur_val
+
+
+def sparse_event_collate(
+    batch: list[tuple[Any, int]],
+    num_channels: int | None = 700,
+    validate: bool = True,
+) -> RawEventBatch:
+    """Collate variable-length raw event samples into a packed ``RawEventBatch``."""
+    if not batch:
+        raise ValueError("Cannot collate an empty raw-event batch.")
+
+    t_list: list[torch.Tensor] = []
+    x_list: list[torch.Tensor] = []
+    p_list: list[torch.Tensor] = []
+    counts: list[int] = []
+    durations: list[float] = []
+    labels: list[int] = []
+    any_float_ts = False
+
+    for sample, target in batch:
+        t_t, x_t, p_t, dur_val = _unpack_raw_event_sample(sample)
+        n_ev = int(t_t.shape[0])
+        if int(x_t.shape[0]) != n_ev or int(p_t.shape[0]) != n_ev:
+            raise ValueError(
+                f"Mismatched event field lengths: t={t_t.shape[0]}, x={x_t.shape[0]}, p={p_t.shape[0]}"
+            )
+        if t_t.is_floating_point():
+            any_float_ts = True
+
+        if validate and n_ev > 1:
+            if not bool(torch.all(t_t[1:] >= t_t[:-1]).item()):
+                raise ValueError("Raw event timestamps must be monotonically non-decreasing.")
+        if validate and n_ev > 0 and num_channels is not None:
+            x_min = int(x_t.min().item())
+            x_max = int(x_t.max().item())
+            if x_min < 0 or x_max >= num_channels:
+                raise ValueError(
+                    f"Channel index out of bounds [0, {num_channels - 1}]: [{x_min}, {x_max}]"
+                )
+
+        if dur_val is None:
+            dur_val = max(1.0, float(t_t[-1].item())) if n_ev > 0 else 1.0
+        if validate and dur_val <= 0.0:
+            raise ValueError(f"Sample duration_us must be positive, got {dur_val}")
+
+        t_list.append(t_t)
+        x_list.append(x_t)
+        p_list.append(p_t)
+        counts.append(n_ev)
+        durations.append(float(dur_val))
+        labels.append(int(target))
+
+    target_t_dtype = torch.float64 if any_float_ts else torch.int64
+    t_all = torch.cat([t.to(target_t_dtype) for t in t_list], dim=0)
+    x_all = torch.cat(x_list, dim=0)
+    p_all = torch.cat(p_list, dim=0)
+    event_counts = torch.tensor(counts, dtype=torch.long)
+    durations_us = torch.tensor(durations, dtype=torch.float64)
+    targets = torch.tensor(labels, dtype=torch.long)
+
+    if validate:
+        if int(event_counts.sum().item()) != int(t_all.shape[0]):
+            raise AssertionError("Event count conservation violated during collation.")
+        zero = torch.zeros(1, dtype=torch.long)
+        offsets = torch.cat([zero, torch.cumsum(event_counts, dim=0)], dim=0)
+        if int(offsets[-1].item()) != int(t_all.shape[0]):
+            raise AssertionError("CSR sample boundary mismatch during collation.")
+
+    events = torch.stack(
+        [t_all.to(torch.float64), x_all.to(torch.float64), p_all.to(torch.float64)],
+        dim=-1,
+    )
+    return RawEventBatch(
+        events=events,
+        t_us=t_all,
+        x=x_all,
+        p=p_all,
+        event_counts=event_counts,
+        durations_us=durations_us,
+        targets=targets,
+    )
+
+
 def pad_sequence_collate(
     batch: list[tuple[torch.Tensor, int]],
     max_seq_len: int | None = None,

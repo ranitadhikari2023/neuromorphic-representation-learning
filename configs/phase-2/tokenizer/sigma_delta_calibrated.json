@@ -1,0 +1,70 @@
+{
+  "dataset": "shd",
+  "val_size": 816,
+  "norm_type": "l1",
+  "step_us": 500.0,
+  "tau_r_us": null,
+  "token_dim": 700,
+  "budgets": {
+    "16": {
+      "target_token_budget": 16.0,
+      "calibrated_threshold": 472.578125,
+      "actual_mean_tokens": 15.915441176470589,
+      "median_tokens": 15.0,
+      "std_tokens": 5.143428779451008,
+      "p95_tokens": 25.0,
+      "min_tokens": 5,
+      "max_tokens": 30,
+      "relative_error": 0.005284926470588203,
+      "calibration_split": "validation_only"
+    },
+    "32": {
+      "target_token_budget": 32.0,
+      "calibrated_threshold": 238.7890625,
+      "actual_mean_tokens": 31.517156862745097,
+      "median_tokens": 31.0,
+      "std_tokens": 10.047299888717637,
+      "p95_tokens": 50.0,
+      "min_tokens": 9,
+      "max_tokens": 59,
+      "relative_error": 0.01508884803921573,
+      "calibration_split": "validation_only"
+    },
+    "64": {
+      "target_token_budget": 64.0,
+      "calibrated_threshold": 114.1015625,
+      "actual_mean_tokens": 64.20343137254902,
+      "median_tokens": 63.0,
+      "std_tokens": 20.170542197457358,
+      "p95_tokens": 101.0,
+      "min_tokens": 20,
+      "max_tokens": 121,
+      "relative_error": 0.003178615196078427,
+      "calibration_split": "validation_only"
+    },
+    "100": {
+      "target_token_budget": 100.0,
+      "calibrated_threshold": 71.240234375,
+      "actual_mean_tokens": 99.71691176470588,
+      "median_tokens": 97.0,
+      "std_tokens": 31.144303735493672,
+      "p95_tokens": 156.0,
+      "min_tokens": 32,
+      "max_tokens": 186,
+      "relative_error": 0.0028308823529411596,
+      "calibration_split": "validation_only"
+    },
+    "128": {
+      "target_token_budget": 128.0,
+      "calibrated_threshold": 51.7578125,
+      "actual_mean_tokens": 134.02941176470588,
+      "median_tokens": 131.0,
+      "std_tokens": 41.60719227097146,
+      "p95_tokens": 210.0,
+      "min_tokens": 44,
+      "max_tokens": 250,
+      "relative_error": 0.04710477941176472,
+      "calibration_split": "validation_only"
+    }
+  }
+}

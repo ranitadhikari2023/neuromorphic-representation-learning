@@ -1,0 +1,45 @@
+base_config: ../benchmark_protocol.yaml
+
+project:
+  phase: phase-2
+  stream: stream-1-tokenization
+
+dataset:
+  name: shd
+  representation_mode: raw_events
+  batch_size: 32
+  eval_batch_size: 64
+  val_fraction: 0.1
+  use_disk_cache: true
+  num_workers: 0
+
+tokenizer:
+  name: sigma_delta
+  token_dim: 700
+  threshold: 120.0
+  norm_type: l1
+  tau_r_us: null
+  step_us: 500.0
+  reset_mode: soft_reset
+  binary_output: true
+  max_tokens: 256
+  learnable_proj: false
+  adapter_mode: linear
+
+model:
+  architecture: spiking_ssm
+  d_model: 128
+  d_state: 64
+  num_layers: 2
+  neuron_type: sdn
+  dropout: 0.1
+  bidirectional: false
+  pooling: mean
+
+training:
+  optimizer: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 12
+  grad_clip_norm: 1.0
+  device: auto

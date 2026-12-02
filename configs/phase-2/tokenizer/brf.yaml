@@ -1,0 +1,26 @@
+tokenizer:
+  name: brf
+  token_dim: 128
+  dt_us: 3000.0
+  max_steps: 350
+  freq_range_hz: [2.0, 100.0]
+  b_min: 1.0
+  theta_0: 1.8
+  q_decay: 0.9
+  q_gamma: 1.0
+  refractory_mode: balanced
+  learnable_omega: true
+  min_active_spikes: 4
+  target_tokens: 64.0
+  lambda_tok: 0.1
+  lambda_spk: 0.01
+  max_tokens: 256
+  adapter_mode: linear
+
+training:
+  optimizer: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 12
+  grad_clip_norm: 1.0
+  device: auto

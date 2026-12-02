@@ -60,10 +60,12 @@ def generate_run_id(
     backbone: str,
     seed: int,
     timestamp: str | None = None,
+    tokenizer: str | None = None,
 ) -> str:
-    """Format run identifier following docs/reproducibility.md convention."""
+    """Format run identifier following Phase 1/Phase 2 reproducibility conventions."""
     ts = timestamp or datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-    return f"{phase}_{stream}_{dataset}_{backbone}_s{seed}_{ts}"
+    model_tag = f"{tokenizer}-{backbone}" if tokenizer else backbone
+    return f"{phase}_{stream}_{dataset}_{model_tag}_s{seed}_{ts}"
 
 
 def get_git_metadata(repo_root: str | Path | None = None) -> dict[str, Any]:

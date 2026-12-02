@@ -1,0 +1,15 @@
+tokenizer:
+  name: fixed_frame_control
+  n_time_bins: 100
+  time_window: null
+  normalize: binary
+  adapter_mode: linear
+  max_tokens: 100
+
+training:
+  optimizer: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 12
+  grad_clip_norm: 1.0
+  device: auto
