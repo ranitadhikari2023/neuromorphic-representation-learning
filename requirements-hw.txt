@@ -1,0 +1,18 @@
+# Isolated Neuromorphic Hardware & Simulation Toolchain Specification (Phase 4)
+# IMPORTANT: Do NOT install into primary Windows .venv; use an isolated Linux/WSL2 venv or Docker container.
+#
+# --- Open-Source Simulation & Interoperability (Verified in primary .venv) ---
+nir==1.0.8
+nirtorch==2.6
+snntorch==1.0.0
+neurobench==2.4.0
+#
+# --- Intel Loihi 2 Open-Source Simulators (Install in isolated Linux/WSL2 venv) ---
+# lava-nc>=0.10.0
+# lava-dl>=0.5.0
+# Note: lava-loihi requires private Intel INRC membership and Linux x86_64/cloud access.
+#
+# --- SpiNNaker2 Toolchain & Simulator Fallback (Use official Linux Docker image) ---
+# Docker image: spinnaker2/py-spinnaker2 (includes arm-none-eabi-gcc and py-spinnaker2)
+# py-spinnaker2>=0.6.0
+# brian2>=2.6.0

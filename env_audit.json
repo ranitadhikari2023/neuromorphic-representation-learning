@@ -1,0 +1,236 @@
+{
+  "experiment_id": "HV-01",
+  "generated_at_utc": "2026-12-03T17:06:10.319955+00:00",
+  "python": {
+    "executable": "D:\\neuromorphic-representation-learning\\.venv\\Scripts\\python.exe",
+    "version": "3.10.0",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "cpu": {
+    "model": "12th Gen Intel(R) Core(TM) i7-12650H",
+    "logical_processors": 16
+  },
+  "gpu": {
+    "cuda_available": true,
+    "torch_version": "2.6.0+cu124",
+    "torch_cuda_version": "12.4",
+    "device_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "vram_bytes": 4294443008,
+    "idle_power_w": 11.64,
+    "temperature_c": 45.25
+  },
+  "neuromorphic_sdks": {
+    "nir": {
+      "installed": true,
+      "module": "nir",
+      "version": "1.0.8"
+    },
+    "nirtorch": {
+      "installed": true,
+      "module": "nirtorch",
+      "version": "2.6"
+    },
+    "snntorch": {
+      "installed": true,
+      "module": "snntorch",
+      "version": "1.0.0"
+    },
+    "tonic": {
+      "installed": true,
+      "module": "tonic",
+      "version": "1.7.0"
+    },
+    "neurobench": {
+      "installed": true,
+      "module": "neurobench",
+      "version": "2.4.0"
+    },
+    "lava_nc": {
+      "installed": false,
+      "module": "lava",
+      "version": null,
+      "reason": "No module named 'lava'"
+    },
+    "lava_dl": {
+      "installed": false,
+      "module": "lava.lib.dl",
+      "version": null,
+      "reason": "No module named 'lava'"
+    },
+    "lava_loihi": {
+      "installed": false,
+      "module": "lava.magma.compiler.subcompilers.nc",
+      "version": null,
+      "reason": "No module named 'lava'"
+    },
+    "py_spinnaker2": {
+      "installed": false,
+      "module": "spinnaker2",
+      "version": null,
+      "reason": "No module named 'spinnaker2'"
+    },
+    "brian2": {
+      "installed": false,
+      "module": "brian2",
+      "version": null,
+      "reason": "No module named 'brian2'"
+    }
+  },
+  "host_virtualization_checks": {
+    "docker_version": {
+      "command": "docker --version",
+      "returncode": 0,
+      "stdout": "Docker version 29.9.3, build 5457199",
+      "stderr": "WARNING: Error loading config file: open C:\\Users\\ranit\\.docker\\config.json: Access is denied."
+    },
+    "docker_info": {
+      "command": "docker info",
+      "returncode": 1,
+      "stdout": "Client:\n Version:    29.9.3\n Context:    default\n Debug Mode: false\n Plugins:\n  agent: Docker AI Agent Runner (Docker Inc.)\n    Version:  v1.157.2\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-agent.exe\n  ai: Docker AI Agent - Ask Gordon (Docker Inc.)\n    Version:  v1.33.0\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-ai.exe\n  buildx: Docker Buildx (Docker Inc.)\n    Version:  v0.38.1\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-buildx.exe\n  compose: Docker Compose (Docker Inc.)\n    Version:  v5.7.1\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-compose.exe\n  debug: Get a shell into any image or container (Docker Inc.)\n    Version:  0.49.0\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-debug.exe\n  dhi: CLI for managing Docker Hardened Images (Docker Inc.)\n    Version:  v0.0.12\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-dhi.exe\n  extension: Manages Docker extensions (Docker Inc.)\n    Version:  v0.2.32\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-extension.exe\n  init: Creates Docker-related starter files for your project (Docker Inc.)\n    Version:  v1.4.1\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-init.exe\n  mcp: Docker MCP Plugin (Docker Inc.)\n    Version:  v0.44.3\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-mcp.exe\n  model: Docker Model Runner (Docker Inc.)\n    Version:  v1.2.9\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-model.exe\n  offload: Docker Offload (Docker Inc.)\n    Version:  v0.7.47\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-offload.exe\n  pass: Docker Pass Secrets Manager Plugin (beta) (Docker Inc.)\n    Version:  v0.3.2\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-pass.exe\n  sandbox: \"docker sandbox\" is deprecated, use Docker Sandboxes instead (Docker Inc.)\n    Version:  v0.13.0\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-sandbox.exe\n  scout: Docker Scout (Docker Inc.)\n    Version:  v1.28.0\n    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-scout.exe\n\nServer:",
+      "stderr": "WARNING: Error loading config file: open C:\\Users\\ranit\\.docker\\config.json: Access is denied.\nWARNING: Plugin \"C:\\\\Program Files\\\\Docker\\\\cli-plugins\\\\docker-desktop.exe\" is not valid: failed to fetch metadata: exit status 1\npermission denied while trying to connect to the docker API at npipe:////./pipe/docker_engine"
+    },
+    "wsl_status": {
+      "command": "wsl --status",
+      "returncode": 4294967295,
+      "stdout": "A\u0000c\u0000c\u0000e\u0000s\u0000s\u0000 \u0000i\u0000s\u0000 \u0000d\u0000e\u0000n\u0000i\u0000e\u0000d\u0000.\u0000 \u0000\n\u0000\n\u0000E\u0000r\u0000r\u0000o\u0000r\u0000 \u0000c\u0000o\u0000d\u0000e\u0000:\u0000 \u0000W\u0000s\u0000l\u0000/\u0000E\u0000_\u0000A\u0000C\u0000C\u0000E\u0000S\u0000S\u0000D\u0000E\u0000N\u0000I\u0000E\u0000D\u0000\n\u0000\n\u0000I\u0000f\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000e\u0000r\u0000r\u0000o\u0000r\u0000 \u0000w\u0000a\u0000s\u0000 \u0000u\u0000n\u0000e\u0000x\u0000p\u0000e\u0000c\u0000t\u0000e\u0000d\u0000,\u0000 \u0000p\u0000l\u0000e\u0000a\u0000s\u0000e\u0000 \u0000c\u0000o\u0000n\u0000s\u0000i\u0000d\u0000e\u0000r\u0000 \u0000s\u0000e\u0000a\u0000r\u0000c\u0000h\u0000i\u0000n\u0000g\u0000 \u0000f\u0000o\u0000r\u0000 \u0000e\u0000x\u0000i\u0000s\u0000t\u0000i\u0000n\u0000g\u0000 \u0000i\u0000s\u0000s\u0000u\u0000e\u0000s\u0000 \u0000o\u0000r\u0000 \u0000f\u0000i\u0000l\u0000i\u0000n\u0000g\u0000 \u0000a\u0000 \u0000n\u0000e\u0000w\u0000 \u0000i\u0000s\u0000s\u0000u\u0000e\u0000 \u0000a\u0000t\u0000 \u0000h\u0000t\u0000t\u0000p\u0000s\u0000:\u0000/\u0000/\u0000g\u0000i\u0000t\u0000h\u0000u\u0000b\u0000.\u0000c\u0000o\u0000m\u0000/\u0000m\u0000i\u0000c\u0000r\u0000o\u0000s\u0000o\u0000f\u0000t\u0000/\u0000W\u0000S\u0000L\u0000/\u0000i\u0000s\u0000s\u0000u\u0000e\u0000s\u0000.\u0000\n\u0000\n\u0000",
+      "stderr": ""
+    },
+    "wsl_list": {
+      "command": "wsl -l -v",
+      "returncode": 4294967295,
+      "stdout": "A\u0000c\u0000c\u0000e\u0000s\u0000s\u0000 \u0000i\u0000s\u0000 \u0000d\u0000e\u0000n\u0000i\u0000e\u0000d\u0000.\u0000 \u0000\n\u0000\n\u0000E\u0000r\u0000r\u0000o\u0000r\u0000 \u0000c\u0000o\u0000d\u0000e\u0000:\u0000 \u0000W\u0000s\u0000l\u0000/\u0000E\u0000_\u0000A\u0000C\u0000C\u0000E\u0000S\u0000S\u0000D\u0000E\u0000N\u0000I\u0000E\u0000D\u0000\n\u0000\n\u0000I\u0000f\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000e\u0000r\u0000r\u0000o\u0000r\u0000 \u0000w\u0000a\u0000s\u0000 \u0000u\u0000n\u0000e\u0000x\u0000p\u0000e\u0000c\u0000t\u0000e\u0000d\u0000,\u0000 \u0000p\u0000l\u0000e\u0000a\u0000s\u0000e\u0000 \u0000c\u0000o\u0000n\u0000s\u0000i\u0000d\u0000e\u0000r\u0000 \u0000s\u0000e\u0000a\u0000r\u0000c\u0000h\u0000i\u0000n\u0000g\u0000 \u0000f\u0000o\u0000r\u0000 \u0000e\u0000x\u0000i\u0000s\u0000t\u0000i\u0000n\u0000g\u0000 \u0000i\u0000s\u0000s\u0000u\u0000e\u0000s\u0000 \u0000o\u0000r\u0000 \u0000f\u0000i\u0000l\u0000i\u0000n\u0000g\u0000 \u0000a\u0000 \u0000n\u0000e\u0000w\u0000 \u0000i\u0000s\u0000s\u0000u\u0000e\u0000 \u0000a\u0000t\u0000 \u0000h\u0000t\u0000t\u0000p\u0000s\u0000:\u0000/\u0000/\u0000g\u0000i\u0000t\u0000h\u0000u\u0000b\u0000.\u0000c\u0000o\u0000m\u0000/\u0000m\u0000i\u0000c\u0000r\u0000o\u0000s\u0000o\u0000f\u0000t\u0000/\u0000W\u0000S\u0000L\u0000/\u0000i\u0000s\u0000s\u0000u\u0000e\u0000s\u0000.\u0000\n\u0000\n\u0000",
+      "stderr": ""
+    }
+  },
+  "hardware_access": {
+    "loihi2_simulation_ready": false,
+    "loihi2_physical_available": false,
+    "loihi2_access_pathway": "Intel Neuromorphic Research Community (INRC) \u2014 NOT REQUESTED / PENDING PI APPROVAL",
+    "spinnaker2_simulation_ready": false,
+    "spinnaker2_physical_available": false,
+    "spinnaker2_access_pathway": "University of Manchester / SpiNNcloud \u2014 NOT REQUESTED / PENDING PI COORDINATION"
+  },
+  "cross_modal_archives": {
+    "shd_ready": true,
+    "ssc_ready": false,
+    "dvs128_ready": false
+  },
+  "provenance": {
+    "schema_version": "phase4_provenance_v1",
+    "generated_at_utc": "2026-12-03T17:06:10.995919+00:00",
+    "experiment_id": "HV-01",
+    "architecture_id": null,
+    "git_commit": "120488b0b2e0e032b46be1e3aec9b26ea4f00b62",
+    "git_dirty": true,
+    "checkpoint_path": null,
+    "checkpoint_sha256": null,
+    "resolved_config_path": null,
+    "resolved_config_sha256": null,
+    "dataset_manifest_path": "data/manifests/shd_raw_manifest.json",
+    "dataset_manifest_sha256": "008da80cfb779d6a38980701b7c887ac550d0ecb2b817f93d04dbd63bbc63328",
+    "training_seed": null,
+    "precision_contract": null,
+    "tokenizer_calibration_source": "configs/phase-2/tokenizer/sigma_delta_calibrated.json",
+    "batch_size": null,
+    "warmup_count": null,
+    "repetition_count": null,
+    "python_version": "3.10.0",
+    "torch_version": "2.6.0+cu124",
+    "cuda_version": "12.4",
+    "host_hardware": {
+      "os": "Windows-10-10.0.26300-SP0",
+      "python_version": "3.10.0",
+      "python_executable": "D:\\neuromorphic-representation-learning\\.venv\\Scripts\\python.exe",
+      "cpu_count_logical": 16,
+      "cuda_available": true,
+      "torch_cuda_version": "12.4",
+      "gpu_count": 1,
+      "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+      "gpu_total_memory_bytes": 4294443008,
+      "ram_total_bytes": 16831729664,
+      "ram_available_bytes": 6039437312
+    },
+    "core_packages": {
+      "torch": "2.6.0+cu124",
+      "torchvision": "0.21.0+cu124",
+      "torchaudio": "2.6.0+cu124",
+      "snntorch": "1.0.0",
+      "tonic": "1.7.0",
+      "nir": "1.0.8",
+      "nirtorch": "2.6",
+      "neurobench": "2.4.0",
+      "mlflow": "3.18.0",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "scikit-learn": "1.7.2",
+      "PyYAML": "6.0.4"
+    },
+    "sdk_and_compiler_versions": {
+      "nir": {
+        "installed": true,
+        "module": "nir",
+        "version": "1.0.8"
+      },
+      "nirtorch": {
+        "installed": true,
+        "module": "nirtorch",
+        "version": "2.6"
+      },
+      "snntorch": {
+        "installed": true,
+        "module": "snntorch",
+        "version": "1.0.0"
+      },
+      "tonic": {
+        "installed": true,
+        "module": "tonic",
+        "version": "1.7.0"
+      },
+      "neurobench": {
+        "installed": true,
+        "module": "neurobench",
+        "version": "2.4.0"
+      },
+      "lava_nc": {
+        "installed": false,
+        "module": "lava",
+        "version": null,
+        "reason": "No module named 'lava'"
+      },
+      "lava_dl": {
+        "installed": false,
+        "module": "lava.lib.dl",
+        "version": null,
+        "reason": "No module named 'lava'"
+      },
+      "lava_loihi": {
+        "installed": false,
+        "module": "lava.magma.compiler.subcompilers.nc",
+        "version": null,
+        "reason": "No module named 'lava'"
+      },
+      "py_spinnaker2": {
+        "installed": false,
+        "module": "spinnaker2",
+        "version": null,
+        "reason": "No module named 'spinnaker2'"
+      },
+      "brian2": {
+        "installed": false,
+        "module": "brian2",
+        "version": null,
+        "reason": "No module named 'brian2'"
+      }
+    },
+    "target_hardware_status": {
+      "board_chip_revision": "unavailable_pending_hardware_access",
+      "firmware_version": "unavailable_pending_hardware_access",
+      "compiler_version": "unavailable_pending_sdk_install"
+    },
+    "measurement_instrumentation": {
+      "telemetry_source": "software_only",
+      "sampling_frequency_hz": null,
+      "calibration_status": "not_applicable"
+    }
+  }
+}

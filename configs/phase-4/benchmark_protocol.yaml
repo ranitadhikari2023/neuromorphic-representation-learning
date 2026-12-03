@@ -1,0 +1,224 @@
+project:
+  name: neuromorphic-representation-learning
+  phase: phase-4
+  stream: stream-3-hardware-validation
+  base_commit: 120488b
+reproducibility:
+  seed: 42
+  training_seeds:
+  - 42
+  - 43
+  - 44
+  deterministic_cudnn: true
+  warn_only_deterministic_ops: true
+  require_git_sha_and_dirty_check: true
+  require_pip_freeze_lock: true
+  require_resolved_config_sha256: true
+  require_checkpoint_sha256: true
+paths:
+  data_root: D:/neuromorphic-representation-learning/data
+  results_dir: D:/neuromorphic-representation-learning/results/phase-4
+  phase3_results_dir: D:/neuromorphic-representation-learning/results/phase-3
+  calibrated_thresholds_json: D:/neuromorphic-representation-learning/configs/phase-2/tokenizer/sigma_delta_calibrated.json
+  shd_manifest_json: D:/neuromorphic-representation-learning/data/manifests/shd_raw_manifest.json
+tracking:
+  backend: mlflow
+  tracking_uri: file:///D:/neuromorphic-representation-learning/mlruns
+  experiment_name: neuromorphic-representation-learning
+dataset:
+  name: shd
+  representation_mode: raw_events
+  split_policy: official_speaker_heldout_test_val_stratified_s42
+  train_size: 7340
+  val_size: 816
+  test_size: 2264
+  val_fraction: 0.1
+  split_seed: 42
+  calibration_splits_allowed:
+  - train
+  - val
+  test_set_isolation: strict_evaluation_only
+architectures:
+  ARCH-01:
+    protocol_section8_id: HV-01
+    backbone: variable_dt_spiking_ssm
+    d_model: 128
+    state_dim: 64
+    num_layers: 2
+    pooling: mean
+    initial_dt_mode: onset
+    delta_t_mode: true_delta_t
+    reference_dt_sec: 0.01
+    tokenizer: graded_sigma_delta
+    target_tokens: 64
+    payload_mode: graded_8bit
+    discretization: dirac
+    qat_enabled: true
+    weight_bits: 8
+    state_bits: 16
+    role: primary_deployment_candidate
+  ARCH-01-ZOH:
+    protocol_section8_id: HV-01-ref
+    backbone: variable_dt_spiking_ssm
+    d_model: 128
+    state_dim: 64
+    num_layers: 2
+    pooling: mean
+    initial_dt_mode: onset
+    delta_t_mode: true_delta_t
+    reference_dt_sec: 0.01
+    tokenizer: graded_sigma_delta
+    target_tokens: 64
+    payload_mode: graded_8bit
+    discretization: zoh
+    qat_enabled: false
+    weight_bits: 8
+    state_bits: 16
+    role: phase3_zoh_graded8b_reference
+  ARCH-02:
+    protocol_section8_id: HV-02
+    backbone: variable_dt_spiking_ssm
+    d_model: 128
+    state_dim: 64
+    num_layers: 2
+    pooling: mean
+    initial_dt_mode: onset
+    delta_t_mode: true_delta_t
+    reference_dt_sec: 0.01
+    tokenizer: sigma_delta
+    target_tokens: 64
+    payload_mode: binary
+    discretization: dirac
+    qat_enabled: false
+    weight_bits: 8
+    state_bits: 16
+    role: binary_dirac_comparison_candidate
+  ARCH-02-ZOH-QAT:
+    protocol_section8_id: HV-02-qat
+    backbone: variable_dt_spiking_ssm
+    d_model: 128
+    state_dim: 64
+    num_layers: 2
+    pooling: mean
+    initial_dt_mode: onset
+    delta_t_mode: true_delta_t
+    reference_dt_sec: 0.01
+    tokenizer: sigma_delta
+    target_tokens: 64
+    payload_mode: binary
+    discretization: zoh
+    qat_enabled: true
+    weight_bits: 8
+    state_bits: 16
+    role: phase3_binary_zoh_qat_reference
+  ARCH-03:
+    protocol_section8_id: HV-03
+    backbone: variable_dt_spiking_ssm
+    d_model: 128
+    state_dim: 64
+    num_layers: 2
+    pooling: mean
+    initial_dt_mode: onset
+    delta_t_mode: true_delta_t
+    reference_dt_sec: 0.01
+    tokenizer: graded_sigma_delta
+    target_tokens: 64
+    payload_mode: graded_8bit
+    discretization: zoh
+    qat_enabled: false
+    weight_bits: 16
+    state_bits: 16
+    role: high_precision_reference
+  ARCH-04:
+    protocol_section8_id: HV-04
+    backbone: time_conditioned_s5
+    d_model: 128
+    state_dim: 64
+    num_layers: 2
+    pooling: mean
+    initial_dt_mode: onset
+    delta_t_mode: true_delta_t
+    reference_dt_sec: 0.01
+    tokenizer: sigma_delta
+    target_tokens: 64
+    payload_mode: continuous_fp32
+    discretization: zoh
+    qat_enabled: false
+    weight_bits: 32
+    state_bits: 32
+    role: continuous_ann_fp32_reference
+  ARCH-05:
+    protocol_section8_id: HV-05
+    backbone: time_conditioned_s5
+    d_model: 128
+    state_dim: 64
+    num_layers: 2
+    pooling: mean
+    initial_dt_mode: onset
+    delta_t_mode: true_delta_t
+    reference_dt_sec: 0.01
+    tokenizer: sigma_delta
+    target_tokens: 64
+    payload_mode: continuous_quantized
+    discretization: zoh
+    qat_enabled: false
+    weight_bits: 8
+    state_bits: 16
+    role: quantized_non_spiking_ssm_comparison
+experiments:
+  HV-01: Hardware environment and SDK readiness
+  HV-02: Early tiny embedding and recurrent-layer probe
+  HV-03: Numerical conversion and LUT validation
+  HV-04: Primary K=64 full-model deployment
+  HV-05: Binary versus graded 8-bit payload comparison
+  HV-06: INT8 weight and INT16/24-bit state validation
+  HV-07: Variable-dt and exponential approximation validation
+  HV-08: Latency and throughput benchmarking
+  HV-09: Energy and power benchmarking
+  HV-10: Long-sequence and resource stress testing
+  HV-11: Controlled CPU/GPU reference benchmarking
+  HV-12: Conditional cross-modal validation
+benchmark_controls:
+  batch_sizes:
+  - 1
+  - 32
+  - 64
+  latency_b1_warmup_iters: 10
+  latency_b1_timed_iters: 100
+  latency_batched_warmup_iters: 5
+  latency_batched_timed_iters: 25
+  energy_warmup_sec: 5.0
+  energy_idle_sec: 10.0
+  energy_active_min_sec: 10.0
+  energy_min_telemetry_samples: 100
+  energy_repetitions: 5
+  diagnostic_subset_size: 32
+validation_gates:
+  P4-HV0:
+    title: Hardware readiness
+    proposed_threshold: Environment audited, SDK/HW access logged, Stage A checkpoints verified
+    approved_threshold: null
+  P4-HV1:
+    title: Minimal mapping feasibility
+    proposed_threshold: delta_acc_pp <= 3.0 vs FP32 reference; deterministic probe execution
+    approved_threshold: null
+  P4-HV2:
+    title: Numerical fidelity
+    proposed_threshold: retention_pct >= 95.0; max(|A_bar|) <= 1.0; HV-03 hypothesis delta_acc_pp <= 1.0
+    approved_threshold: null
+  P4-HV3:
+    title: Full model execution
+    proposed_threshold: Full 2264-sample SHD execution + resource audit; delta_acc_pp <= 3.0
+    approved_threshold: null
+  P4-HV4:
+    title: Performance and energy
+    proposed_threshold: Calibrated >=5 energy reps + >=100 B=1 latency runs; q_RTF <= 1.0
+    approved_threshold: null
+  P4-HV5:
+    title: Cross-platform and cross-modal evaluation
+    proposed_threshold: K=128 stability verified; K=512 drift documented; HV-12 conditional on archives
+    approved_threshold: null
+  P4-HV6:
+    title: Research synthesis
+    proposed_threshold: Co-design guidelines grounded in measured/simulated evidence with full provenance
+    approved_threshold: null

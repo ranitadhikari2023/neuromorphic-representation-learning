@@ -1,0 +1,30 @@
+platform: loihi2
+hardware_spec:
+  process_node: Intel 4
+  neurocores_per_chip: 128
+  lakemont_x86_cores: 6
+  max_neurons_per_chip: 1000000
+  max_synapses_per_chip: 120000000
+  per_neurocore_sram_bytes_nominal: 131072
+  per_neurocore_usable_synapse_bytes_nominal: 98304
+  max_axon_fan_in_per_core: 4096
+  max_compartment_fan_out_per_core: 4096
+  compartment_state_bits: 24
+  synaptic_weight_bits: 8
+  graded_spike_max_bits: 32
+  microcode_supported: true
+  off_chip_per_core_dram: false
+mapping_policy:
+  split_complex_projections: true
+  encoder_fan_in_tile_channels: 256
+  decay_strategy: log1p_lut_256_or_lakemont_assist
+  layernorm_execution: lakemont_x86_assisted
+  glu_execution: pwl_microcode_or_lakemont_assisted
+  pooling_execution: sum_pool_host_readout
+sdk_targets:
+  open_source_sim:
+  - lava-nc
+  - lava-dl
+  proprietary_hw:
+  - lava-loihi
+  access_status: NOT_REQUESTED_PENDING_INRC_APPROVAL

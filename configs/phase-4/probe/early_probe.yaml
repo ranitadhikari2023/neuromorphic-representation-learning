@@ -1,0 +1,39 @@
+experiment_id: HV-02
+seed: 42
+dataset:
+  name: shd
+  num_probe_samples: 256
+  stratified: true
+  input_projection_mode: downsampled_64ch_and_700to32
+  downsampled_channels: 64
+  target_tokens: 32
+  calibrated_k32_threshold: 238.7890625
+probe_model:
+  architecture: variable_dt_spiking_ssm
+  d_model: 32
+  state_dim: 16
+  num_layers: 1
+  discretization: dirac
+  spiking_mode: sequential_reset
+  output_modes:
+  - binary
+  - graded_8bit
+  num_classes: 20
+  pooling: mean
+  initial_dt_mode: onset
+  delta_t_mode: true_delta_t
+  reference_dt_sec: 0.01
+  qat_enabled: true
+  qat_weight_bits: 8
+  qat_state_bits: 16
+  epochs: 12
+  batch_size: 32
+  learning_rate: 0.002
+decay_lut:
+  method: log1p_lut
+  num_entries: 64
+  state_dim: 16
+execution:
+  repeated_runs: 100
+  tolerance_acc_drop_pp_proposed: 3.0
+output_dir: D:/neuromorphic-representation-learning/results/phase-4/probes

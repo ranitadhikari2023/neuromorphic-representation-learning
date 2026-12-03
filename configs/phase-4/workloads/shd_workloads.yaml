@@ -1,0 +1,43 @@
+workloads:
+  shd_k16:
+    dataset: shd
+    target_tokens: 16
+    calibrated_threshold: 472.578125
+    status: ready
+    checkpoint_dir: results/phase-3/raw/wp2_shd/sigma_delta_k16/variable_dt_spiking_ssm
+  shd_k64_primary:
+    dataset: shd
+    target_tokens: 64
+    calibrated_threshold: 114.1015625
+    status: ready_after_stage_a
+    checkpoint_dir: results/phase-4/predeployment/arch01_dirac_graded8b_qat
+  shd_k100:
+    dataset: shd
+    target_tokens: 100
+    calibrated_threshold: 71.240234375
+    status: ready
+    checkpoint_dir: results/phase-3/raw/wp2_shd/sigma_delta_k100/variable_dt_spiking_ssm
+  shd_k128_stress:
+    dataset: shd
+    target_tokens: 128
+    calibrated_threshold: 51.7578125
+    status: ready
+    checkpoint_dir: results/phase-3/raw/wp2_shd/sigma_delta_k128/variable_dt_spiking_ssm
+  synthetic_k512_stress:
+    dataset: synthetic_variable_dt
+    seq_len: 512
+    num_samples: 64
+    dt_min_us: 1.0
+    dt_max_us: 2000000.0
+    status: synthetic_stress_test_only
+  ssc_conditional:
+    dataset: ssc
+    status: blocked_missing_archive
+    required_files:
+    - data/raw/SSC/ssc_train.h5
+    - data/raw/SSC/ssc_valid.h5
+    - data/raw/SSC/ssc_test.h5
+  dvs128_conditional:
+    dataset: dvs_gesture
+    status: blocked_missing_archive
+    required_dir: data/raw/DVSGesture

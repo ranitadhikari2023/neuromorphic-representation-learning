@@ -1,0 +1,27 @@
+platform: spinnaker2
+hardware_spec:
+  process_node: 22nm FDSOI (22FDX)
+  arm_cores_per_chip: 153
+  total_on_chip_sram_bytes: 19922944
+  per_core_sram_bytes_nominal: 126976
+  per_core_rtos_reserved_bytes_nominal: 16384
+  usable_app_sram_bytes_per_core: 110592
+  external_lpddr4_bytes: 2147483648
+  mac_units_per_core: 64
+  mac_accumulator_bits: 29
+  exp_log_accelerator: true
+  abb_dvfs_supported: true
+mapping_policy:
+  avoid_lpddr4_spill: true
+  encoder_tile_out_dim: 32
+  ssm_state_tile_dim: 32
+  decay_strategy: hw_exp_unit_plus_q15_trig_lut
+  layernorm_execution: arm_m4f_fixed_point_c
+  glu_execution: arm_m4f_hw_exp_sigmoid_c
+  pooling_execution: arm_m4f_sum_and_q15_recip
+sdk_targets:
+  toolchain:
+  - py-spinnaker2
+  - brian2
+  docker_image: spinnaker2/py-spinnaker2
+  access_status: NOT_REQUESTED_PENDING_SPINNCLLOUD_MANCHESTER

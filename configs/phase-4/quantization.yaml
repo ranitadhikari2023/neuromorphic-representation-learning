@@ -1,0 +1,60 @@
+experiment_id: HV-03
+precision_profiles:
+  spinnaker2_int8w_int16s:
+    platform: spinnaker2
+    weight_bits: 8
+    state_bits: 16
+    decay_bits: 16
+    accumulator_bits: 32
+    mac_accumulator_bits: 29
+    saturating_arithmetic: true
+    graded_payload_bits: 8
+    layernorm_mode: fixed_point_int32
+    glu_sigmoid_mode: lut_256
+  loihi2_int8w_24bit:
+    platform: loihi2
+    weight_bits: 8
+    state_bits: 24
+    decay_bits: 16
+    accumulator_bits: 24
+    saturating_arithmetic: true
+    graded_payload_bits: 8
+    layernorm_mode: host_or_lakemont_fp32_tagged
+    glu_sigmoid_mode: pwl_16seg
+  int8_uniform_negative_control:
+    platform: generic_ablation
+    weight_bits: 8
+    state_bits: 8
+    decay_bits: 8
+    accumulator_bits: 16
+    saturating_arithmetic: true
+    graded_payload_bits: 8
+    layernorm_mode: fixed_point_int32
+    glu_sigmoid_mode: lut_256
+  int16_uniform_reference:
+    platform: generic_reference
+    weight_bits: 16
+    state_bits: 16
+    decay_bits: 16
+    accumulator_bits: 32
+    saturating_arithmetic: true
+    graded_payload_bits: 8
+    layernorm_mode: fixed_point_int32
+    glu_sigmoid_mode: lut_256
+calibration:
+  source_splits:
+  - train
+  - val
+  num_calibration_samples: 512
+  state_headroom_factor: 1.15
+  enforce_static_graded_scale: true
+  never_calibrate_on_test: true
+non_spiking_ops_ablation:
+  evaluate_layernorm_modes:
+  - fp32_offload
+  - fixed_point_int32
+  - static_affine_folded
+  evaluate_glu_modes:
+  - fp32_offload
+  - lut_256
+  - pwl_16seg

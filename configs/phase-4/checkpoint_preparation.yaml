@@ -1,0 +1,78 @@
+architecture_id: ARCH-01
+experiment_id: HV-04
+seed_list:
+- 42
+- 43
+- 44
+output_root: D:/neuromorphic-representation-learning/results/phase-4/predeployment
+diagnostic_subset_size: 32
+calibrated_thresholds_json: D:/neuromorphic-representation-learning/configs/phase-2/tokenizer/sigma_delta_calibrated.json
+tokenizer:
+  name: graded_spike
+  payload_bits: 8
+  symmetric: true
+  qat_enabled: true
+  target_tokens: 64
+  base_tokenizer:
+    name: sigma_delta
+    input_channels: 700
+    token_dim: 700
+    norm_type: l1
+    reset_mode: soft_reset
+    step_us: 500.0
+    binary_output: false
+    max_tokens: 256
+    learnable_proj: false
+model:
+  architecture: variable_dt_spiking_ssm
+  d_model: 128
+  state_dim: 64
+  d_state: 64
+  num_layers: 2
+  dropout: 0.1
+  pooling: mean
+  discretization: dirac
+  spiking_mode: parallel_no_reset
+  output_mode: graded_8bit
+  recurrence_mode: parallel
+  initial_dt_mode: onset
+  delta_t_mode: true_delta_t
+  reference_dt_sec: 0.01
+  learnable_vth: true
+  qat_enabled: true
+  qat_weight_bits: 8
+  qat_state_bits: 16
+training:
+  optimizer: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  grad_clip_norm: 1.0
+  epochs: 12
+  batch_size: 32
+  eval_batch_size: 64
+  device: auto
+comparison_checkpoints:
+  ARCH-01-ZOH:
+    path_template: results/phase-3/raw/wp2_shd/graded_sd_8b_k64/variable_dt_spiking_ssm_graded_8bit/seed_{seed}/checkpoints/best_model.pt
+    discretization: zoh
+    output_mode: graded_8bit
+    qat_enabled: false
+    target_tokens: 64
+  ARCH-02:
+    path_template: results/phase-3/raw/wp3_ablations/discretization/k64_dirac/seed_{seed}/checkpoints/best_model.pt
+    discretization: dirac
+    output_mode: binary
+    qat_enabled: false
+    target_tokens: 64
+  ARCH-02-ZOH-QAT:
+    path_template: results/phase-3/raw/wp3_ablations/qat/k64_int8w_int16s/seed_{seed}/checkpoints/best_model.pt
+    discretization: zoh
+    output_mode: binary
+    qat_enabled: true
+    target_tokens: 64
+  ARCH-04:
+    path_template: results/phase-3/raw/wp2_shd/sigma_delta_k64/time_conditioned_s5/seed_{seed}/checkpoints/best_model.pt
+    discretization: zoh
+    output_mode: continuous_fp32
+    qat_enabled: false
+    target_tokens: 64

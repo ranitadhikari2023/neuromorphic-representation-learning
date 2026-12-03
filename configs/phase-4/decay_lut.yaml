@@ -1,0 +1,30 @@
+experiment_id: HV-07
+dt_contract:
+  dt_min_us: 1.0
+  dt_max_us: 2000000.0
+  reference_dt_sec: 0.01
+  initial_dt_mode: onset
+  enforce_contraction: true
+  max_a_bar_abs: 1.0
+methods:
+- direct_exp
+- uniform_lut
+- log1p_lut
+- pwl
+- radix2_shift
+lut_sizes:
+- 64
+- 128
+- 256
+- 512
+quantization:
+  decay_bits: 16
+  q_format: Q0.15
+  round_contractive_toward_zero: true
+causal_interventions:
+- true_delta_t
+- shuffled_delta_t
+- uniform_reference
+jitter_sigmas_us:
+- 2000.0
+- 10000.0
