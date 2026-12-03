@@ -1,0 +1,560 @@
+# ==============================================================================
+# Phase 3 Standardized Benchmark Protocol Definition
+# Variable-dt Spiking Sequence Modelling, Learning Rules & Neuromorphic Hardware
+# ==============================================================================
+# Status: Protocol Definition Only (Phase 3 algorithms/runs not yet implemented)
+# Grounded in Phase 2 completion report (2026-12-02) and repository audit.
+# ==============================================================================
+
+base_config: ../base.yaml
+
+project:
+  name: neuromorphic-representation-learning
+  phase: phase-3
+  primary_streams:
+    - stream-2-sequence-modelling
+    - stream-3-hardware-codesign
+  supporting_stream: stream-1-tokenization
+  research_leads:
+    - Dr Oliver Rhodes
+    - Dr Luca Peres
+  experiment_naming: "{phase}_{stream}_{dataset}_{tokenizer}-{backbone}-{learning_rule}_s{seed}_{timestamp}"
+  protocol_status: proposed_implementation_ready
+
+reproducibility:
+  seed: 42
+  seed_sweep_minimum: 3
+  exploratory_single_seed_allowed: true
+  exploratory_label_required: true
+  deterministic_cudnn: true
+  warn_only_deterministic_ops: true
+  require_git_sha_and_dirty_check: true
+  require_pip_freeze_lock: true
+  require_resolved_config_snapshot: true
+
+seeds:
+  - 42
+  - 43
+  - 44
+
+# ==============================================================================
+# 1. FIXED CONTROLS & PRESERVED PHASE 1/2 REFERENCES
+# ==============================================================================
+fixed_controls:
+  preserve_phase0_phase1_phase2_artifacts: true
+  preserve_shd_default_toframe_100: true
+  shd_split_policy:
+    train_size: 7340
+    val_size: 816
+    test_size: 2264
+    val_fraction: 0.1
+    split_seed: 42
+    official_speaker_heldout_test: true
+    test_set_isolation: strict_post_finalization_only
+  training_controls:
+    optimizer: adamw
+    learning_rate: 0.001
+    weight_decay: 0.0001
+    grad_clip_norm: 1.0
+    batch_size_shd: 32
+    eval_batch_size_shd: 64
+    epochs_shd_core: 12 # Matches Phase 1/2 SHD control (extended epoch sweep is a secondary ablation)
+    checkpoint_selection_metric: val_accuracy
+  locked_backbone_geometry_control:
+    d_model: 128
+    state_dim: 64
+    num_layers: 2
+    dropout: 0.1
+    pooling: mean
+  phase1_reference_baselines:
+    transformer_toframe100:
+      architecture: transformer
+      shd_test_acc_3seed_mean: 0.8626
+      shd_test_acc_3seed_std: 0.0154
+      params: 357524
+    s5_toframe100:
+      architecture: s5
+      shd_test_acc_3seed_mean: 0.8414
+      shd_test_acc_3seed_std: 0.0161
+      params: 225300
+    spiking_ssm_toframe100:
+      architecture: spiking_ssm
+      neuron_type: sdn
+      shd_test_acc_3seed_mean: 0.8068
+      shd_test_acc_3seed_std: 0.0208
+      params: 192710
+    gru_toframe100:
+      architecture: gru
+      shd_test_acc_3seed_mean: 0.7809
+      shd_test_acc_3seed_std: 0.0180
+      params: 420628
+    rate_snn_toframe100:
+      architecture: snn_rate
+      shd_test_acc_3seed_mean: 0.7348
+      shd_test_acc_3seed_std: 0.0135
+      params: 108820
+  phase2_reference_controls:
+    fixed_frame_control_ssm:
+      tokenizer: fixed_frame_control
+      shd_test_acc_3seed_mean: 0.7987
+      shd_test_acc_3seed_std: 0.0122
+      mean_tokens: 100.0
+      frontend_mac_ops: 8960000.0
+      est_energy_uj: 57.77
+    brf_negative_reference_k64:
+      tokenizer: brf
+      status: historical_negative_reference_excluded_from_primary_matrix
+      shd_test_acc_3seed_mean: 0.7051
+      shd_test_acc_3seed_std: 0.0232
+      jitter_10ms_drop: 0.2464
+
+# ==============================================================================
+# 2. PHASE 2 HANDOFF: APPROVED TOKENIZER CANDIDATES
+# ==============================================================================
+tokenizer_candidates:
+  primary_candidates:
+    sigma_delta_binary:
+      module: neuromorphic_learning.tokenization.sigma_delta.SigmaDeltaTokenizer
+      status: verified_phase2_candidate
+      config_source: configs/phase-2/tokenizer/sigma_delta.yaml
+      calibration_source: configs/phase-2/tokenizer/sigma_delta_calibrated.json
+      reset_mode: soft_reset
+      norm_type: l1
+      step_us: 500.0
+      binary_output: true
+      is_graded: false
+      token_dim_shd: 700
+      target_budgets_k: [16, 32, 64, 100, 128]
+      calibrated_thresholds_shd:
+        "16": 472.578125
+        "32": 238.7890625
+        "64": 114.1015625
+        "100": 71.240234375
+        "128": 51.7578125
+      phase2_verified_shd_anchors:
+        k16_test_acc_3seed: "0.8239 +/- 0.0147 (16.67 tokens, 3.29 uJ est.)"
+        k100_test_acc_3seed: "0.8670 +/- 0.0098 (104.55 tokens, 18.32 uJ est.)"
+    alif_binary:
+      module: neuromorphic_learning.tokenization.alif.ALIFTokenizer
+      status: verified_phase2_candidate_at_k64
+      config_source: configs/phase-2/tokenizer/alif.yaml
+      token_dim: 128
+      dt_us: 3000.0
+      max_steps: 350
+      min_active_spikes: 3
+      tau_m_range_ms: [2.0, 20.0]
+      tau_a_range_ms: [50.0, 500.0]
+      beta_a_init: 1.8
+      is_graded: false
+      primary_budgets_k: [64, 100]
+      phase2_verified_shd_anchors:
+        k64_test_acc_3seed: "0.8380 +/- 0.0022 (66.36 tokens, 12.50 uJ est., Fisher 5.37)"
+        k100_test_acc_seed42_exploratory: "0.8675 (104.69 tokens, 18.93 uJ est.)"
+        k16_k32_limitation: "Single-seed degradation under aggressive throttling (58.61% at K=16, 71.78% at K=32)"
+    graded_sigma_delta_8bit:
+      module: neuromorphic_learning.tokenization.graded.GradedSpikeTokenizer
+      status: verified_phase2_codesign_candidate
+      base_tokenizer: sigma_delta
+      payload_bits: 8
+      symmetric: true
+      qat_enabled: true
+      is_graded: true
+      primary_budgets_k: [64]
+      secondary_budgets_k: [16, 32, 100] # Proposed sweep
+      phase2_verified_shd_anchors:
+        k64_test_acc_3seed: "0.8445 +/- 0.0114 (67.29 tokens, 15.74 uJ est.)"
+  secondary_comparisons:
+    graded_sigma_delta_16bit:
+      payload_bits: 16
+      role: controlled_bandwidth_vs_precision_comparison
+      phase2_verified_shd_anchors:
+        k64_test_acc_3seed: "0.8454 +/- 0.0306 (15.72 uJ est.)"
+    graded_alif_8bit:
+      payload_bits: 8
+      role: secondary_graded_adaptive_comparison
+      phase2_verified_shd_anchors:
+        k64_test_acc_seed42_exploratory: "0.8551 (73.43 tokens, 14.08 uJ est.)"
+    alif_multi_seed_completion:
+      budgets_k: [16, 32, 100, 128]
+      missing_seeds: [43, 44]
+      role: complete_deferred_phase2_seeds_for_matched_delta_t_baselines
+  checkpoint_policy:
+    learning_rule_benchmark_mode: frozen_phase2_tokenizers_primary
+    end_to_end_finetuning_mode: secondary_ablation
+
+# ==============================================================================
+# 3. PRIMARY EXPERIMENTAL VARIABLES: SEQUENCE MODELS & VARIABLE-dt HANDLING
+# ==============================================================================
+delta_t_specification:
+  source_contract: TokenizationOutput
+  timestamp_field: token_timestamps_us
+  length_field: token_lengths
+  duration_field: sample_durations_us
+  definition: "delta_t_k = t_k - t_{k-1} for k >= 1; initial interval delta_t_0 configurable (t_0 or min_dt_us)"
+  initial_step_policy_proposed: "delta_t_0 = max(t_0, dt_min_us)"
+  zero_dt_clamp_min_us_proposed: 1.0 # Guard against simultaneous token bursts (delta_t == 0)
+  max_dt_clamp_us_proposed: 2000000.0 # 2.0 s cap to prevent overflow on silent gaps
+  time_normalization_proposed:
+    base_unit: seconds # delta_t_sec = delta_t_us * 1e-6
+    reference_scale_sec: 0.01 # 10 ms reference matching S5 dt_min=0.001..dt_max=0.1 and SHD 100-bin ~7-10 ms
+    log_feature_transform: "log1p(delta_t_us / 1000.0)" # Numerically safe millisecond log-interval for Group 3
+  padding_and_masking:
+    padded_positions_mask: "step_idx < token_lengths.unsqueeze(1)"
+    padded_delta_t_fill: 0.0
+    padded_state_freeze: "a_bar = 1.0, b_u = 0.0 on padded positions so final state is preserved"
+  state_reset_policy: "Zero initial state h_0 = 0 per sample; no cross-sample state leakage"
+
+sequence_models:
+  group_1_discrete_step_controls:
+    spiking_ssm_sdn_discrete:
+      architecture: spiking_ssm
+      status: implemented_phase1_phase2
+      neuron_type: sdn
+      discretization: fixed_step_fft_s4d
+      uses_timestamps: false
+    spiking_ssm_bptt_discrete:
+      architecture: spiking_ssm
+      status: implemented_phase1
+      neuron_type: bptt
+      discretization: fixed_step_fft_s4d
+      uses_timestamps: false
+    s5_discrete:
+      architecture: s5
+      status: implemented_phase1
+      discretization: zoh_uniform_dt
+      uses_timestamps: false
+    ann_gru_transformer_references:
+      architectures: [gru, transformer]
+      status: implemented_phase1
+      uses_timestamps: false
+
+  group_2_explicit_time_aware_models:
+    time_conditioned_s5:
+      architecture: time_conditioned_s5
+      status: proposed_wp1_wp2
+      base_reference: neuromorphic_learning.models.ann.s5.S5Baseline
+      discretization_primary: zoh # a_bar = exp(lambda * dt_scale * delta_t_k), b_bar = ((a_bar - 1)/lambda) * B
+      discretization_ablations: [bilinear_tustin, euler_forward, dirac_impulse]
+      parallel_scan_method: kogge_stone_variable_a_bar_B_T_P
+      spiking_output: false
+      role: continuous_time_aware_ann_upper_bound
+    variable_dt_spiking_ssm:
+      architecture: variable_dt_spiking_ssm
+      status: proposed_wp1_wp2
+      discretization_primary: zoh # Exact exp(lambda * delta_t_k) diagonal state transition
+      discretization_ablations: [euler_fixed_point_friendly, dirac_impulse]
+      spiking_activation_options_proposed:
+        - post_ssm_surrogate_lif_no_reset # Binary-S4D-style parallelizable scan
+        - post_ssm_leaky_reset_surrogate # Sequential reset verification / hardware-exact path
+        - graded_spiking_ssm_output # 8-bit STE graded state output
+      spiking_output: true
+      role: primary_phase3_spiking_sequence_backbone
+
+  group_3_time_feature_controls:
+    s5_plus_log_dt_feature:
+      architecture: s5
+      status: proposed_wp1_wp2
+      time_injection: concatenate_or_project_log1p_delta_t_ms_to_token_features
+      backbone_transition: fixed_uniform_dt
+      role: isolate_feature_level_timing_vs_state_transition_timing
+    spiking_ssm_plus_log_dt_feature:
+      architecture: spiking_ssm
+      status: proposed_wp1_wp2
+      time_injection: concatenate_or_project_log1p_delta_t_ms_to_token_features
+      backbone_transition: fixed_step_fft_s4d
+      role: isolate_feature_level_timing_vs_state_transition_timing
+
+  group_4_spiking_and_graded_variants:
+    binary_spiking_ssm_var_dt:
+      input_tokens: binary
+      backbone_spikes: binary
+      status: primary_spiking_comparison
+    graded_8bit_spiking_ssm_var_dt:
+      input_tokens: graded_8bit
+      backbone_spikes: binary_or_8bit_graded
+      status: primary_codesign_comparison
+
+# ==============================================================================
+# 4. SECONDARY EXPERIMENTAL VARIABLES: ARCHITECTURE & DYNAMICS ABLATIONS
+# ==============================================================================
+ablations:
+  token_rate_sweep_shd:
+    sigma_delta_budgets_k: [16, 32, 64, 100, 128]
+    alif_budgets_k: [64, 100]
+  state_dimension_sweep_proposed:
+    state_dim_values: [32, 64, 128] # 64 is Phase 1/2 locked control
+    d_model_values: [64, 128, 256] # 128 is Phase 1/2 locked control
+  recurrence_depth_sweep_proposed:
+    num_layers_values: [1, 2, 4] # 2 is Phase 1/2 locked control
+  discretization_sweep_proposed:
+    methods: [zoh, bilinear, euler, dirac_impulse]
+  temporal_perturbation_stress_tests:
+    raw_event_jitter_us: [0, 500, 2000, 10000]
+    time_dilation_speed_scaling_factors_proposed: [0.5, 0.75, 1.0, 1.5, 2.0] # Tests rate invariance of variable-dt SSMs
+    delta_t_ablation_modes: [true_delta_t, shuffled_delta_t, constant_mean_delta_t]
+
+# ==============================================================================
+# 5. LEARNING-RULE BENCHMARK (WP4)
+# ==============================================================================
+learning_rules:
+  control_regime:
+    primary: frozen_phase2_tokenizers_isolated_backbone_learning
+    secondary: end_to_end_tokenizer_plus_backbone_finetuning
+  methods_ordered_by_risk:
+    method_a_sg_bptt_reference:
+      name: sg_bptt_and_parallel_scan
+      status: primary_reference
+      temporal_window: full_sequence
+      memory_complexity: "O(K) or O(K log K)"
+    method_b_truncated_bptt:
+      name: truncated_bptt
+      status: proposed_wp4
+      truncation_windows_tokens_proposed: [8, 16, 32, 64]
+      memory_complexity: "O(W_trunc)"
+    method_c_eprop_online:
+      name: eprop_eligibility_traces
+      status: proposed_wp4
+      variants_proposed: [symmetric_eprop, random_feedback_eprop]
+      eligibility_scope: local_diagonal_ssm_and_recurrent_traces
+      memory_complexity: "O(1) in time, O(N_syn) trace state"
+    method_d_predictive_coding_free_energy:
+      name: predictive_coding_free_energy
+      status: proposed_wp4_highest_risk
+      variants_proposed: [temporal_spiking_pcn, hybrid_local_pc_frontend_plus_supervised_readout]
+      settling_steps_k_proposed: [5, 10, 20]
+  continual_learning_probe_proposed:
+    protocol: split_shd_class_incremental
+    num_tasks: 4 # 5 classes per task across 20 SHD digits
+    metrics: [average_incremental_accuracy, backward_transfer_forgetting]
+  month_8_decision_gate_g3:
+    competitiveness_criterion_accuracy_delta: "<= 3.0% absolute drop vs SG-BPTT on SHD AND >= 2.0x peak training memory reduction (or positive continual-learning BWT gain)"
+    fallback_policy: retain_sg_bptt_or_parallel_scan_for_hardware_deployment_and_preserve_negative_findings
+
+# ==============================================================================
+# 6. DATASETS & MULTI-DATASET GENERALIZATION (WP5)
+# ==============================================================================
+datasets:
+  primary_anchor:
+    shd:
+      status: downloaded_verified_and_csr_cached
+      num_classes: 20
+      sensor_geometry: [700, 1, 1]
+      splits: {train: 7340, val: 816, test: 2264}
+      representation_mode: raw_events
+  secondary_audio:
+    ssc:
+      status: loader_toframe_implemented_raw_events_pending_and_archive_not_downloaded
+      num_classes: 35
+      sensor_geometry: [700, 1, 1]
+      official_splits: {train: 75466, val: 9981, test: 20382}
+      raw_events_extension_required: true
+      compute_tier: institutional_gpu_recommended_or_documented_pilot
+  secondary_event_vision:
+    dvs_gesture:
+      status: loader_toframe_implemented_raw_events_pending_and_archive_not_downloaded
+      num_classes: 11
+      raw_sensor_geometry: [128, 128, 2]
+      downsampled_geometry_proposed: [32, 32, 2] # spatial_factor=0.25 -> 2048 flattened channels
+      splits_approx: {train: 1076, val: 120, test: 264} # 29 subjects; subject-isolated test split
+      tokenizer_interface_adaptation_required: true
+      adaptation_options_proposed:
+        - flattened_32x32x2_sigma_delta_2048ch
+        - spatial_patch_4x4x2_event_tokenizer_64_patches
+  optional_language_scaling_probe:
+    char_level_or_wikitext_probe:
+      status: optional_conditional_on_g2_and_g4
+      existing_stub: neuromorphic_learning.data.datasets.language.CharLevelLanguageDataset
+      metrics: [perplexity, next_token_accuracy, bits_per_character]
+      epistemic_caveat: "Discrete text/character encoding is NOT equivalent to native microsecond sensory spike streams"
+      primary_acceptance_criterion: false
+
+# ==============================================================================
+# 7. QUANTIZATION & PRECISION EVALUATION
+# ==============================================================================
+quantization:
+  targets:
+    - name: fp32
+      role: reference_baseline
+      status: supported_native
+    - name: fp16
+      role: mixed_precision_gpu
+      status: supported_native_cuda_amp
+    - name: int16_simulated
+      role: hardware_target_state_and_weight_floor
+      status: supported_simulated_only
+    - name: int8_simulated
+      role: primary_edge_deployment_target
+      status: supported_simulated_only
+    - name: int4_simulated
+      role: stress_test_research_ablation_only
+      status: supported_simulated_known_phase1_phase2_collapse
+  evaluated_tensors:
+    - weights
+    - activations
+    - tokenizer_thresholds_and_time_constants
+    - graded_spike_payloads
+    - ssm_recurrent_states_and_exp_decay_multipliers
+    - accumulators # e.g., 29-bit MAC accumulators on SpiNNaker2
+  qat_policy: required_when_ptq_retention_below_95_percent
+  retention_threshold_vs_fp32: 0.95
+
+# ==============================================================================
+# 8. HARDWARE VALIDATION & TARGET PLATFORMS (WP6 & WP7)
+# ==============================================================================
+hardware_targets:
+  validation_ladder_strict_separation:
+    tier_1_analytical: "Horowitz 45nm CMOS proxy (0.9 pJ/AC, 4.6 pJ/MAC), SynOps, SRAM byte estimates"
+    tier_2_software_simulation: "PyTorch FP32/Fake-Quant GPU sim, Brian2 (py-spinnaker2 fallback), Lava CPU sim"
+    tier_3_hardware_compilation_and_mapping: "NIR / py-spinnaker2 / Lava graph partitioning, core/SRAM allocation"
+    tier_4_physical_silicon_execution: "Executed on physical Loihi 2 or SpiNNaker2 hardware (access-dependent)"
+    tier_5_physical_energy_and_timing: "Measured board/chip E_syn, mJ/sample, latency, q_RTF (access-dependent)"
+
+  intel_loihi2:
+    access_status: not_requested_pending_pi_inrc_approval
+    local_sdk_status: not_installed_requires_linux_wsl2_and_inrc_lava_loihi
+    target_constraints:
+      neurocores_per_chip: 128
+      max_neurons_per_chip: 1000000
+      max_synapses_per_chip: 120000000
+      on_chip_sram_only: true
+      graded_spike_payload_max_bits: 32
+      programmable_microcode: true
+    early_probe_months_4_5_proposed:
+      name: loihi2_or_lava_sim_early_probe
+      tokenizer: sigma_delta_binary_k32_or_k64
+      backbone: single_layer_small_spiking_ssm_or_lif_rnn_d64_p32
+      execution_path: "lava-nc / lava-dl CPU sim locally; lava-loihi conditional on INRC"
+
+  spinnaker2:
+    access_status: not_requested_pending_pi_spinncloud_approval
+    local_sdk_status: docker_and_wsl_present_on_host_py_spinnaker2_brian2_unverified_locally
+    target_constraints:
+      cores_per_chip: 153 # ARM Cortex-M4F
+      on_chip_sram_per_chip_mb: 19
+      external_dram_per_chip_gb: 2 # LPDDR4
+      mac_array_per_core: "64 x 8/16-bit fixed-point MACs (29-bit accumulator)"
+      exp_log_accelerators: true
+      interoperability: "py-spinnaker2 + NIR/nirtorch + Brian2 fallback"
+    early_probe_months_4_5_proposed:
+      name: spinnaker2_brian2_early_probe
+      tokenizer: sigma_delta_binary_k32_or_k64
+      backbone: single_layer_diagonal_spiking_ssm_or_snntorch_lif_d64_p32
+      execution_path: "snnTorch/PyTorch -> NIR / py-spinnaker2 Brian2 sim locally; physical board conditional"
+
+# ==============================================================================
+# 9. STANDARDIZED BENCHMARK METRICS & TRACKING
+# ==============================================================================
+metrics:
+  task_performance: [accuracy, f1_macro, confusion_matrix, per_class_accuracy, perplexity, next_token_accuracy]
+  temporal_sequence: [mean_tokens_per_sample, tokens_per_sec, delta_t_distribution_us, sequence_length_stats, jitter_sensitivity, speed_scaling_invariance, long_range_retention]
+  computational: [frontend_ac_ops, frontend_mac_ops, backbone_ac_ops, backbone_mac_ops, head_ac_ops, head_mac_ops, total_ops, neurobench_algorithm_track]
+  sparsity: [input_spike_sparsity, token_sparsity, backbone_spike_sparsity, graded_payload_activity, event_to_token_compression_ratio]
+  latency_and_throughput:
+    warmup_iters: 5
+    timed_iters: 15
+    components: [preprocessing_ms, tokenizer_ms, model_inference_ms, end_to_end_ms, batched_samples_per_sec, hardware_real_time_factor_q_rtf]
+  memory: [parameter_count, parameter_bytes, activation_memory_bytes, recurrent_state_memory_bytes, peak_train_gpu_bytes, peak_infer_gpu_bytes, estimated_sram_bytes, external_dram_traffic_bytes]
+  energy:
+    analytical_proxy: {model: horowitz_45nm_fp32_proxy, ac_pj: 0.9, mac_pj: 4.6, is_estimated: true, is_measured: false}
+    gpu_host_telemetry: {scope: gpu_host_board_telemetry_not_neuromorphic_silicon}
+    neuromorphic_silicon: {metrics: [e_syn_pj, energy_per_inference_mj, board_power_mw], requires_physical_hardware: true}
+
+tracking:
+  backend: mlflow
+  tracking_uri: "${MLFLOW_TRACKING_URI:-file:///D:/neuromorphic-representation-learning/mlruns}"
+  experiment_name: neuromorphic-representation-learning
+  required_params:
+    - phase
+    - stream
+    - dataset
+    - dataset_split_policy
+    - tokenizer
+    - tokenizer_checkpoint
+    - sequence_model_architecture
+    - delta_t_mode
+    - discretization_method
+    - learning_rule
+    - d_model
+    - state_dim
+    - num_layers
+    - quantization_mode
+    - seed
+    - git_commit
+    - git_dirty
+    - hardware_metadata
+    - package_versions
+
+# ==============================================================================
+# 10. WORK PACKAGES & MILESTONES / DECISION GATES
+# ==============================================================================
+work_packages:
+  - id: WP0
+    title: Repository Audit and Phase 3 Protocol Readiness
+    dependencies: []
+    status: protocol_defined
+  - id: WP1
+    title: Variable-dt Sequence-Modelling Infrastructure
+    dependencies: [WP0]
+    target_months: "4-6"
+  - id: WP2
+    title: Variable-dt Spiking SSM and S5 Baselines
+    dependencies: [WP1]
+    target_months: "5-7"
+  - id: WP3
+    title: State Dynamics and Architecture Ablations
+    dependencies: [WP2]
+    target_months: "6-8"
+  - id: WP4
+    title: Alternative Learning-Rule Benchmark
+    dependencies: [WP1, WP2]
+    target_months: "6-9"
+  - id: WP5
+    title: Multi-Dataset Generalization and Scaling Probe
+    dependencies: [WP2, WP3]
+    target_months: "8-11"
+  - id: WP6
+    title: Early Hardware Deployment Probe
+    dependencies: [WP0]
+    target_months: "4-5"
+  - id: WP7
+    title: Full Hardware Co-Design and Validation
+    dependencies: [WP2, WP3, WP4, WP6]
+    target_months: "10-14"
+  - id: WP8
+    title: Unified Phase 3 Benchmark and Synthesis
+    dependencies: [WP3, WP4, WP5, WP7]
+    target_months: "14-16"
+
+decision_gates:
+  - id: G0
+    name: Phase 3 Readiness
+    target_month: 4
+    fallback: Resolve missing raw-event dataset loaders or Phase 2 multi-seed gaps before launching WP2 sweeps
+  - id: G1
+    name: Variable-dt Validity
+    target_month: 6
+    fallback: Fix parallel-scan/sequential numerical mismatch or gradient instability before accuracy comparisons
+  - id: G2
+    name: Sequence-Modelling Performance
+    target_month: 7
+    fallback: Retain best time-feature or discrete-step Spiking SSM if explicit variable-dt provides no gain under jitter/rate-scaling
+  - id: G3
+    name: Learning-Rule Competitiveness
+    target_month: 8
+    fallback: Retain SG-BPTT / parallel scan for hardware deployment and document negative local-learning scaling findings
+  - id: G4
+    name: Multi-Dataset Generalization
+    target_month: 11
+    fallback: Scope hardware deployment to SHD + one verified cross-modal benchmark if SSC/DVS compute exceeds budget
+  - id: G5
+    name: Hardware Mapping Feasibility
+    target_month: 10
+    fallback: Pivot from full SSM layers to NIR-compatible hybrid / quantized recurrent topologies if microcode or SRAM fails
+  - id: G6
+    name: Physical Hardware Validation
+    target_month: 14
+    fallback: Execute Tier 2-3 cycle-accurate/Brian2/Lava-sim and static SRAM/NoC profiling if physical silicon access remains pending
+  - id: G7
+    name: Research Synthesis
+    target_month: 16
+    fallback: Separate verified empirical guidelines from simulation-only recommendations in final thesis/paper synthesis

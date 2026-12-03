@@ -1,0 +1,18 @@
+tokenizer:
+  name: alif
+  token_dim: 128
+  dt_us: 3000.0
+  max_steps: 350
+  tau_m_range_ms: [2.0, 20.0]
+  tau_a_range_ms: [50.0, 500.0]
+  beta_a: 1.8
+  v_th0: 1.0
+  min_active_spikes: 3
+  target_tokens: 64.0
+  lambda_tok: 0.4
+  lambda_spk: 0.01
+  max_tokens: 256
+  use_checkpointing: false
+  learnable_tau: true
+  learnable_beta: true
+  adapter_mode: linear

@@ -215,16 +215,21 @@ def compute_ann_activation_sparsity(
             hooks.append(mod.register_forward_hook(_hook))
 
     try:
+        from neuromorphic_learning.data.base import RawEventBatch
+
         for b_idx, batch in enumerate(dataloader):
             if max_batches is not None and b_idx >= max_batches:
                 break
-            x, _y, lengths = batch
-            x = x.to(dev)
-            lengths = lengths.to(dev)
-            try:
-                _ = model(x, lengths=lengths)
-            except TypeError:
-                _ = model(x)
+            if isinstance(batch, RawEventBatch):
+                _ = model(batch.to(dev))
+            else:
+                x, _y, lengths = batch
+                x = x.to(dev)
+                lengths = lengths.to(dev)
+                try:
+                    _ = model(x, lengths=lengths)
+                except TypeError:
+                    _ = model(x)
     finally:
         for h in hooks:
             h.remove()

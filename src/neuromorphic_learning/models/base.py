@@ -27,6 +27,7 @@ class BaseSequenceModel(nn.Module):
 
     model_family: str = "base"
     baseline_role: str = "baseline"
+    supports_timestamps: bool = False
 
     def forward_with_stats(
         self,

@@ -61,10 +61,13 @@ def generate_run_id(
     seed: int,
     timestamp: str | None = None,
     tokenizer: str | None = None,
+    learning_rule: str | None = None,
 ) -> str:
-    """Format run identifier following Phase 1/Phase 2 reproducibility conventions."""
+    """Format run identifier following Phase 1/2/3 reproducibility conventions."""
     ts = timestamp or datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     model_tag = f"{tokenizer}-{backbone}" if tokenizer else backbone
+    if learning_rule:
+        model_tag = f"{model_tag}-{learning_rule}"
     return f"{phase}_{stream}_{dataset}_{model_tag}_s{seed}_{ts}"
 
 

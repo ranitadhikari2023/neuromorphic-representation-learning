@@ -124,6 +124,9 @@ def estimate_theoretical_synops(
     """
     bs = max(1, int(batch_size))
 
+    from neuromorphic_learning.models.ann.time_conditioned_s5 import TimeConditionedS5
+    from neuromorphic_learning.models.spiking_ssm.time_features import LogDtSequenceControl
+    from neuromorphic_learning.models.spiking_ssm.variable_dt_ssm import VariableDtSpikingSSM
     from neuromorphic_learning.models.tokenized_pipeline import TokenizedSequenceClassifier
 
     if isinstance(model, TokenizedSequenceClassifier):
@@ -150,6 +153,21 @@ def estimate_theoretical_synops(
             input_is_binary=False if dense_ctrl else (not is_graded),
             input_is_graded=False if dense_ctrl else is_graded,
             active_input_ops_per_sample=None if dense_ctrl else active_in,
+            aux_stats=aux_stats,
+        )
+
+    if isinstance(model, LogDtSequenceControl):
+        return estimate_theoretical_synops(
+            model=model.inner,
+            spike_records=spike_records,
+            batch_size=bs,
+            seq_len=seq_len,
+            frontend_ac_ops=frontend_ac_ops,
+            frontend_mac_ops=frontend_mac_ops,
+            input_is_binary=input_is_binary,
+            input_is_graded=input_is_graded,
+            active_input_ops_per_sample=active_input_ops_per_sample,
+            aux_stats=aux_stats,
         )
 
     if isinstance(model, RateCodedSNN):
@@ -295,15 +313,109 @@ def estimate_theoretical_synops(
             "layers": layer_breakdown,
         }
 
-    if isinstance(model, S5Baseline):
+    if isinstance(model, VariableDtSpikingSSM):
+        effective_acs = 0.0
+        layer_breakdown = {}
+        steps = float(seq_len)
+
+        if isinstance(model.encoder, nn.Identity):
+            enc_acs = 0.0
+            enc_macs = float(frontend_mac_ops)
+            frontend_desc = "Identity front-end adapter + tokenizer"
+        elif input_is_binary and not input_is_graded and active_input_ops_per_sample is not None:
+            enc_acs = float(active_input_ops_per_sample) * float(model.encoder.out_features)
+            enc_macs = float(frontend_mac_ops)
+            frontend_desc = (
+                f"Sparse binary-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
+                "ACs + tokenizer"
+            )
+        elif input_is_graded and active_input_ops_per_sample is not None:
+            enc_acs = 0.0
+            enc_macs = float(active_input_ops_per_sample) * float(model.encoder.out_features) + float(
+                frontend_mac_ops
+            )
+            frontend_desc = (
+                f"Sparse graded-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
+                "MACs + tokenizer"
+            )
+        else:
+            enc_acs = 0.0
+            enc_macs = _count_linear_macs(model.encoder, steps) + float(frontend_mac_ops)
+            frontend_desc = f"Dense Linear({model.encoder.in_features}, {model.encoder.out_features}) front-end"
+
+        bb_macs = 0.0
+        exp_ops = float(aux_stats.get("exp_ops_per_sample", steps * model.num_layers * model.state_dim)) if aux_stats else float(steps * model.num_layers * model.state_dim)
+        out_is_graded = model.output_mode != "binary"
+        for idx, block in enumerate(model.blocks):
+            spk = spike_records.get(f"ssm_layer_{idx}")
+            # Diagonal complex MIMO SSM: B (2*P*H) + state update (6*P) + C (2*P*H) + D (H)
+            ssm_macs = float(steps * (4 * block.h * block.d_state + 6 * block.d_state + block.h))
+            bb_macs += ssm_macs
+            if spk is not None:
+                fan_out = int(2 * block.h)
+                active_pre = float(torch.count_nonzero(spk).item()) / bs
+                post_ops = active_pre * fan_out
+                if out_is_graded:
+                    bb_macs += post_ops
+                else:
+                    effective_acs += post_ops
+                layer_breakdown[f"var_dt_ssm_block_{idx}"] = {
+                    "ssm_continuous_macs": ssm_macs,
+                    "post_spike_output_linear_ops": post_ops,
+                    "post_spike_op_type": "graded_mac" if out_is_graded else "binary_ac",
+                    "post_spike_dense_ops": float(steps * block.h * fan_out),
+                }
+
+        clf_macs = _count_linear_macs(model.classifier, 1)
+        layer_breakdown["encoder_linear_acs"] = enc_acs
+        layer_breakdown["encoder_linear_macs"] = enc_macs
+        layer_breakdown["classifier_macs"] = clf_macs
+        layer_breakdown["exp_ops_per_sample"] = exp_ops
+
+        dense_macs = float(enc_macs + bb_macs + clf_macs)
+        total_fe_ac = float(frontend_ac_ops) + enc_acs
+        total_ac = float(effective_acs + total_fe_ac)
+        cost_breakdown = _build_cost_breakdown(
+            frontend_ac=total_fe_ac,
+            frontend_mac=enc_macs,
+            backbone_ac=effective_acs,
+            backbone_mac=bb_macs,
+            head_ac=0.0,
+            head_mac=clf_macs,
+            frontend_desc=frontend_desc,
+            backbone_desc=(
+                f"Variable-dt diagonal SSM ({model.discretization}, {model.spiking_mode}, {model.output_mode}) "
+                f"+ post-spike Conv1d {'MACs' if out_is_graded else 'ACs'}"
+            ),
+        )
+        return {
+            "available": True,
+            "methodology": "variable_dt_spiking_ssm_valid_token_ac_plus_mac",
+            "is_physical_hardware_measurement": False,
+            "simulation_steps": float(seq_len) if isinstance(seq_len, float) else int(seq_len),
+            "effective_ac_ops_per_sample": total_ac,
+            "dense_mac_ops_per_sample": dense_macs,
+            "effective_mac_ops_per_sample": dense_macs,
+            "exp_ops_per_sample": exp_ops,
+            "synops_total_per_sample": float(total_ac + dense_macs),
+            "total_effective_ops_per_sample": float(total_ac + dense_macs),
+            "cost_breakdown": cost_breakdown,
+            "layers": layer_breakdown,
+        }
+
+    if isinstance(model, (S5Baseline, TimeConditionedS5)):
+        is_tc = isinstance(model, TimeConditionedS5)
         enc_macs = _count_linear_macs(model.encoder, seq_len) + float(frontend_mac_ops)
         bb_macs = sum(_count_linear_macs(block.mix, seq_len) for block in model.blocks)
         clf_macs = _count_linear_macs(model.classifier, 1)
-        # S5Layer complex B (P x H) and C (H x P) projections + D skip are non-nn.Linear ops
-        # excluded by the Phase 1 nn.Linear-only counter; report transparently as supplemental.
         supplemental_s5_macs = sum(
-            float(seq_len * (4 * block.ssm.d_model * block.ssm.state_dim + block.ssm.d_model))
+            float(seq_len * (4 * block.ssm.d_model * block.ssm.state_dim + 6 * block.ssm.state_dim + block.ssm.d_model))
             for block in model.blocks
+        )
+        exp_ops = (
+            float(sum(seq_len * block.ssm.state_dim for block in model.blocks))
+            if is_tc
+            else 0.0
         )
         dense_macs = float(enc_macs + bb_macs + clf_macs)
         cost_breakdown = _build_cost_breakdown(
@@ -314,13 +426,17 @@ def estimate_theoretical_synops(
             head_ac=0.0,
             head_mac=clf_macs,
             frontend_desc=f"Dense Linear({model.encoder.in_features}, {model.encoder.out_features}) front-end",
-            backbone_desc="S5 GLU mixing linear layers (complex B/C/D reported in supplemental_untracked_mac_ops_per_sample)",
+            backbone_desc=(
+                "TimeConditionedS5 GLU mixing linears (variable-dt complex B/C/D + exp reported in supplemental)"
+                if is_tc
+                else "S5 GLU mixing linear layers (complex B/C/D reported in supplemental_untracked_mac_ops_per_sample)"
+            ),
         )
-        return {
+        res_s5: dict[str, Any] = {
             "available": True,
             "methodology": "analytical_dense_ann_mac_estimate",
             "is_physical_hardware_measurement": False,
-            "simulation_steps": int(seq_len),
+            "simulation_steps": float(seq_len) if isinstance(seq_len, float) else int(seq_len),
             "effective_ac_ops_per_sample": float(frontend_ac_ops),
             "dense_mac_ops_per_sample": dense_macs,
             "effective_mac_ops_per_sample": dense_macs,
@@ -335,6 +451,10 @@ def estimate_theoretical_synops(
                 "s5_complex_projection_supplemental_macs": supplemental_s5_macs,
             },
         }
+        if is_tc:
+            res_s5["exp_ops_per_sample"] = exp_ops
+            res_s5["layers"]["exp_ops_per_sample"] = exp_ops
+        return res_s5
 
     if isinstance(model, TransformerBaseline):
         enc_macs = _count_linear_macs(model.input_proj, seq_len) + float(frontend_mac_ops)

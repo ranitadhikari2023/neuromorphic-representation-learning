@@ -1,0 +1,9 @@
+learning_rule:
+  name: predictive_coding
+  variants: [temporal_spiking_pcn, hybrid_local_pc_readout]
+  k_settle: 10
+  k_settle_sweep: [5, 10, 20]
+  eta_state: 0.15
+  eta_weight: 0.01
+  lambda_temp: 0.25
+  tau_m_sec: 0.03

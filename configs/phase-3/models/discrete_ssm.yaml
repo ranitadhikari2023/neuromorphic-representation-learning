@@ -1,0 +1,7 @@
+model:
+  architecture: s5
+  d_model: 128
+  state_dim: 64
+  num_layers: 2
+  dropout: 0.1
+  pooling: mean

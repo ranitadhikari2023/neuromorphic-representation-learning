@@ -1,0 +1,36 @@
+# Phase 3 WP2 Controlled Sequence-Modelling Experimental Matrix (SHD)
+base_config: ../benchmark_protocol.yaml
+
+experiment_suite: wp2_shd_variable_dt
+seeds: [42, 43, 44]
+epochs: 12
+locked_backbone:
+  d_model: 128
+  state_dim: 64
+  num_layers: 2
+  dropout: 0.1
+  pooling: mean
+
+conditions:
+  - id: E2_s5_discrete
+    group: group_1_discrete
+    architectures: [s5]
+    tokenizers: [sigma_delta_k16, sigma_delta_k64, sigma_delta_k100, alif_k64]
+  - id: E3_time_conditioned_s5
+    group: group_2_explicit_time_aware
+    architectures: [time_conditioned_s5]
+    tokenizers: [sigma_delta_k16, sigma_delta_k32, sigma_delta_k64, sigma_delta_k100, sigma_delta_k128, alif_k64]
+  - id: E4_variable_dt_spiking_ssm
+    group: group_2_explicit_time_aware
+    architectures: [variable_dt_spiking_ssm]
+    spiking_modes: [parallel_no_reset, sequential_reset]
+    tokenizers: [sigma_delta_k16, sigma_delta_k32, sigma_delta_k64, sigma_delta_k100, sigma_delta_k128, alif_k64]
+  - id: E5_log_dt_controls
+    group: group_3_time_feature_controls
+    architectures: [s5_log_dt, spiking_ssm_log_dt]
+    tokenizers: [sigma_delta_k16, sigma_delta_k64, sigma_delta_k100, alif_k64]
+  - id: E6_graded_payloads
+    group: group_4_binary_vs_graded
+    architectures: [variable_dt_spiking_ssm]
+    output_modes: [binary, graded_8bit]
+    tokenizers: [graded_sigma_delta_8bit_k64]

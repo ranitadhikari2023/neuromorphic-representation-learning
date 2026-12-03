@@ -1,0 +1,12 @@
+model:
+  architecture: time_conditioned_s5
+  d_model: 128
+  state_dim: 64
+  num_layers: 2
+  dropout: 0.1
+  pooling: mean
+  discretization: zoh
+  recurrence_mode: parallel
+  initial_dt_mode: onset
+  delta_t_mode: true_delta_t
+  reference_dt_sec: 0.01

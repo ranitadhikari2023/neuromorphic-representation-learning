@@ -30,12 +30,17 @@ def estimate_state_footprint_bytes(
     """Estimate dynamic dynamic recurrent/membrane state footprint (bytes) per step."""
     from neuromorphic_learning.models.ann.gru import GRUBaseline
     from neuromorphic_learning.models.ann.s5 import S5Baseline
+    from neuromorphic_learning.models.ann.time_conditioned_s5 import TimeConditionedS5
     from neuromorphic_learning.models.snn.rate_snn import RateCodedSNN
     from neuromorphic_learning.models.spiking_ssm.spiking_ssm_adapter import SpikingSSMBaseline
+    from neuromorphic_learning.models.spiking_ssm.time_features import LogDtSequenceControl
+    from neuromorphic_learning.models.spiking_ssm.variable_dt_ssm import VariableDtSpikingSSM
     from neuromorphic_learning.models.tokenized_pipeline import TokenizedSequenceClassifier
 
     if isinstance(model, TokenizedSequenceClassifier):
         return estimate_state_footprint_bytes(model.backbone, batch_size=batch_size, seq_len=seq_len)
+    if isinstance(model, LogDtSequenceControl):
+        return estimate_state_footprint_bytes(model.inner, batch_size=batch_size, seq_len=seq_len)
 
     state_elements = 0
     details = ""
@@ -48,13 +53,27 @@ def estimate_state_footprint_bytes(
         dirs = 2 if model.gru.bidirectional else 1
         state_elements = int(batch_size * model.gru.num_layers * dirs * model.gru.hidden_size)
         details = "GRU hidden state (FP32: 4 bytes/unit)"
-    elif isinstance(model, S5Baseline):
+    elif isinstance(model, (S5Baseline, TimeConditionedS5)):
         n_layers = len(model.blocks)
         p_dim = int(model.blocks[0].ssm.state_dim)  # type: ignore[union-attr, arg-type]
         return {
             "state_elements_per_step": int(batch_size * n_layers * p_dim),
             "state_bytes": int(batch_size * n_layers * p_dim * 8),
-            "notes": "S5 complex64 diagonal state (8 bytes/state)",
+            "notes": f"{type(model).__name__} complex64 diagonal state (8 bytes/state)",
+        }
+    elif isinstance(model, VariableDtSpikingSSM):
+        n_layers = len(model.blocks)
+        p_dim = int(model.state_dim)
+        h_dim = int(model.d_model)
+        mem_elems = int(batch_size * n_layers * h_dim) if model.spiking_mode == "sequential_reset" else 0
+        ssm_elems = int(batch_size * n_layers * p_dim)
+        return {
+            "state_elements_per_step": ssm_elems + mem_elems,
+            "state_bytes": int(ssm_elems * 8 + mem_elems * 4),
+            "notes": (
+                f"VariableDtSpikingSSM complex64 state ({ssm_elems}x8B) + "
+                f"membrane state ({mem_elems}x4B, mode={model.spiking_mode})"
+            ),
         }
     elif isinstance(model, SpikingSSMBaseline):
         n_layers = len(model.blocks)

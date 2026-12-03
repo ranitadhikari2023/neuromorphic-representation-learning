@@ -1,0 +1,4 @@
+learning_rule:
+  name: sg_bptt
+  temporal_window: full_sequence
+  grad_clip_norm: 1.0

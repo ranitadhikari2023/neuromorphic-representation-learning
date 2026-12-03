@@ -11,12 +11,11 @@ from neuromorphic_learning.data.base import RawEventBatch
 from neuromorphic_learning.evaluation.sparsity import mask_spike_records
 from neuromorphic_learning.evaluation.tokens import TokenizationOutput
 from neuromorphic_learning.models.base import BaseSequenceModel, ModelOutput, pool_sequence
-from neuromorphic_learning.models.spiking_ssm.spiking_ssm_adapter import SpikingSSMBaseline
 from neuromorphic_learning.tokenization.base import BaseEventTokenizer
 
 
 class TokenizedSequenceClassifier(BaseSequenceModel):
-    """Couples a Phase 2 ``BaseEventTokenizer`` with a fixed ``SpikingSSMBaseline``."""
+    """Couples a Phase 2 ``BaseEventTokenizer`` with a downstream sequence backbone."""
 
     model_family = "tokenized_spiking_ssm"
     baseline_role = "phase2_tokenized_pipeline"
@@ -24,7 +23,7 @@ class TokenizedSequenceClassifier(BaseSequenceModel):
     def __init__(
         self,
         tokenizer: BaseEventTokenizer,
-        backbone: SpikingSSMBaseline,
+        backbone: BaseSequenceModel,
         adapter_mode: str = "linear",
         max_tokens: int | None = None,
         tokenizer_pool_mode: str = "mean",
@@ -38,13 +37,21 @@ class TokenizedSequenceClassifier(BaseSequenceModel):
         self.tokenizer_pool_mode = str(tokenizer_pool_mode)
 
         if self.adapter_mode == "identity":
-            d_model = int(backbone.blocks[0].h)
+            if hasattr(backbone, "d_model"):
+                d_model = int(backbone.d_model)
+            elif hasattr(backbone, "blocks") and len(backbone.blocks) > 0 and hasattr(backbone.blocks[0], "h"):
+                d_model = int(backbone.blocks[0].h)
+            else:
+                raise ValueError(f"Cannot infer d_model for identity adapter on {type(backbone).__name__}.")
             if tokenizer.token_dim != d_model:
                 raise ValueError(
                     f"Identity adapter requires tokenizer.token_dim ({tokenizer.token_dim}) "
                     f"== backbone d_model ({d_model})."
                 )
-            self.backbone.encoder = nn.Identity()  # type: ignore[assignment]
+            if hasattr(self.backbone, "encoder"):
+                self.backbone.encoder = nn.Identity()  # type: ignore[assignment]
+            elif hasattr(self.backbone, "input_proj"):
+                self.backbone.input_proj = nn.Identity()  # type: ignore[assignment]
         elif self.adapter_mode != "linear":
             raise ValueError(f"Unsupported adapter_mode '{adapter_mode}'. Expected 'linear' or 'identity'.")
 
@@ -79,7 +86,15 @@ class TokenizedSequenceClassifier(BaseSequenceModel):
         k_max = int(tok_out.tokens.shape[1])
         safe_lengths = tok_out.token_lengths.clamp(min=1, max=max(1, k_max))
 
-        bb_out = self.backbone.forward_with_stats(tok_out.tokens, lengths=safe_lengths)
+        if getattr(self.backbone, "supports_timestamps", False):
+            bb_out = self.backbone.forward_with_stats(
+                tok_out.tokens,
+                lengths=safe_lengths,
+                timestamps_us=tok_out.token_timestamps_us,
+                durations_us=tok_out.sample_durations_us,
+            )
+        else:
+            bb_out = self.backbone.forward_with_stats(tok_out.tokens, lengths=safe_lengths)
         masked_spikes = mask_spike_records(bb_out.spike_records, lengths=safe_lengths)
 
         bs = max(1, int(tok_out.tokens.shape[0]))
@@ -89,6 +104,7 @@ class TokenizedSequenceClassifier(BaseSequenceModel):
             **bb_out.aux_stats,
             "tokenization_output": tok_out,
             "safe_token_lengths": safe_lengths,
+            "zero_token_samples": int(tok_out.metadata.get("zero_token_samples", 0)),
             "active_token_inputs_per_sample": active_inputs,
             "dense_frontend_projection": bool(tok_out.metadata.get("dense_frontend_projection", False)),
         }
@@ -111,6 +127,13 @@ class TokenizedSequenceClassifier(BaseSequenceModel):
         tok_out = self._tokenize(x, lengths=lengths, event_counts=event_counts, durations_us=durations_us)
         k_max = int(tok_out.tokens.shape[1])
         safe_lengths = tok_out.token_lengths.clamp(min=1, max=max(1, k_max))
+        if getattr(self.backbone, "supports_timestamps", False):
+            return self.backbone.extract_embeddings(
+                tok_out.tokens,
+                lengths=safe_lengths,
+                timestamps_us=tok_out.token_timestamps_us,
+                durations_us=tok_out.sample_durations_us,
+            )
         return self.backbone.extract_embeddings(tok_out.tokens, lengths=safe_lengths)
 
     def extract_tokenizer_embeddings(

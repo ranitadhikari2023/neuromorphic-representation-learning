@@ -85,7 +85,14 @@ def measure_inference_latency(
     batch_size = x_batch.batch_size if isinstance(x_batch, RawEventBatch) else int(x_batch.shape[0])
     default_seq_len = 1 if isinstance(x_batch, RawEventBatch) else (int(x_batch.shape[1]) if x_batch.ndim >= 2 else 1)
 
-    def _invoke_model(x_in: Any, l_in: torch.Tensor | None) -> Any:
+    def _invoke_model(
+        x_in: Any,
+        l_in: torch.Tensor | None,
+        ts_in: torch.Tensor | None = None,
+        dur_in: torch.Tensor | None = None,
+    ) -> Any:
+        if getattr(infer_model, "supports_timestamps", False):
+            return infer_model(x_in, lengths=l_in, timestamps_us=ts_in, durations_us=dur_in)
         return infer_model(x_in, lengths=l_in) if _accepts_lengths(infer_model) else infer_model(x_in)
 
     def _run_batch(x_in: Any, l_in: torch.Tensor | None) -> dict[str, Any]:
@@ -97,15 +104,19 @@ def measure_inference_latency(
         for _ in range(warmup_iters):
             x_cur = preprocess_fn(x_in) if preprocess_fn is not None else x_in
             l_cur = l_in
+            ts_cur: torch.Tensor | None = None
+            dur_cur: torch.Tensor | None = None
             if eff_tok_fn is not None:
                 tok_out = eff_tok_fn(x_cur)
                 if hasattr(tok_out, "tokens") and hasattr(tok_out, "token_lengths"):
                     x_cur, l_cur = tok_out.tokens, tok_out.token_lengths.clamp(min=1, max=tok_out.tokens.shape[1])
+                    ts_cur = getattr(tok_out, "token_timestamps_us", None)
+                    dur_cur = getattr(tok_out, "sample_durations_us", None)
                 elif isinstance(tok_out, tuple):
                     x_cur, l_cur = tok_out[0], tok_out[1]
                 else:
                     x_cur = tok_out
-            _ = _invoke_model(x_cur, l_cur)
+            _ = _invoke_model(x_cur, l_cur, ts_cur, dur_cur)
         _sync_if_cuda(dev)
 
         last_l_cur = l_in
@@ -117,11 +128,15 @@ def measure_inference_latency(
             _sync_if_cuda(dev)
             t1 = time.perf_counter()
             l_cur = l_in
+            ts_cur = None
+            dur_cur = None
             if eff_tok_fn is not None:
                 tok_out = eff_tok_fn(x_cur)
                 if hasattr(tok_out, "tokens") and hasattr(tok_out, "token_lengths"):
                     x_cur = tok_out.tokens
                     l_cur = tok_out.token_lengths
+                    ts_cur = getattr(tok_out, "token_timestamps_us", None)
+                    dur_cur = getattr(tok_out, "sample_durations_us", None)
                 elif isinstance(tok_out, tuple):
                     x_cur, l_cur = tok_out[0], tok_out[1]
                 else:
@@ -131,7 +146,7 @@ def measure_inference_latency(
             if isinstance(x_cur, torch.Tensor) and x_cur.ndim >= 2:
                 last_seq_len = int(x_cur.shape[1])
             safe_l = l_cur.clamp(min=1, max=max(1, last_seq_len)) if l_cur is not None else None
-            _ = _invoke_model(x_cur, safe_l)
+            _ = _invoke_model(x_cur, safe_l, ts_cur, dur_cur)
             _sync_if_cuda(dev)
             t3 = time.perf_counter()
             last_l_cur = l_cur

@@ -18,6 +18,7 @@ def list_supported_tokenizers() -> tuple[str, ...]:
         "alif",
         "brf",
         "graded_spike",
+        "dvs_spatial_patch",
     )
 
 
@@ -104,6 +105,22 @@ def build_tokenizer(cfg: dict[str, Any], num_channels: int = 700) -> BaseEventTo
             payload_bits=int(t_cfg.get("payload_bits", 8)),
             symmetric=bool(t_cfg.get("symmetric", True)),
             qat_enabled=bool(t_cfg.get("qat_enabled", True)),
+        )
+
+    if name in ("dvs_spatial_patch", "spatial_patch"):
+        from neuromorphic_learning.data.datasets.phase3.dvs_gesture_raw_events import (
+            SpatialPatchEventTokenizer,
+        )
+
+        return SpatialPatchEventTokenizer(
+            width=int(t_cfg.get("width", 32)),
+            height=int(t_cfg.get("height", 32)),
+            patch_size=int(t_cfg.get("patch_size", 4)),
+            token_dim=int(t_cfg.get("token_dim", 64)),
+            threshold=float(t_cfg.get("threshold", 24.0)),
+            step_us=float(t_cfg.get("step_us", 5000.0)),
+            max_tokens=t_cfg.get("max_tokens", 128),
+            binary_output=bool(t_cfg.get("binary_output", True)),
         )
 
     raise ValueError(f"Unsupported tokenizer '{name}'. Supported: {list_supported_tokenizers()}")

@@ -85,6 +85,22 @@ def build_datamodule(cfg: dict[str, Any]) -> SequenceDataModule:
             flatten=bool(ds_cfg.get("flatten", True)),
         )
     if name == "dvs_gesture":
+        rep_mode = str(ds_cfg.get("representation_mode", "fixed_frame_toframe"))
+        if rep_mode == "raw_events":
+            from neuromorphic_learning.data.datasets.phase3.dvs_gesture_raw_events import (
+                build_dvs_gesture_raw_datamodule,
+            )
+
+            return build_dvs_gesture_raw_datamodule(
+                **common_kwargs,
+                val_fraction=float(ds_cfg.get("val_fraction", 0.1)),
+                spatial_factor=float(ds_cfg.get("spatial_factor", 0.25)),
+                representation_mode=rep_mode,
+                n_time_bins=ds_cfg.get("n_time_bins", 60),
+                time_window=ds_cfg.get("time_window"),
+                normalize=str(ds_cfg.get("normalize", "binary")),
+                use_disk_cache=bool(ds_cfg.get("use_disk_cache", True)),
+            )
         return build_dvs_gesture_datamodule(
             **common_kwargs,
             val_fraction=float(ds_cfg.get("val_fraction", 0.1)),
@@ -108,6 +124,20 @@ def build_datamodule(cfg: dict[str, Any]) -> SequenceDataModule:
             one_hot=bool(ds_cfg.get("one_hot", True)),
         )
     if name == "ssc":
+        rep_mode = str(ds_cfg.get("representation_mode", "fixed_frame_toframe"))
+        if rep_mode == "raw_events":
+            from neuromorphic_learning.data.datasets.phase3.ssc_raw_events import (
+                build_ssc_raw_datamodule,
+            )
+
+            return build_ssc_raw_datamodule(
+                **common_kwargs,
+                representation_mode=rep_mode,
+                n_time_bins=ds_cfg.get("n_time_bins", 100),
+                time_window=ds_cfg.get("time_window"),
+                normalize=str(ds_cfg.get("normalize", "binary")),
+                use_disk_cache=bool(ds_cfg.get("use_disk_cache", True)),
+            )
         return build_ssc_datamodule(
             **common_kwargs,
             n_time_bins=ds_cfg.get("n_time_bins", 100),

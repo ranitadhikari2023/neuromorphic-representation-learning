@@ -1,0 +1,130 @@
+{
+  "generated_at_utc": "2026-12-01T20:20:20.185625+00:00",
+  "dataset": {
+    "name": "shd",
+    "modality": "spiking_audio",
+    "source": "Zenke Lab / Tonic.datasets.SHD (Cramer et al., 2020)",
+    "license_name": "CC BY 4.0",
+    "version": "tonic-1.7.0",
+    "num_classes": 20,
+    "input_shape": [
+      700
+    ],
+    "sensor_resolution": [
+      700,
+      1,
+      1
+    ],
+    "representation": "raw_microsecond_events (t_us, x, p)",
+    "timestamp_handling": "Native microsecond cochlear spike timestamps (int64 us); lossless CSR stream",
+    "polarity_handling": "Single cochlear spike polarity channel (p=1)",
+    "temporal_preprocessing": "none (raw_events)",
+    "sequence_length_summary": "Variable-length native events (700 cochlear channels)",
+    "train_size": 7340,
+    "val_size": 816,
+    "test_size": 2264,
+    "class_distribution": {
+      "0": 406,
+      "1": 401,
+      "2": 404,
+      "3": 407,
+      "4": 393,
+      "5": 399,
+      "6": 400,
+      "7": 400,
+      "8": 395,
+      "9": 406,
+      "10": 411,
+      "11": 412,
+      "12": 412,
+      "13": 413,
+      "14": 418,
+      "15": 421,
+      "16": 415,
+      "17": 412,
+      "18": 410,
+      "19": 421
+    },
+    "checksums_sha256": {
+      "shd_test.h5": "47d8621a092cb483bea9448a93c0a3375a6726d370045090c2f7a77f70f95df3",
+      "shd_train.h5": "2bddb4bd46732f09982b7d1631b7c29c19853c73d3d240e3eb32bba909bdd6c1",
+      "shd_test.h5.zip": "f50b1d1f614ed84ff92f34aa771c33b237944722455b52ce1ccd2eac7903812c",
+      "shd_train.h5.zip": "d21bf17b71bededa52cc9134717b2bfee25dc4a99a94c1807be9a3c4f9697dc4"
+    },
+    "checksums_md5": {
+      "shd_test.h5": "207ad1295a0ab611e22d1734989c254e",
+      "shd_train.h5": "8e9877c85f29a28dd353ea6a54402667",
+      "shd_test.h5.zip": "1503a5064faa34311c398fb0a1ed0a6f",
+      "shd_train.h5.zip": "f3252aeb598ac776c1b526422d90eecb"
+    },
+    "notes": "Official Tonic MD5s: train=f3252aeb598ac776c1b526422d90eecb, test=1503a5064faa34311c398fb0a1ed0a6f"
+  },
+  "extra": {
+    "representation_mode": "raw_events",
+    "csr_cache_dir": "D:\\neuromorphic-representation-learning\\data\\processed\\shd_raw_events_csr",
+    "cache_checksums": {
+      "shd_train_raw.pt": {
+        "sha256": "837ba74bc65f7d05deed3e55c3730def5ca9b8ff94440a6d5c0b80b47626e688",
+        "md5": "1bf7746890beb83a496b70d0808cfc23",
+        "bytes": "704127620"
+      },
+      "shd_test_raw.pt": {
+        "sha256": "af912d1917675ae10111508f1e337316d2dd30989e98eecdb6c11f693529a42e",
+        "md5": "2c2bda2b06dde5aef02a2b90de4017e2",
+        "bytes": "205002938"
+      }
+    },
+    "train_split_csr_stats": {
+      "num_samples": 8156,
+      "total_events": 63993588,
+      "dtypes": {
+        "t_us": "torch.int64",
+        "x": "torch.uint16",
+        "p": "torch.uint8",
+        "offsets": "torch.int64",
+        "durations_us": "torch.float64",
+        "labels": "torch.int64"
+      },
+      "t_us_min": 0,
+      "t_us_max": 1369140,
+      "x_min": 0,
+      "x_max": 699,
+      "duration_us_min": 233398.0,
+      "duration_us_max": 1369140.0,
+      "offsets_end": 63993588
+    },
+    "test_split_csr_stats": {
+      "num_samples": 2264,
+      "total_events": 18631462,
+      "dtypes": {
+        "t_us": "torch.int64",
+        "x": "torch.uint16",
+        "p": "torch.uint8",
+        "offsets": "torch.int64",
+        "durations_us": "torch.float64",
+        "labels": "torch.int64"
+      },
+      "t_us_min": 0,
+      "t_us_max": 1169921,
+      "x_min": 0,
+      "x_max": 699,
+      "duration_us_min": 315917.0,
+      "duration_us_max": 1169921.0,
+      "offsets_end": 18631462
+    },
+    "verified_splits": {
+      "train_size": 7340,
+      "val_size": 816,
+      "test_size": 2264
+    },
+    "verified_sample_batch": {
+      "batch_size": 32,
+      "packed_events_count": 235711,
+      "event_counts_sum": 235711,
+      "durations_us_range": [
+        463378.0,
+        942382.0
+      ]
+    }
+  }
+}

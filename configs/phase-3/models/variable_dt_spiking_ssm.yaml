@@ -1,0 +1,16 @@
+model:
+  architecture: variable_dt_spiking_ssm
+  d_model: 128
+  state_dim: 64
+  num_layers: 2
+  dropout: 0.1
+  pooling: mean
+  discretization: zoh
+  spiking_mode: parallel_no_reset
+  output_mode: binary
+  recurrence_mode: parallel
+  initial_dt_mode: onset
+  delta_t_mode: true_delta_t
+  reference_dt_sec: 0.01
+  learnable_vth: true
+  qat_enabled: false

@@ -1,0 +1,11 @@
+model:
+  architecture: spiking_ssm_log_dt
+  d_model: 128
+  state_dim: 64
+  d_state: 64
+  num_layers: 2
+  neuron_type: sdn
+  dropout: 0.1
+  pooling: mean
+  initial_dt_mode: onset
+  delta_t_mode: true_delta_t

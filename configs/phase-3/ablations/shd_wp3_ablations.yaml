@@ -1,0 +1,27 @@
+# Phase 3 WP3 Single-Axis Ablations & Quantization Matrix (SHD)
+base_config: ../benchmark_protocol.yaml
+
+experiment_suite: wp3_shd_ablations
+seeds: [42, 43, 44]
+epochs: 12
+anchor_tokenizer: sigma_delta_k64
+anchor_backbone: variable_dt_spiking_ssm
+
+axes:
+  wp1_initial_dt:
+    budgets: [16, 64]
+    initial_dt_modes: [onset, reference]
+  discretization:
+    methods: [zoh, dirac, bilinear, euler]
+  capacity:
+    state_dim_values: [32, 64, 128]
+    d_model_values: [64, 128, 256]
+    num_layers_values: [1, 2, 4]
+  temporal_robustness:
+    jitter_sigmas_us: [0, 500, 2000, 10000]
+    speed_scales: [0.5, 1.0, 2.0]
+    delta_t_ablation_modes: [true_delta_t, shuffled_delta_t, constant_mean_delta_t, uniform_reference]
+  quantization_and_qat:
+    ptq_tiers: [fp32, fp16_amp, int16_uniform, int8_w_int16_state_mixed, int8_uniform, int4_stress_test]
+    qat_budgets: [64, 100]
+    qat_config: {qat_weight_bits: 8, qat_state_bits: 16}

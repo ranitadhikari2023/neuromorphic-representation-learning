@@ -1,0 +1,9 @@
+learning_rule:
+  name: eprop
+  feedback_mode: symmetric
+  variants: [symmetric, random]
+  tau_m_min_sec: 0.005
+  tau_m_max_sec: 0.080
+  vth: 1.0
+  use_recurrent: true
+  grad_clip_norm: 1.0

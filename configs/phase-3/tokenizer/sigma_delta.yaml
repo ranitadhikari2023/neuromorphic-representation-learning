@@ -1,0 +1,12 @@
+tokenizer:
+  name: sigma_delta
+  token_dim: 700
+  threshold: 71.240234375
+  norm_type: l1
+  tau_r_us: null
+  step_us: 500.0
+  reset_mode: soft_reset
+  binary_output: true
+  max_tokens: 256
+  learnable_proj: false
+  adapter_mode: linear

@@ -1,0 +1,8 @@
+dataset:
+  name: ssc
+  representation_mode: raw_events
+  split_policy: official_tonic_speaker_disjoint
+  batch_size: 32
+  eval_batch_size: 64
+  use_disk_cache: true
+  num_workers: 0

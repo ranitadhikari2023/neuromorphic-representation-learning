@@ -13,6 +13,7 @@ import torch.nn as nn
 
 from neuromorphic_learning import __version__ as PACKAGE_VERSION
 from neuromorphic_learning.data.base import RawEventBatch, SequenceDataModule
+from neuromorphic_learning.data.datasets.phase3.token_cache import FrozenTokenBatch
 from neuromorphic_learning.evaluation.accuracy import compute_classification_metrics
 from neuromorphic_learning.models.base import BaseSequenceModel
 from neuromorphic_learning.tracking.mlflow_logger import MLflowTracker
@@ -69,6 +70,19 @@ def evaluate_split(
             batch_dev = batch.to(device)
             y = batch_dev.targets
             out = model.forward_with_stats(batch_dev)
+        elif isinstance(batch, FrozenTokenBatch):
+            b_dev = batch.to(device)
+            y = b_dev.targets
+            safe_l = b_dev.token_lengths.clamp(min=1, max=max(1, int(b_dev.tokens.shape[1])))
+            if getattr(model, "supports_timestamps", False):
+                out = model.forward_with_stats(
+                    b_dev.tokens,
+                    lengths=safe_l,
+                    timestamps_us=b_dev.token_timestamps_us,
+                    durations_us=b_dev.sample_durations_us,
+                )
+            else:
+                out = model.forward_with_stats(b_dev.tokens, lengths=safe_l)
         else:
             x, y, lengths = batch
             x = x.to(device)
@@ -115,6 +129,8 @@ def train_baseline_experiment(
         tok_name = getattr(model, "tokenizer_name", None)
     ds_name = datamodule.metadata.name
     arch_name = str(cfg.get("model", {}).get("architecture", model.model_family))
+    lr_rule_cfg = cfg.get("learning_rule", {})
+    lr_rule_name = lr_rule_cfg.get("name") if isinstance(lr_rule_cfg, dict) else None
     run_id = generate_run_id(
         phase=phase_name,
         stream=stream_name,
@@ -122,6 +138,7 @@ def train_baseline_experiment(
         backbone=arch_name,
         seed=seed,
         tokenizer=str(tok_name) if tok_name else None,
+        learning_rule=str(lr_rule_name) if lr_rule_name else None,
     )
 
     paths_cfg = cfg.get("paths", {})
@@ -187,9 +204,18 @@ def train_baseline_experiment(
         )
         tracker.log_params(
             {
+                "phase": phase_name,
+                "stream": stream_name,
                 "dataset_name": ds_name,
                 "dataset": cfg.get("dataset", {"name": ds_name}),
+                "dataset_split_policy": cfg.get("dataset", {}).get("split_policy", "official_val_stratified"),
                 "tokenizer": cfg.get("tokenizer", {}),
+                "tokenizer_checkpoint": cfg.get("tokenizer", {}).get("checkpoint_path", "none"),
+                "sequence_model_architecture": arch_name,
+                "delta_t_mode": cfg.get("model", {}).get("delta_t_mode", "n/a"),
+                "discretization_method": cfg.get("model", {}).get("discretization", "n/a"),
+                "learning_rule": lr_rule_name or "sg_bptt",
+                "quantization_mode": cfg.get("quantization", {}).get("mode", "fp32"),
                 "model_version": PACKAGE_VERSION,
                 "model_family": model.model_family,
                 "baseline_role": getattr(model, "baseline_role", "baseline"),
@@ -205,6 +231,7 @@ def train_baseline_experiment(
                     "gpu_name": hw_meta.get("gpu_name"),
                     "torch_cuda_version": hw_meta.get("torch_cuda_version"),
                 },
+                "package_versions": pkg_vers,
                 "git_commit": git_meta.get("git_commit") or "unknown",
                 "git_dirty": git_meta.get("git_dirty"),
                 "checkpoint_path": str(best_ckpt_path),
@@ -256,6 +283,19 @@ def train_baseline_experiment(
                     batch_dev = batch.to(device)
                     y = batch_dev.targets
                     out = model.forward_with_stats(batch_dev)
+                elif isinstance(batch, FrozenTokenBatch):
+                    b_dev = batch.to(device)
+                    y = b_dev.targets
+                    safe_l = b_dev.token_lengths.clamp(min=1, max=max(1, int(b_dev.tokens.shape[1])))
+                    if getattr(model, "supports_timestamps", False):
+                        out = model.forward_with_stats(
+                            b_dev.tokens,
+                            lengths=safe_l,
+                            timestamps_us=b_dev.token_timestamps_us,
+                            durations_us=b_dev.sample_durations_us,
+                        )
+                    else:
+                        out = model.forward_with_stats(b_dev.tokens, lengths=safe_l)
                 else:
                     x, y, lengths = batch
                     x = x.to(device)

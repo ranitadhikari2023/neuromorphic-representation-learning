@@ -134,7 +134,15 @@ def collect_backbone_and_tokenizer_embeddings(
             x, y, lengths = batch
             tok_out = model._tokenize(x.to(dev), lengths=lengths.to(dev))
         safe_lengths = tok_out.token_lengths.clamp(min=1, max=max(1, int(tok_out.tokens.shape[1])))
-        z_bb = model.backbone.extract_embeddings(tok_out.tokens, lengths=safe_lengths)
+        if getattr(model.backbone, "supports_timestamps", False):
+            z_bb = model.backbone.extract_embeddings(
+                tok_out.tokens,
+                lengths=safe_lengths,
+                timestamps_us=tok_out.token_timestamps_us,
+                durations_us=tok_out.sample_durations_us,
+            )
+        else:
+            z_bb = model.backbone.extract_embeddings(tok_out.tokens, lengths=safe_lengths)
         z_tok = pool_sequence(tok_out.tokens, lengths=safe_lengths, mode=pooling)
         bb_embeds.append(z_bb.detach().cpu().numpy())
         tok_embeds.append(z_tok.detach().cpu().numpy())
