@@ -1,0 +1,304 @@
+# End-to-End Research Project Analysis Report
+## Neuromorphic Representation Learning for Sequence Modelling
+
+**Repository:** `neuromorphic-representation-learning` (`D:\neuromorphic-representation-learning`)  
+**Research Leads:** Dr Oliver Rhodes and Dr Luca Peres  
+**Audit Date:** 2026-12-04  
+**Audited Git State:** `main` @ `13c88726a1d722239723616ef846d477ab21598d` (HEAD), compared against Phase 3 baseline `120488b0b2e0e032b46be1e3aec9b26ea4f00b62` and initial Phase 0 commit `9abd249ed2eedf5c3795ea02e085d85af88b2a6d`.  
+**Confidence Taxonomy:** **HIGH** (directly verified against source code, JSON/CSV artifacts, and live checks in this session), **MEDIUM** (supported by a phase report and at least one supporting artifact), **LOW** (documentation/indirect claim only), **UNVERIFIED** (evidence unavailable or execution blocked).
+
+---
+
+## Part I — Executive Summary
+
+### 1. Research Objective
+The project investigates the **missing front-end representation layer** in neuromorphic sequence intelligence: how sparse, asynchronous, microsecond-resolution spike events $(c_k, p_k, t_k)$ from neuromorphic sensors (silicon cochleas and event cameras) can be transformed into compact, timing-preserving spatio-temporal tokens and processed by hardware-compatible Spiking State Space Models (SSMs) targeting edge neuromorphic processors (**SpiNNaker2** and **Intel Loihi 2**).
+
+### 2. Current Project Maturity
+Across 6 commits spanning 2026-11-30 to 2026-12-04, the repository has reached **strong pre-silicon software and algorithmic maturity** (Phases 0–3 complete on SHD/sMNIST software simulation; Phase 4 complete for Tier 1–3 bit-accurate fixed-point emulation, analytical hardware resource estimation, and host CPU/GPU telemetry), while **remaining strictly pre-silicon for physical neuromorphic hardware** (**HIGH**):
+- **Software & Algorithmic Simulation (SHD & sMNIST pilot):** Mature, modular, well-tested (`71/71` `unittest` checks and `ruff` clean verified in this audit).
+- **External Neuromorphic SDK Simulators (`lava-nc`, `lava-dl`, `py-spinnaker2`, `brian2`):** Not installed in `.venv`; Linux/WSL2/Docker container access blocked/unverified inside sandbox (**HIGH**).
+- **Physical Neuromorphic Silicon (`Loihi 2` via INRC, `SpiNNaker2` via SpiNNcloud/Manchester):** Neither requested nor provisioned; **zero physical-chip execution, latency, or energy measurements exist** (**HIGH**).
+- **Cross-Modal & Language Scaling (`SSC`, `DVS128 Gesture`, `N-MNIST`, `LRA`, `Char-LM`):** Code loaders/tokenizers exist, but raw datasets and trained multi-modal/language checkpoints are absent (**HIGH**).
+
+### 3. Main Scientific Achievements
+1. **Event-Driven Tokenization Beats Fixed-Window Binning (`H1`, `H2` — HIGH):** On the official speaker-held-out Spiking Heidelberg Digits (SHD, $N=2{,}264$ test) benchmark, `SigmaDeltaTokenizer` (`K=100`, 3 seeds) reaches `86.70% ± 0.98%` (`104.55` tokens/sample, `0` front-end MACs, `18.32 µJ` Horowitz proxy) vs. `79.87% ± 1.22%` for `FixedFrameControlTokenizer` (`ToFrame(100)`, `8.96M` front-end MACs, `57.77 µJ`). Even at `K=16` (`16.67` tokens/sample, `493.6×` event compression), `SigmaDeltaTokenizer` achieves `82.39% ± 1.47%` at `3.29 µJ` Horowitz proxy. `ALIFTokenizer` (`K=64`, 3 seeds) achieves `83.80% ± 0.22%`, raising frozen *tokenizer*-level linear-probe accuracy to `72.38%` (`76.77%` at `K=128`) vs. `53.27%` for `ToFrame(100)`, and outperforms fixed-threshold `LIF` (`beta_a=0`, `74.07%`) by `+9.63 pp` on `seed=42`.
+2. **Causal Variable-$\Delta t$ Conditioning & Dirac Impulse Discretization (`H1`, `H3` — HIGH):** Replacing fixed-step `SpikingSSMBaseline` with continuous-time `TimeConditionedS5` (`87.82% ± 0.85%` at `K=100`) and `VariableDtSpikingSSM` (`Dirac` impulse discretization: `87.59% ± 2.29%` binary `K=64`; `ZOH + graded_8bit`: `87.66% ± 0.11%`; combined `ARCH-01` Dirac + `graded_8bit` + STE QAT: `87.40% ± 1.81%` CUDA / `87.38% ± 1.79%` CPU) closes the gap with non-spiking SSMs. Shuffling $\Delta t_k$ collapses `TimeConditionedS5` by `-46.35 pp` and `VariableDtSpikingSSM (Dirac)` by `-30.21 pp`, whereas scalar `logΔt` feature controls show `<= 0.16 pp` drop.
+3. **Asymmetric Mixed-Precision Requirement & Decay LUT Discovery (`H5` — HIGH):** Bit-accurate integer emulation on full SHD ($N=2{,}264$) proves that uniform `INT8` (`INT8w/INT8s/8b decay`) degrades `ARCH-01` by `-8.88 pp` (`78.49%` vs. `87.37%`), whereas mixed precision (`INT8` weights + `INT16` states/decays for SpiNNaker2: `87.47% ± 1.79%`, or `24-bit` state for Loihi 2: `87.49% ± 1.81%`) achieves `>= 99.90%` retention with `0` saturation events. Log-spaced decay LUTs (`log1p_lut@128/256`, `87.54%–88.34%`) succeed where `uniform_lut@256` (`24.91%`) and `radix2_shift` (`55.39%`) collapse.
+4. **Empirical Gate G3 Assessment of Local Learning (`H4` — HIGH):** `e-prop` (`66.53% ± 0.67%` on `ALIF K=64`) and predictive coding (`PCN D1/D2`: `5.34%–7.67%`) cut `K=512` peak training VRAM by `4.92×` and `8.53×`, respectively, but miss accuracy parity and fail to prevent catastrophic forgetting on `Split-SHD`, triggering fallback to `SG-BPTT` and `TBPTT (W=64)`.
+
+### 4. Main Technical Achievements
+- Modular `src/neuromorphic_learning/` Python package with unified dataset/tokenizer/model registries, lossless CSR microsecond event caches, backward-compatible Phase 1–4 evaluation pipelines, MLflow tracking, and `71` passing automated `unittest` checks (`ruff` lint clean).
+- True integer/Q-format emulation engine ([fixed_point.py](file:///d:/neuromorphic-representation-learning/src/neuromorphic_learning/evaluation/phase4/fixed_point.py)), analytical multi-core SpiNNaker2/Loihi 2 partitioners ([partitioning.py](file:///d:/neuromorphic-representation-learning/src/neuromorphic_learning/evaluation/phase4/partitioning.py)), NIR structural subgraph audit, and an inner-loop ARM Cortex-M4F C template ([var_dt_ssm_spinnaker2_kernel.c](file:///d:/neuromorphic-representation-learning/results/phase-4/spinnaker2/simulation/var_dt_ssm_spinnaker2_kernel.c)).
+
+### 5. Current Limitations
+1. **Zero physical neuromorphic hardware execution or silicon energy/latency telemetry** (`Loihi 2` and `SpiNNaker2` blocked on INRC/SpiNNcloud access and isolated Linux/Docker SDKs).
+2. **Single real event dataset benchmarked end-to-end (SHD)**; `SSC`, `DVS128 Gesture`, `N-MNIST`, `LRA`, and `Char-LM` lack trained multi-seed evaluations in Phases 2–4.
+3. **Host tokenization bottleneck:** On host CPU/GPU ($B=1$), `SigmaDelta` tokenization takes `74%–91%` of end-to-end latency (`18.26 ms` of `24.58 ms` on `CPU-1T` for `ARCH-01`).
+4. **Non-spiking architectural blocks (`LayerNorm`, `Conv1d + GLU`, complex `exp()`)** are unsupported by stock `NIR 1.0.8` and require custom Lakemont/ARM microcode rather than pure neurocore/LIF primitives.
+5. **Methodological nuances:** Phase 3 WP4 `e-prop` and `PCN` used different model architectures/parameter counts (`1-layer` LIF RNN / ReLU PCN) than `VariableDtSpikingSSM`, and `TemporalSpikingPCN` uses `F.relu` rather than binary spikes; Phase 4 `GradedQuantizer` uses dynamic per-batch `amax` in FP32, causing a 1-sample (`2020` vs `2019` / `2264`) GPU-vs-CPU tie-break difference on `ARCH-01` seed 44.
+
+### 6. Overall Assessment
+The project has executed a disciplined, reproducible, hypothesis-driven software research programme through Phase 3 and Tier 1–3 of Phase 4, producing strong evidence on **SHD** for event-driven tokenization + continuous-time Dirac Spiking SSMs + mixed-precision (`INT8w/INT16s` or `24-bit`) co-design. However, **it is not yet complete across Stream 1 cross-modality, Stream 2 language/long-sequence scaling, or Stream 3 physical silicon validation**.
+
+---
+
+## Part II — Research Vision and Original Roadmap
+
+### 1. Core Problem
+Conventional sequence AI follows `Raw Data -> Tokenizer/Patch Embedding -> Token Embeddings -> Transformer/SSM`. Neuromorphic sensors instead emit sparse asynchronous spike tuples $e_k = (c_k, p_k, t_k)$ at microsecond resolution. Fixed-window binning (`ToFrame`, `ToVoxelGrid`) destroys sub-window timing and inflates empty tensor compute, while dense learned GPU front-ends (`EST`, `Matrix-LSTM`) emit floating-point grids incompatible with fixed-point, SRAM-bounded neuromorphic hardware. The project targets a three-level bridge: **microsecond spike events -> event-driven spatio-temporal tokens -> long-range spiking SSMs** ([problem-statement.md](file:///d:/neuromorphic-representation-learning/research/problem-statement.md)).
+
+### 2. Three Research Gaps
+- **Gap A — Spatio-Temporal Representation Learning:** Converting asynchronous microsecond events into compact, timing-preserving tokens via adaptive neurons (`ALIF`), oscillators (`BRF`), `Sigma-Delta` innovation triggers, and graded spike payloads (`H1`, `H2`).
+- **Gap B — Efficient Sequence Modelling:** Handling irregular inter-token intervals $\Delta t_k$ in Spiking SSMs (`H3`), comparing surrogate-gradient BPTT, TBPTT, causal `e-prop`, and free-energy/predictive-coding local learning (`H4`), and scaling toward long-range and language tasks.
+- **Gap C — Algorithm–Hardware Co-Design:** Mapping tokenizers and SSMs onto **SpiNNaker2** (`153` ARM M4F cores, `19 MB` SRAM, `8/16-bit` MAC + `Exp/Log`) and **Intel Loihi 2** (`128` NeuroCores, `24-bit` compartments, `32-bit` graded spikes, programmable microcode), respecting fixed-point precision, SRAM limits, and NoC traffic toward an aspirational edge power envelope (~`20 W` system / sub-watt sensor-edge operation) (`H5`).
+
+### 3. Three Expected Outcomes
+1. **Outcome 1 (Embedding Models):** Modular encoder library, spatio-temporal tokenization methodology, and multi-modal embedding benchmark study.
+2. **Outcome 2 (Efficient Algorithms for Edge):** Variable-$\Delta t$ Spiking SSM family, hardware-friendly numerical representation, and QAT/training recipes.
+3. **Outcome 3 (Algorithm–Hardware Design Guidelines):** Evidence-based co-design rules specifying SRAM, precision, token-rate, and neuron-model trade-offs validated across simulation and silicon.
+
+### 4. Original Development Plan
+- **Phase 0 (Weeks 1–4):** Literature review, gap matrix, problem statement, hypotheses `H1–H5`, `.venv` + hardware access prep.
+- **Phase 1 (Weeks 4–8):** Dataset pipelines, ANN/SNN/SpikingSSM baselines, NeuroBench + MLflow harness.
+- **Phase 2 (Stream 1):** Event-driven tokenizers (`SigmaDelta`, `ALIF`, `BRF`, `GradedSpike`) on raw microsecond SHD events.
+- **Phase 3 (Stream 2):** Variable-$\Delta t$ S5/SpikingSSM (`ZOH`/`Dirac`), `e-prop`/PCN/TBPTT Gate G3, `K=512` scaling, cross-modal `SSC`/`DVS128` prep.
+- **Phase 4 (Stream 3):** Hardware readiness (`HV-01`), tiny probe (`HV-02`), fixed-point & decay LUTs (`HV-03`, `HV-06`, `HV-07`), full mapping (`HV-04`, `HV-05`), latency/energy/stress/baselines (`HV-08`–`HV-12`).
+
+---
+
+## Part III — Repository and Development History
+
+### 1. Repository Structure
+The repository uses a clean `src/`-layout Python package ([pyproject.toml](file:///d:/neuromorphic-representation-learning/pyproject.toml)) separated from declarative YAML configs (`configs/`), raw/cached datasets (`data/`, gitignored), research/phase documentation (`research/`, `docs/`), execution drivers (`scripts/`), checkpoints (`experiments/`, `results/`), and automated tests (`tests/`).
+
+### 2. Development Chronology (All 6 Commits on `main`)
+
+| Commit | Timestamp | Author | Message | Scope & Key Additions |
+|---|---|---|---|---|
+| `9abd249` | 2026-11-30 03:17 +0530 | Ranit Adhikari | `feat(phase-0): establish research foundations and development environment` | 36 files (+3,167): literature reviews, 40-entry `.bib`, gap matrix, problem statement, `H1–H5`, hardware access checklists, `pyproject.toml`, `test_phase0_qa.py`. |
+| `cb15e33` | 2026-11-30 17:12 +0530 | Ranit Adhikari | `feat(phase-1): implement baselines and benchmarking framework` | 75 files (+6,822/-7): `data/datasets/`, `GRUBaseline`, `TransformerBaseline`, `S5Baseline`, `RateCodedSNN`, `SpikingSSMBaseline` (`SDN` adapter), `evaluation/`, `trainer.py`, `mlflow_logger.py`, 3 Phase 1 test files. |
+| `7d97c9c` | 2026-12-02 01:00 +0530 | Ranit Adhikari | `Update Phase 1 baselines and Phase 2 benchmark protocol` | 35 files (+2,113/-168): `evaluation/embeddings.py`, `tokens.py`, updated `synops.py`/`sparsity.py`, [docs/phase-2/benchmark-protocol.md](file:///d:/neuromorphic-representation-learning/docs/phase-2/benchmark-protocol.md), `test_phase1_phase2_readiness.py`. |
+| `c0ec910` | 2026-12-02 20:37 +0530 | Ranit Adhikari | `Complete Phase 2 spatio-temporal tokenization implementation` | 45 files (+7,126/-145): `tokenization/{base,sigma_delta,alif,brf,graded,registry}.py`, `RawEventBatch` & CSR SHD pipeline, `TokenizedSequenceClassifier`, `run_phase2_sweeps.py`, 5 Phase 2 test files. |
+| **`120488b`** *(Baseline)* | 2026-12-03 21:09 +0530 | Ranit Adhikari | `Complete Phase 3 variable-dt spiking sequence modelling` | 77 files (+9,248/-29): `variable_dt_dynamics.py`, `dt_discretization.py`, `spiking_resets.py`, `variable_dt_ssm.py`, `time_conditioned_s5.py`, `tbptt.py`, `eprop.py`, `predictive_coding.py`, `continual_learning.py`, `phase3/` datasets/eval/scripts, 8 `tests/phase3/` files. |
+| **`13c8872`** *(HEAD)* | 2026-12-04 02:51 +0530 | Ranit Adhikari | `Complete Phase 4 software validation and hardware readiness reports` | 51 files (+8,327): `configs/phase-4/`, `evaluation/phase4/` (11 modules), `scripts/phase4/` (12 scripts), `tests/phase4/` (8 files), `docs/phase-4/` (9 reports), `env_audit.json`, `requirements-{hw,lock}.txt`. |
+
+### 3. Changes After Baseline Commit `120488b`
+Between `120488b` and `13c8872` (HEAD), **zero existing Phase 0–3 source files, configs, checkpoints, or results were modified or deleted** (`51 files changed, 8,327 insertions(+)` strictly additive). All Phase 4 work added `configs/phase-4/`, `docs/phase-4/`, `src/neuromorphic_learning/evaluation/phase4/`, `scripts/phase4/`, `tests/phase4/`, `env_audit.json`, `requirements-hw.txt`, `requirements-lock.txt`, and runtime outputs under `results/phase-4/` (gitignored).
+
+### 4. Historical Artifact Preservation
+- **Phase 1 checkpoints (`experiments/phase-1/`):** `27` `best_model.pt` files preserved (**HIGH**).
+- **Phase 2 checkpoints (`experiments/phase-2/`):** `42` `best_model.pt` files preserved matching all `42` entries in [experiment_status_audit.json](file:///d:/neuromorphic-representation-learning/results/phase-2/experiment_status_audit.json) (**HIGH**).
+- **Phase 3 checkpoints (`results/phase-3/raw/`):** `135` `best_model.pt` files (`3` smoke + `84` WP2 + `48` WP3) + WP4 `summary.json`/`continual.json` preserved (**HIGH**).
+- **Phase 4 checkpoints (`results/phase-4/`):** `3` `ARCH-01` `best_model.pt` (`seed_{42,43,44}`) + `2` tiny probe checkpoints (`probe_binary.pt`, `probe_graded_8bit.pt`) (**HIGH**).
+- **Stale Documentation Note:** Root [README.md](file:///d:/neuromorphic-representation-learning/README.md) was never updated after Phase 1 and still reads `Current Phase: Phase 1 Completed` (**HIGH**).
+
+---
+
+## Part IV — Phase-by-Phase Analysis
+
+### Phase 0 — Foundations
+- **Objectives:** Literature review across Streams 1–3, neuron models, learning rules, and benchmarks; gap matrix; problem statement; hypotheses `H1–H5`; environment & hardware access preparation.
+- **Implemented Work & Artifacts:** 6 topical literature documents + 40-entry [master-bibliography.bib](file:///d:/neuromorphic-representation-learning/research/literature-review/master-bibliography.bib), [research-gap-matrix.md](file:///d:/neuromorphic-representation-learning/research/gap-analysis/research-gap-matrix.md), [problem-statement.md](file:///d:/neuromorphic-representation-learning/research/problem-statement.md), [testable-hypotheses.md](file:///d:/neuromorphic-representation-learning/research/hypotheses/testable-hypotheses.md), [reproducibility.md](file:///d:/neuromorphic-representation-learning/docs/reproducibility.md), `docs/hardware/`, `Python 3.10.0` `.venv` (`torch 2.6.0+cu124`, `snntorch 1.0.0`, `tonic 1.7.0`, `nir 1.0.8`, `neurobench 2.4.0`, `mlflow 3.18.0`).
+- **Verified Results:** `test_phase0_qa.py` passes `5/5` in `1.085s` (**HIGH**). Literature adequately covers LIF/ALIF, RF/BRF, SG-BPTT, Spiking Transformers (`Spikformer`, `SpikeGPT`, `SpikeLLM`), SSMs (`S4`, `S5`, `Mamba`, `Binary-S4D`, `SpikingSSMs`, `P-SpikeSSM`), `e-prop`, predictive coding/NGC, and sigma-delta/DVS sensing.
+- **Limitations:** `Python 3.10.0` used as fallback for `3.11`; JupyterLab blocked on host by Windows App Control (`_zmq` DLL); `mypy` also blocked on host by Windows App Control (`mypyc` DLL, observed in this audit); `pytest 9.2.0` fails on Python `3.10.0` (`NodeId._str_cache`), requiring `unittest`; hardware access checklists prepared without submitting applications.
+- **Status:** **Completed** (offline/host caveats documented). **Confidence: HIGH.**
+
+### Phase 1 — Baselines and Metrics
+- **Objectives:** Unified dataset pipelines, ANN/SNN/SpikingSSM baselines, standardized accuracy/sparsity/SynOps/energy/memory/quantization/NeuroBench metrics, multi-seed runs.
+- **Implemented Work & Artifacts:** Loaders for `SHD`, `Sequential MNIST`, `N-MNIST`, `DVS128 Gesture`, `SSC`, `LRA` (`sCIFAR`/`ListOps`), and `CharLevelLanguageDataset`; models `GRUBaseline`, `TransformerBaseline`, `S5Baseline`, `RateCodedSNN`, `SpikingSSMBaseline` (`shenshuaijie/SDN` adaptation); `evaluation/` suite + `neurobench_adapter.py`.
+- **Verified Results ([phase-1/shd_multi_seed](file:///d:/neuromorphic-representation-learning/results/phase-1/shd_multi_seed/aggregated_comparison.md), [smnist_multi_seed](file:///d:/neuromorphic-representation-learning/results/phase-1/smnist_multi_seed/aggregated_comparison.md)):**
+  - **SHD (`T=100` `ToFrame`, 3 seeds):** `TransformerBaseline` `86.26% ± 1.54%`; `S5Baseline` `84.14% ± 1.61%`; `SpikingSSMBaseline` `80.68% ± 2.08%` (`76.39%` sparsity, `73.05%` of its `12.26M` dense MACs in `Linear(700, 128)`); `GRUBaseline` `78.09% ± 1.80%`; `RateCodedSNN` `73.48% ± 1.35%` (`1.34M` ACs, `0` MACs, NeuroBench exact parity verified on `seed=42`).
+  - **sMNIST (`T=784`, `6k/1k/2k` pilot split, 3 seeds):** `S5Baseline` `94.02% ± 0.54%`; `SpikingSSMBaseline` `90.30% ± 0.84%`; `GRUBaseline` `36.93% ± 6.66%`. Single-seed `RateCodedSNN` (`rate_bernoulli`, `T=112`): `15.20%` test.
+- **Limitations:** `N-MNIST`, `DVS128`, `SSC`, `sCIFAR`, `ListOps`, and `Char-LM` had no trained baselines; `P-SpikeSSM` blocked on Windows (`nvcc` + `pytorch-lightning==1.7.0`); `Binary-S4D` had no indexed upstream repo; `sMNIST` used a `6k/1k/2k` pilot split; `SpikingSSM` suffered `-18.33%` (SHD) and `-80.35%` (sMNIST) collapse under simulated `INT4`.
+- **Status:** **Completed** (scoped to SHD + sMNIST pilot). **Confidence: HIGH.**
+
+### Phase 2 — Spatio-Temporal Embeddings
+- **Objectives:** Replace fixed `ToFrame(100)` with raw microsecond event-driven tokenizers (`SigmaDelta`, `ALIF`, `BRF`, `GradedSpike`) under locked `SpikingSSMBaseline` (`192.7k–209.5k` params) on SHD (`N=2{,}264` test).
+- **Implemented Work & Artifacts:** `RawEventBatch` + CSR SHD caches (`704 MB` train, `205 MB` test), `TokenizationOutput` contract, `TokenizedSequenceClassifier`, 4 tokenizer families, `42` completed runs across `22` operating points ([aggregated_comparison.csv](file:///d:/neuromorphic-representation-learning/results/phase-2/aggregated_comparison.csv)).
+- **Verified Results:** `SigmaDelta K=100` (`86.70% ± 0.98%`, `0` front-end MACs, `18.32 µJ` est.); `SigmaDelta K=16` (`82.39% ± 1.47%`, `16.67` tokens, `3.29 µJ` est.); `ALIF K=64` (`83.80% ± 0.22%`, tokenizer probe `72.38%`, Fisher `5.37`, `+9.63 pp` over `LIF` on `seed=42`); `GradedSigmaDelta 8-bit K=64` (`84.45% ± 1.14%`, `+2.50 pp` over binary `K=64`); `BRF K=64` rejected (`70.51% ± 2.32%`, `-24.64%` drop under `10 ms` jitter).
+- **Limitations:** Secondary budget cells (`ALIF K={16,32,100,128}`, `Graded ALIF`, `BRF K={32,100}`) ran on `seed=42` only (`8 + 2 + 4` seeds deferred); `SpikingSSMBaseline` discarded `token_timestamps_us` (fixed in Phase 3); `SHD`-only evaluation; `ALIF` collapsed at `K<=32` (`58.61%` at `K=16`).
+- **Status:** **Completed** (on SHD; secondary seeds deferred). **Confidence: HIGH.**
+
+### Phase 3 — Sequence Modelling
+- **Objectives:** Continuous-time variable-$\Delta t$ SSMs (`TimeConditionedS5`, `VariableDtSpikingSSM`), discretization (`ZOH`/`Dirac`/`Bilinear`/`Euler`), precision co-design (`INT8w/INT16s` QAT), local learning Gate G3 (`TBPTT`, `e-prop`, `PCN` + `Split-SHD`), and `SSC`/`DVS128` cross-modal pipelines.
+- **Implemented Work & Artifacts:** `175` executed SHD runs (`132` WP2/WP3 across `44` 3-seed groups + `31` WP4 supervised + `12` WP4 `Split-SHD`) in [wp2_wp3_aggregated.csv](file:///d:/neuromorphic-representation-learning/results/phase-3/aggregated/wp2_wp3_aggregated.csv), [wp4_aggregated.csv](file:///d:/neuromorphic-representation-learning/results/phase-3/aggregated/wp4_aggregated.csv), [wp4_split_shd_aggregated.csv](file:///d:/neuromorphic-representation-learning/results/phase-3/aggregated/wp4_split_shd_aggregated.csv); `19/19` `tests/phase3` passing (**HIGH**).
+- **Verified Results:**
+  - `TimeConditionedS5` (`87.82% ± 0.85%` at `K=100`) beats `S5Baseline` (`84.97%`) and `S5+logΔt` (`84.92%`).
+  - `Dirac` discretization (`87.59% ± 2.29%` at `K=64`) beats `ZOH` (`83.83% ± 2.50%`), `Bilinear` (`84.29%`), and `Euler` (`83.89%`).
+  - `GradedSigmaDelta 8-bit K=64` + `VariableDtSpikingSSM (ZOH, graded_8bit)` reaches `87.66% ± 0.11%` (`31.30 µJ` est.).
+  - `INT8w/INT16s` PTQ retains `99.58%–100.31%`; STE QAT (`ZOH binary K=64`) lifts accuracy from `82.92%` to `84.23% ± 0.54%`.
+  - Gate G3 fallback triggered: `e-prop` (`66.53% ± 0.67%` on `ALIF K=64`) and `PCN D1/D2` (`5.34%–7.67%`) miss accuracy parity and fail `Split-SHD` (`BWT = -0.733` / `-0.046` non-convergent vs. `-0.898` `SG-BPTT`); `TBPTT (W=64)` retains `83.13% ± 2.80%` with `6.99×` VRAM savings at `K=512` (`W=16`).
+- **Limitations:** `SSC` and `DVS128 Gesture` archives absent (Gate G4 code/synthetic tests only); zero-shot `0.5×`/`2.0×` playback speed scaling drops continuous-time models to `35%–50%`; WP4 `e-prop`/`PCN` used different model topologies/parameter counts than `VariableDtSpikingSSM`.
+- **Status:** **Completed on SHD; Cross-modal WP5 (`SSC`/`DVS128`) blocked by missing archives.** **Confidence: HIGH.**
+
+### Phase 4 — Hardware Validation
+- **Objectives:** Execute `HV-01`–`HV-12` covering environment readiness, tiny probe, fixed-point conversion, decay approximations, multi-core mapping, CPU/GPU baselines, latency, energy, long-sequence stress, and cross-modal validation.
+- **Implemented Work & Artifacts:** `evaluation/phase4/` (11 modules), `scripts/phase4/` (12 scripts), `14/14` `tests/phase4` passing (**HIGH**), Stage A combined `ARCH-01` checkpoints, Stage B–D JSON reports, `hv08`/`hv09`/`hv10_hv12`/`cpu_gpu_reference` reports, and co-design guidelines.
+- **Verified Results & Limitations:** See Parts V–VII below. All Tier 1–3 software/fixed-point/analytical/host-telemetry checks passed; **all Tier 2–3 external SDK simulators (`Lava`, `py-spinnaker2`, `Brian2`), Tier 4–5 physical silicon runs (`Loihi 2`, `SpiNNaker2`), CPU RAPL, and `HV-12` (`SSC`/`DVS128`) remain BLOCKED**.
+- **Status:** **Partially Complete (Software Fixed-Point, Analytical Mapping & Host Baselines PASS; External SDKs, Physical Silicon & Cross-Modal BLOCKED).** **Confidence: HIGH.**
+
+---
+
+## Part V — Technical Architecture
+
+### 1. End-to-End Pipeline Architecture
+
+```text
+Raw Microsecond Events (RawEventBatch: t_us[int64], x[uint16], p[uint8], durations_us)
+   │
+   ▼  [Level 2: Event Tokenizer — sigma_delta / graded_spike / alif / dvs_spatial_patch]
+TokenizationOutput (tokens [B, K_max, 700], token_timestamps_us [B, K_max], token_lengths [B])
+   │   • SigmaDelta (K=64): step_us=500.0, l1 norm, soft_reset, theta=114.1015625
+   │   • GradedQuantizer (8-bit symmetric STE, preserves exact 0.0 sparsity)
+   ▼
+[Level 3: VariableDtSpikingSSM (225,556 params on SHD; TokenizedSequenceClassifier)]
+   ├── Encoder: Linear(700 -> 128)  [sparse AC/MAC lookup on zero-preserved tokens]
+   ├── Δt Extractor: Δt_k = clamp(t_k - t_{k-1}, 1 us, 2 s) / 0.01 s; valid_mask freeze
+   ├── Block 0 & Block 1 (residual h + z_out):
+   │     ├── LayerNorm(128)
+   │     ├── Complex Diagonal SSM (P=64, HiPPO-LegS init, λ = -exp(a) + j·b):
+   │     │     a_bar = exp(λ · Δt_eff), b_scale = 1 (Dirac) or (a_bar-1)/λ (ZOH)
+   │     │     Parallel scan (O(log K) depth) or Sequential recurrence (O(1) step)
+   │     │     y = Re(C · x_k) + D · u_k
+   │     ├── SpikingSSMResetNeuron (Mode A parallel_no_reset / Mode B sequential_reset,
+   │     │                          binary or graded_8bit with STE GradedQuantizer)
+   │     └── Conv1d(128 -> 256, k=1) + GLU(dim=-2) + Dropout1d
+   └── Masked Mean Pool over token_lengths -> Classifier: Linear(128 -> 20)
+```
+
+### 2. Core Algorithmic Mechanisms
+- **Data Pipelines:** Lossless SHD CSR `.pt` caches (`7,340` train / `816` val / `2,264` official speaker-held-out test; `shd_raw_manifest.json`) with PID-scoped lazy HDF5 handles. `SSC` and `DVS128` loaders exist under `data/datasets/phase3/` but lack raw archives.
+- **Tokenization:** `SigmaDeltaTokenizer` integrates per-channel event arrivals in `500 us` steps and emits packets when $\|r\|_1 \ge \theta$, resetting residual state (`soft_reset`). `ALIFTokenizer` projects `(700 -> 128)` with learnable heterogeneous $\tau_m \in [2, 20]\text{ ms}$, $\tau_a \in [50, 500]\text{ ms}$, and $\beta_a$, using detached reset (`z_det`) to prevent `5000×` BPTT gradient explosion. `BRFTokenizer` models damped complex oscillators $(u, v)$ + smooth refractory $q$.
+- **SSM & Discretization:** Continuous-time complex eigenvalues $\lambda_p = -\exp(\text{log\_lambda\_neg\_real}_p) + j\lambda_{\text{imag},p}$ (`Re(λ) < 0`) execute in FP32/Complex64 with `autocast` disabled. Padding steps enforce $\bar{A}=1+0j, \bar{B}u=0+0j$ so terminal states freeze without decay.
+- **Training, QAT & Fixed-Point Emulation:** `ARCH-01` trains via `SG-BPTT` (`12` epochs, `AdamW lr=2e-3`) with STE fake-quant (`INT8` weights on `encoder`, `B`, `C`, `D`, `Conv1d`, `classifier`; `INT16` on `a_bar`, `b_scale`, `states`; `LayerNorm`, `log_dt`, `λ`, `ln_vth`, and `GLU` sigmoid remain FP32 during QAT). In Phase 4 Stage B (`FixedPointVariableDtSpikingSSM`), weights/activations/states/decays are converted to true integer arrays (`INT8` weights, `Q0.15` contractive complex decays with $|\bar{A}| \le 1.0$, `INT32` accumulators with `INT16` or `24-bit` saturating state writeback, `fixed_point_int32` LayerNorm, and `lut_256` / `pwl_16seg` GLU sigmoid), using validation-calibrated static `GradedQuantizer` scales.
+
+---
+
+## Part VI — Experimental Results
+
+### 1. SHD Multi-Seed Classification & Efficiency Progression (Official Test Set, $N=2{,}264$, 3 Seeds)
+
+| Phase / Model | Tokenizer / Discretization | Precision | Mean Tokens | Params | Test Acc (`mean ± std`) | Analytical Est. Energy (`µJ`) |
+|---|---|---|---:|---:|---:|---:|
+| P1 `RateCodedSNN` | `ToFrame(100)` (`direct_spikes`) | FP32 | 100.00 | 108,820 | `73.48% ± 1.35%` | `1.21` *(AC only)* |
+| P1 `GRUBaseline` | `ToFrame(100)` | FP32 | 100.00 | 420,628 | `78.09% ± 1.80%` | `191.49` |
+| P1 `SpikingSSMBaseline` (`sdn`) | `ToFrame(100)` | FP32 | 100.00 | 192,710 | `80.68% ± 2.08%` | `57.81` |
+| P1 `S5Baseline` | `ToFrame(100)` | FP32 | 100.00 | 225,300 | `84.14% ± 1.61%` | `71.37` |
+| P1 `TransformerBaseline` | `ToFrame(100)` | FP32 | 100.00 | 357,524 | `86.26% ± 1.54%` | `116.59` |
+| P2 `FixedFrameControl` + `SpikingSSM` | `ToFrame(100)` | FP32 | 100.00 | 192,710 | `79.87% ± 1.22%` | `57.77` |
+| P2 `SigmaDelta` (`K=16`) + `SpikingSSM` | `SigmaDelta` binary | FP32 | 16.67 | 192,710 | `82.39% ± 1.47%` | `3.29` |
+| P2 `SigmaDelta` (`K=100`) + `SpikingSSM` | `SigmaDelta` binary | FP32 | 104.55 | 192,710 | `86.70% ± 0.98%` | `18.32` |
+| P2 `ALIF` (`K=64`) + `SpikingSSM` | `ALIF` binary | FP32 | 66.36 | 209,478 | `83.80% ± 0.22%` | `12.50` |
+| P2 `BRF` (`K=64`) + `SpikingSSM` | `BRF` binary | FP32 | 83.90 | 209,350 | `70.51% ± 2.32%` | `16.28` |
+| P3 `TimeConditionedS5` (`ARCH-04` at K=64) | `SigmaDelta K=100` / `K=64` (ZOH) | FP32 | 104.55 / 67.29 | 225,300 | `87.82% ± 0.85%` / `86.84% ± 0.61%` | `74.63` / `48.05` |
+| P3 `VariableDtSpikingSSM` (`ARCH-01-ZOH`) | `GradedSD 8b K=64` (ZOH) | FP32 | 67.29 | 225,556 | `87.66% ± 0.11%` | `31.30` |
+| P3 `VariableDtSpikingSSM` (`ARCH-02`) | `SigmaDelta K=64` (`Dirac`, binary) | FP32 | 67.29 | 225,556 | `87.59% ± 2.29%` | `22.96` *(22.98 HV-09)* |
+| P3 `VariableDtSpikingSSM` (`ARCH-02-ZOH-QAT`) | `SigmaDelta K=64` (ZOH, binary, QAT) | FP32 / QAT | 67.29 | 225,556 | `84.23% ± 0.54%` *(0.50% in HV04)* | `~22.55` |
+| P4 `ARCH-01` (Stage A CUDA / HV-04 CPU) | `GradedSD 8b K=64` (`Dirac`, QAT) | FP32 | 67.29 | 225,556 | `87.40% ± 1.81%` *(Stage A)* / `87.38% ± 1.79%` *(HV-04)* | `30.49` *(seed 42 HV-09)* |
+| P4 `ARCH-01` (`FixedPoint` SpiNNaker2) | `GradedSD 8b K=64` (`Dirac`, QAT) | `INT8w/INT16s` | 67.29 | 225,556 | **`87.47% ± 1.79%`** (`+0.09 pp` vs CPU FP32) | *Tier 4–5 BLOCKED* |
+| P4 `ARCH-01` (`FixedPoint` Loihi 2) | `GradedSD 8b K=64` (`Dirac`, QAT) | `INT8w/24-bit` | 67.29 | 225,556 | **`87.49% ± 1.81%`** (`+0.10 pp` vs CPU FP32) | *Tier 4–5 BLOCKED* |
+
+### 2. Reconciled Cross-Report Numerical Discrepancies
+- **`ARCH-01` FP32 `87.40% ± 1.81%` vs. `87.38% ± 1.79%`:** Verified directly in [stage_a_manifest.json](file:///d:/neuromorphic-representation-learning/results/phase-4/predeployment/stage_a_manifest.json) vs. [hv04_hv05_full_deployment_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/aggregated/hv04_hv05_full_deployment_report.json). Seed `44` scored `2020/2264` (`0.892226`) in Stage A (`device="cuda"`), vs. `2019/2264` (`0.891784`) in `map_full_model.py` (`device="cpu"`) and `training_summary.json` (`cached_dm`). Similarly, `seed=42` scored `0.874558` on `cached_dm` in `training_summary.json` vs. `0.873675` on `raw_dm` in Stage A/HV-04. Cause: FP32 CPU-vs-GPU rounding and dynamic `GradedQuantizer` `amax` batch-level tie-breaking on a 1-sample decision boundary. Both are genuine; `stage_a_manifest.json` is authoritative for CUDA FP32 reference, while `hv04_hv05_full_deployment_report.json` is authoritative for paired CPU FP32-vs-fixed-point comparison.
+- **`ARCH-04` and `ARCH-05` in Phase 4:** Defined in [phase-4-protocol-clarifications.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/phase-4-protocol-clarifications.md), `ARCH-04` (`TimeConditionedS5`) was evaluated in Stage A and `HV-11` (`seed=42`, `86.53%`), but **omitted from Stage B (`stage_b_fidelity_report.json`) and Stage D (`hv04_hv05_full_deployment_report.json`)**, and **`ARCH-05` (`TimeConditionedS5 INT8w/INT16s PTQ`) was never evaluated in Phase 4** (only in Phase 3 WP3 `wp3_ablations` probe `85.26%`, `100.18%` fake-quant retention).
+
+### 3. Stage B Precision & Decay Ablations (`ARCH-01` Seed 42, $N=2{,}264$)
+- **Mixed Precision (`HV-03`, `HV-06`):** `spinnaker2_int8w_int16s` (`87.54%`, `+0.18 pp`, `100.20%` retention, `0` saturations, `diag32` state rel L2 `0.1613`), `loihi2_int8w_24bit` (`87.54%`, `100.20%` retention, `0` saturations), `int16_uniform_reference` (`87.59%`, `100.25%` retention), vs. **`int8_uniform_negative_control` (`78.49%`, `-8.88 pp`, `89.84%` retention, state rel L2 `0.3601`)**.
+- **Decay Approximations & Causal Integrity (`HV-07`):** `direct_exp` (`87.41%`; `shuffled_delta_t`: `47.31%`; `uniform_reference`: `13.38%`), `log1p_lut@128` (`88.34%`, `32 KiB`), `log1p_lut@256` (`87.54%`, `64 KiB`; `shuffled`: `47.04%`; `uniform`: `11.75%`), `pwl@128` (`87.81%`), vs. `uniform_lut@256` (`24.91%`) and `radix2_shift` (`55.39%`).
+- **Non-Spiking Ops:** `fixed_point_int32` LayerNorm + `pwl_16seg`/`lut_256` GLU sigmoid retains `87.54%` (`100.20%` retention); naive `static_affine_folded` collapses to `27.47%`.
+
+### 4. Host Latency, Energy, Stress Tests & Missing Metrics (`HV-08`–`HV-12`)
+- **Latency (`HV-08`, `HV-11`, Windows 11 host):** For `ARCH-01` ($B=1$), `CPU-1T` achieves `5.92 ms` median `T_model` (`q_RTF = 0.0081`), `18.26 ms` `T_tok`, `24.58 ms` `T_e2e`; `CUDA` achieves `12.54 ms` `T_model`, `70.13 ms` `T_tok`, `83.90 ms` `T_e2e`, while leading batched throughput ($B=64$: `3,231.4` model samples/s, `466.0` E2E samples/s).
+- **Energy (`HV-09`):** Tier 1 Horowitz `45 nm` compute-only proxy (`30.49 µJ` for `ARCH-01`, `22.98 µJ` for `ARCH-02`, `5.89 µJ` for `K=16`); Tier 3 `nvidia-smi` host GPU board power (`40.35 ± 0.54 mJ/sample` for `ARCH-01`, `155.14 ± 8.45 mJ` for `ARCH-02`, `129.77 ± 4.73 mJ` for `K=16`). CPU RAPL (`UNAVAILABLE_WINDOWS_HOST`) and Tier 4–5 silicon energy (`BLOCKED`) are missing.
+- **Stress Tests (`HV-10`):** Real SHD `K=128` ($N=2{,}264$): `81.32%` FP32 -> `81.18%` (`spinnaker2_int16`, `99.84%` ret) / `81.40%` (`loihi2_24bit`, `100.11%` ret), `0` saturations. **Synthetic `K=512` ($N=16$ synthetic inputs — NOT a dataset accuracy benchmark):** relative state L2 drift stays bounded (`0.2123 -> 0.2119 -> 0.2099 -> 0.2108`), logit cosine similarity `0.999996`, `0` saturations.
+- **Missing Benchmarks:** `SSC`, `DVS128 Gesture`, `N-MNIST`, `LRA` (`sCIFAR`/`ListOps`/`Path-X`), `Char-LM`/perplexity, physical chip latency/energy/NoC measurements.
+
+---
+
+## Part VII — Hardware Readiness
+
+### 1. SpiNNaker2
+- **Analytical Mapping (`HV-04`, `HV-05`):** `ARCH-01` partitions across `11 / 153` ARM Cortex-M4F cores (`7.19%` chip cores): `4` encoder MAC tiles, `4` SSM cores (`2` tiles/layer), `2` LayerNorm+Conv1d+GLU mixer cores, `1` readout core. Peak core SRAM is `56,064 B` (`50.69%` of `108 KiB` usable DTCM) with native hardware `Exp`, or `70,720 B` (`63.95%`) with `256`-entry `log1p_lut`; total `579.13 KiB` allocated (`2.98%` of `19 MiB` SRAM), `requires_lpddr4_spill = false`. Tiny probe (`HV-02`, `7,108` params) fits a single core (`16.30 KiB` data SRAM).
+- **C Kernel & SDK Status:** Generated [var_dt_ssm_spinnaker2_kernel.c](file:///d:/neuromorphic-representation-learning/results/phase-4/spinnaker2/simulation/var_dt_ssm_spinnaker2_kernel.c) is an uncompiled 36-line C function for the inner `INT16` complex recurrence only (not a full `py-spinnaker2` executable). `py-spinnaker2` and `brian2` are absent; Docker/WSL2 access failed (`Access is denied`) in sandbox; physical SpiNNcloud/Manchester access is not requested. **Confidence: HIGH.**
+
+### 2. Intel Loihi 2
+- **Analytical Mapping (`HV-04`, `HV-05`):** `ARCH-01` maps to `7 / 128` NeuroCores (`5.47%` chip cores), peak NeuroCore SRAM `82,432 B` (`83.85%` of `96 KiB` usable SRAM), total `349.08 KiB` NeuroCore SRAM. `LayerNorm(128)` and `GLU sigmoid` are explicitly marked as offloaded to on-chip Lakemont x86 management cores, and `exact NeuroCore microcode instruction-slot and axon-table limits remain UNVERIFIED until lava-loihi compilation` ([loihi2_probe_diagnostics.json](file:///d:/neuromorphic-representation-learning/results/phase-4/loihi2/simulation/loihi2_probe_diagnostics.json)).
+- **NIR & SDK Status:** `check_nir_spiking_subgraph` in [platform_adapter.py](file:///d:/neuromorphic-representation-learning/src/neuromorphic_learning/evaluation/phase4/platform_adapter.py) exports only 4 dummy nodes (`Input -> Affine(encoder) -> Affine(classifier) -> Output`), confirming stock `NIR 1.0.8` cannot represent `VariableDtSpikingSSMBlock`, `LayerNorm`, or `GLU`. `lava`, `lava-dl`, and proprietary `lava-loihi` (INRC) are not installed and INRC access has not been requested. **Confidence: HIGH.**
+
+### 3. Numerical Fidelity vs. Physical Deployment & Telemetry
+- **Verified (Tier 2 Software):** Bit-accurate `FixedPointVariableDtSpikingSSM` (`INT8w/INT16s` and `INT8w/24-bit`) across `2,264` SHD test samples (`>= 99.90%` retention, `0` saturations, `100/100` determinism in `HV-02`).
+- **Blocked (Tier 3 Simulators & Tier 4–5 Physical Silicon):** Zero SDK cycle-accurate simulation, zero compilation (`arm-none-eabi-gcc` / `lava-loihi`), zero physical board execution, and zero silicon $E_{\text{syn}}$ or $q_{\text{RTF}}$ measurements.
+
+---
+
+## Part VIII — Software Quality and Reproducibility
+
+- **Code Quality & Linter:** Clean modular separation across `data/`, `tokenization/`, `models/`, `training/`, `evaluation/`, `tracking/`, `utils/`. `ruff check src tests scripts` passed with `0` errors during this audit (**HIGH**).
+- **Automated Testing:** `unittest` passed `71/71` tests during this audit (`tests/test_phase0_qa.py`: `5/5`; Phase 0–2 suite: `38/38` in `38.558s`; `tests/phase3`: `19/19` in `2.079s`; `tests/phase4`: `14/14` in `0.701s`) (**HIGH**). Note: `pytest 9.2.0` fails on Python `3.10.0` (`AttributeError: 'NodeId' object has no attribute '_str_cache'`), and `mypy` fails to import on this host due to Windows App Control blocking its C-extension DLL (**HIGH**).
+- **Dependencies & Reproducibility:** Locked via `requirements-lock.txt` and `env_audit.json`; deterministic seeds (`42, 43, 44`), SHA-256 checkpoint/dataset manifest verification, and local MLflow tracking.
+- **Technical Debt:** (1) Stale `README.md` (stuck at Phase 1); (2) dynamic per-batch `amax` in FP32 `GradedQuantizer` causing minor CPU/GPU boundary drift; (3) `py-spinnaker2` / `lava` SDK integration and full C/microcode compilation paths absent; (4) `ARCH-05` never executed in Phase 4 scripts; (5) Phase 4 scripts (`hv09_energy_report.json`) report single-seed (`seed=42`) telemetry rather than 3-seed means.
+
+---
+
+## Part IX — Research Outcomes Assessment
+
+| Outcome | Expected Deliverable | Actual Delivered State | Verdict |
+|---|---|---|---|
+| **Outcome 1: Embedding Models** | Encoder library, spatio-temporal methodology, multi-modal embedding benchmark | `SigmaDelta`, `ALIF`, `BRF`, `GradedSpike`, `SpatialPatchEventTokenizer` implemented & rigorously benchmarked on SHD (linear probes, Fisher/SVD/PCA95, jitter/shuffle); `SSC`/`DVS128` raw benchmarks absent. | **Substantially Delivered (SHD) / Incomplete Cross-Modally** |
+| **Outcome 2: Efficient Algorithms for Edge** | Spiking SSM family, hardware-friendly precision, quantization & training recipes | `TimeConditionedS5`, `VariableDtSpikingSSM` (`ZOH`/`Dirac`/`Bilinear`/`Euler`, Mode A/B, `graded_8bit`), STE QAT, `INT8w/INT16s` & `log1p_lut` fixed-point engine, Gate G3 (`SG-BPTT`/`TBPTT` vs `e-prop`/`PCN`). Language/long-range (`L>=1000` real data) unverified. | **Delivered for Classification on SHD / Unproven on Language & `SSC`** |
+| **Outcome 3: Algorithm–Hardware Design Guidelines** | Evidence-based platform guidelines for SpiNNaker2 & Loihi 2 | 10 quantitative co-design rules ([algorithm-hardware-codesign-guidelines.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/algorithm-hardware-codesign-guidelines.md)) backed by Tier 2 bit-accurate emulation, analytical partitioning, and Tier 3 host telemetry; **0% physical silicon validation**. | **Pre-Silicon Guidelines Complete / Silicon Validation Pending** |
+
+---
+
+## Part X — Critical Gaps and Risks
+
+*(Full ranked analysis in [RESEARCH_GAP_AND_NEXT_STEPS.md](file:///d:/neuromorphic-representation-learning/RESEARCH_GAP_AND_NEXT_STEPS.md).)*
+
+1. **[CRITICAL]** Complete absence of physical **Intel Loihi 2** and **SpiNNaker2** hardware execution, compiler mapping, and silicon energy/latency measurements (`HV-02`–`HV-10` hardware tiers).
+2. **[CRITICAL]** Complete absence of external SDK simulation (`lava-nc`/`lava-dl`, `py-spinnaker2`/`brian2`, Docker/WSL2 container verification).
+3. **[CRITICAL]** Single-dataset empirical proof on real asynchronous events (**SHD only**): `SSC` and `DVS128 Gesture` cross-modal generalization (`WP5` / `HV-12`) unexecuted due to missing dataset archives.
+4. **[HIGH]** Unresolved host tokenization bottleneck (`74%–91%` of $B=1$ latency) and absence of a compiled end-to-end ingress + SSM kernel (including `LayerNorm`/`GLU` without host offload).
+5. **[HIGH]** No language-oriented (`Char-LM` / perplexity) or real long-horizon ($L \ge 1{,}000$–$16{,}000$) spiking SSM experiments beyond Phase 1 `sMNIST (T=784)` and Phase 4 synthetic `K=512` drift checks.
+6. **[HIGH]** Architectural mismatch & non-spiking `TemporalSpikingPCN` (`F.relu`) in Phase 3 WP4 `e-prop`/`PCN` comparisons, plus unverified `0.5×`/`2.0×` playback speed-invariance adaptation.
+7. **[MEDIUM]** Dynamic per-batch `amax` in FP32 `GradedQuantizer` (1-sample CPU/GPU boundary drift), omitted `ARCH-04`/`ARCH-05` Stage B/D audits, and stale root `README.md`.
+
+---
+
+## Part XI — Recommended Next Research Milestones
+
+1. **Confirm Software Baseline & Fix Minor Reporting Hygiene (Immediate, 1–2 days):** Update `README.md` to reflect Phase 4 state; optionally freeze static `GradedQuantizer` scales in FP32 eval and run `ARCH-04`/`ARCH-05` through Stage B/D without altering Phase 1–3 artifacts.
+2. **Resolve Hardware Access & Provision Isolated Linux/Docker SDK Environment (Critical Path, Weeks 1–3):** Verify WSL2 + Docker Desktop on host outside sandbox; launch `spinnaker2/py-spinnaker2` Docker image and isolated `lava-nc`/`lava-dl` WSL2 venv; submit PI-approved INRC (Loihi 2) and SpiNNcloud/Manchester (SpiNNaker2) access requests.
+3. **Run External SDK Cycle/Compiler Simulation & Minimal Physical Probe (`HV-02` Tier 3–4):** Compile and run the `7,108`-param `HV-02` tiny probe (`d=32, P=16, L=1`) in `py-spinnaker2`/`Brian2` and `lava-nc`, then on 1 physical SpiNNaker2 chip / Loihi 2 board to validate `exp()`, `LayerNorm`, and `GLU` microcode/C compilation.
+4. **Full Physical Chip Deployment & Real Silicon Energy/Latency (`HV-04`–`HV-09` Tier 4–5):** Deploy `ARCH-01` (`graded_8bit`) and `ARCH-02` (`binary`) onto physical SpiNNaker2 and Loihi 2; measure true $q_{\text{RTF}}$, $E_{\text{syn}}$, NoC packet drops, and Lakemont/ARM offload latency against the ~20 W edge target.
+5. **Execute Blocked Cross-Modal & Long-Range Experiments (`WP5` / `HV-12`):** Stage `SSC` (`~104k` sequences, $L \ge 1000$) and `DVS128 Gesture` (`SpatialPatchEventTokenizer`) on institutional `>= 16 GiB` GPU; test speed-adaptive $\Delta t$ normalization for `0.5×/2.0×` invariance.
+6. **Sequence Scaling & Language-Oriented Extension:** Evaluate `VariableDtSpikingSSM` + `TBPTT (W=64)` on `CharLevelLanguageDataset` / `WikiText` and `LRA` (`sCIFAR`, `ListOps`).
+7. **Publication Synthesis:** Combine SHD + SSC + DVS128 + physical SpiNNaker2/Loihi 2 silicon telemetry into a target submission (e.g., *Neuromorphic Computing and Engineering*, *NeurIPS*, or *ICLR*).
+
+---
+
+## Part XII — Final Research Assessment
+
+1. **What was the original research problem?** Establishing a principled, hardware-compatible front-end representation layer (`raw asynchronous spike events -> spatio-temporal tokens -> spiking sequence backbone`) and validating algorithm–hardware co-design across SpiNNaker2 and Intel Loihi 2.
+2. **What has been implemented?** Complete modular Python codebase covering Phase 0–3 datasets/tokenizers/variable-$\Delta t$ SSMs/learning rules and Phase 4 bit-accurate fixed-point emulation, decay approximations, analytical partitioning, host CPU/GPU latency/power harnesses, and `71` passing automated tests.
+3. **What has been scientifically demonstrated?** On **SHD** in software/GPU/CPU simulation: (a) `SigmaDelta` and `ALIF` event-driven tokenizers strictly dominate `ToFrame(100)` across accuracy, sparsity, and analytical SynOps (`H1`, `H2`); (b) continuous-time $\bar{A}(\Delta t_k)$ conditioning and `Dirac` discretization outperform uniform discrete SSMs and scalar `logΔt` controls (`H1`, `H3`), proven causally (`-30` to `-46 pp` shuffle collapse); (c) `SG-BPTT`/`TBPTT (W=64)` outperform `e-prop` and ReLU `PCN` in supervised accuracy (`H4`); (d) bit-accurate `INT8w/INT16s` and `INT8w/24-bit` with `log1p_lut` preserve `>= 99.9%` of FP32 accuracy where uniform `INT8` and `uniform_lut` collapse (`H5`).
+4. **What has only been demonstrated through software or analytical estimation?** All `HV-02`–`HV-10` hardware claims: `11`-core SpiNNaker2 / `7`-NeuroCore Loihi 2 SRAM/NoC partitions, Horowitz `45 nm` energy estimates (`5.89–30.49 µJ`), `NIR` 4-node structural export, uncompiled 36-line C kernel template, and Tier 2 integer fixed-point accuracy (`87.47%` / `87.49%`).
+5. **What remains blocked?** All external SDK simulators (`lava-nc`, `py-spinnaker2`, `brian2`), physical `Loihi 2` and `SpiNNaker2` execution and silicon telemetry (`Tier 4–5`), Windows CPU RAPL energy, and real cross-modal `SSC` / `DVS128 Gesture` training/validation (`WP5` / `HV-12`).
+6. **What is the current project maturity?** **High software & algorithmic simulation maturity (TRL ~3–4 for SHD); pre-silicon / unprovisioned for physical neuromorphic hardware and cross-modal/language generalization.**
+7. **What is the single most important next milestone?** **Provisioning the isolated Linux/Docker SDK environment (`py-spinnaker2` / `lava-nc`) and securing physical SpiNNaker2 / Loihi 2 access** to run the `HV-02` tiny probe on real silicon, validating whether analytical SRAM/Lakemont/ARM assumptions hold in hardware compilation and physical energy telemetry.
+8. **Is the research ready for physical neuromorphic hardware validation?** **Yes, at the checkpoint and numerical-contract level (`ARCH-01`, `ARCH-02`, and `HV-02` probe are frozen, verified, and quantized to `INT8w/INT16s` & `INT8w/24-bit`),** *provided* the team resolves the missing compiler wrappers (`LayerNorm`/`GLU`/full C kernel beyond the 36-line SSM loop), Linux SDK containers, and institutional board access.
+9. **Is the research ready for a publication submission, or is more evidence required?** **More evidence is required for a flagship multi-stream paper.** The SHD + bit-accurate fixed-point story is strong enough for a focused workshop or software-co-design paper, *provided* claims strictly avoid implying physical silicon validation; however, delivering the project's full three-stream vision for a top journal/conference requires **(a) at least one additional modality (`SSC` or `DVS128 Gesture`)** and **(b) actual simulator (`py-spinnaker2`/`Lava`) or physical silicon measurements on `HV-02`/`ARCH-01`**.
+
+---
+
+## Part XIII — Evidence and Artifact Index
+
+| Category | Key File / Artifact | Git / Verification Reference |
+|---|---|---|
+| **Git History** | Commits `9abd249`, `cb15e33`, `7d97c9c`, `c0ec910`, `120488b`, `13c8872` | Verified via `git log --stat --all` |
+| **Phase 0 Foundations** | [problem-statement.md](file:///d:/neuromorphic-representation-learning/research/problem-statement.md), [research-gap-matrix.md](file:///d:/neuromorphic-representation-learning/research/gap-analysis/research-gap-matrix.md), [testable-hypotheses.md](file:///d:/neuromorphic-representation-learning/research/hypotheses/testable-hypotheses.md), [phase-0-completion-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-0/phase-0-completion-report.md) | `9abd249`; `test_phase0_qa.py` (`5/5` pass) |
+| **Phase 1 Baselines** | [phase-1-completion-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-1/phase-1-completion-report.md), [shd aggregated](file:///d:/neuromorphic-representation-learning/results/phase-1/shd_multi_seed/aggregated_comparison.md), [smnist aggregated](file:///d:/neuromorphic-representation-learning/results/phase-1/smnist_multi_seed/aggregated_comparison.md), [reproduction-status.md](file:///d:/neuromorphic-representation-learning/docs/phase-1/reproduction-status.md) | `cb15e33`, `7d97c9c`; `27` ckpts in `experiments/phase-1/` |
+| **Phase 2 Tokenizers** | [phase-2-completion-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-2/phase-2-completion-report.md), [aggregated_comparison.csv](file:///d:/neuromorphic-representation-learning/results/phase-2/aggregated_comparison.csv), [experiment_status_audit.json](file:///d:/neuromorphic-representation-learning/results/phase-2/experiment_status_audit.json), [sigma_delta_calibrated.json](file:///d:/neuromorphic-representation-learning/configs/phase-2/tokenizer/sigma_delta_calibrated.json) | `c0ec910`; `42` ckpts in `experiments/phase-2/`; `38/38` Phase 0–2 tests pass |
+| **Phase 3 Sequence Models** | [phase-3-completion-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-3/phase-3-completion-report.md), [month-8-learning-decision-g3.md](file:///d:/neuromorphic-representation-learning/docs/phase-3/month-8-learning-decision-g3.md), [wp2_wp3_aggregated.csv](file:///d:/neuromorphic-representation-learning/results/phase-3/aggregated/wp2_wp3_aggregated.csv), [wp4_aggregated.csv](file:///d:/neuromorphic-representation-learning/results/phase-3/aggregated/wp4_aggregated.csv), [execution_queue.json](file:///d:/neuromorphic-representation-learning/results/phase-3/manifests/execution_queue.json) | `120488b`; `135` ckpts in `results/phase-3/raw/`; `19/19` `tests/phase3` pass |
+| **Phase 4 Audit & Reports** | [phase-4-repository-audit.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/phase-4-repository-audit.md), [phase-4-protocol-clarifications.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/phase-4-protocol-clarifications.md), [hardware-readiness-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/hardware-readiness-report.md), [phase-4-hardware-validation-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/phase-4-hardware-validation-report.md), [numerical-fidelity-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/numerical-fidelity-report.md), [early-hardware-probe-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/early-hardware-probe-report.md), [algorithm-hardware-codesign-guidelines.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/algorithm-hardware-codesign-guidelines.md) | `13c8872`; `14/14` `tests/phase4` pass; `ruff` clean |
+| **Phase 4 JSON Artifacts** | [env_audit.json](file:///d:/neuromorphic-representation-learning/env_audit.json), [stage_a_manifest.json](file:///d:/neuromorphic-representation-learning/results/phase-4/predeployment/stage_a_manifest.json), [stage_b_fidelity_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/aggregated/stage_b_fidelity_report.json), [hv02_early_probe_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/probes/hv02_early_probe_report.json), [hv04_hv05_full_deployment_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/aggregated/hv04_hv05_full_deployment_report.json), [hv08_latency_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/aggregated/hv08_latency_report.json), [hv09_energy_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/aggregated/hv09_energy_report.json), [hv10_hv12_stress_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/aggregated/hv10_hv12_stress_report.json), [cpu_gpu_reference_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/baselines/cpu_gpu_reference_report.json), [phase4_master_summary.json](file:///d:/neuromorphic-representation-learning/results/phase-4/aggregated/phase4_master_summary.json) | Directly inspected & cross-checked |
