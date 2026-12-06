@@ -47,6 +47,8 @@ experiments/*
 results/*
 !results/.gitkeep
 !results/README.md
+!results/phase-4.1/
+!results/phase-4.1/**
 
 # Datasets, cached downloads, and large binary checkpoints
 /data/raw/

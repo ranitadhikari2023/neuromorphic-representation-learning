@@ -1,0 +1,81 @@
+{
+  "work_package": "WP0.1",
+  "phase": "phase-4.1",
+  "wave": "wave-0",
+  "generated_at_utc": "2026-12-06T15:08:00Z",
+  "previous_python_version": "3.10.0",
+  "python_version": "3.11.9",
+  "python_executable": ".venv\\Scripts\\python.exe",
+  "pip_version": "26.3",
+  "operating_system": "Windows-10-10.0.26300-SP0",
+  "pytorch_version": "2.6.0+cu124",
+  "torchvision_version": "0.21.0+cu124",
+  "torchaudio_version": "2.6.0+cu124",
+  "cuda_available": true,
+  "cuda_version": "12.4",
+  "gpu_device": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "dependency_lock": {
+    "path": "requirements-lock.txt",
+    "sha256": "d76946a2f1d9aaccab7c8f37209337356a0e19a7c21db2a04d8f10ad0dee6e43",
+    "line_count": 213,
+    "matches_pip_freeze": true,
+    "local_machine_paths_present": false
+  },
+  "environment_checks": {
+    "pip_check": {
+      "command": ".\\.venv\\Scripts\\python.exe -m pip check",
+      "exit_code": 0,
+      "output": "No broken requirements found."
+    },
+    "check_environment_script": {
+      "command": ".\\.venv\\Scripts\\python.exe scripts/check_environment.py",
+      "exit_code": 0,
+      "modules_ok": 19,
+      "modules_missing": 0,
+      "cuda_available": true
+    }
+  },
+  "test_commands_executed": [
+    ".\\.venv\\Scripts\\python.exe -m unittest discover -s tests -p \"test_*.py\" -v",
+    ".\\.venv\\Scripts\\python.exe -m unittest discover -s tests/phase3 -p \"test_*.py\" -v",
+    ".\\.venv\\Scripts\\python.exe -m unittest discover -s tests/phase4 -p \"test_*.py\" -v",
+    ".\\.venv\\Scripts\\python.exe -m pytest -q"
+  ],
+  "test_results": {
+    "unittest": {
+      "root_tests": {
+        "passed": 38,
+        "failed": 0,
+        "errors": 0,
+        "duration_s": 37.329
+      },
+      "phase3_tests": {
+        "passed": 19,
+        "failed": 0,
+        "errors": 0,
+        "duration_s": 0.956
+      },
+      "phase4_tests": {
+        "passed": 14,
+        "failed": 0,
+        "errors": 0,
+        "duration_s": 0.919
+      },
+      "total_passed": 71
+    },
+    "pytest": {
+      "collected": 71,
+      "passed": 71,
+      "failed": 0,
+      "errors": 0,
+      "duration_s": 59.73,
+      "runner": "pytest 9.2.0"
+    },
+    "unittest_matches_pytest": true
+  },
+  "limitations": [
+    "Locked backup artifact .venv.py310.bak\\Scripts\\python.exe remains on disk temporarily (Access is denied); verified ignored by .gitignore (*.bak) and untracked in Git.",
+    "Optional neuromorphic hardware SDKs (lava-nc, lava-dl, lava-loihi, py-spinnaker2, brian2) intentionally excluded from Windows .venv per requirements-hw.txt."
+  ],
+  "acceptance_status": "PASS"
+}
