@@ -1,0 +1,160 @@
+{
+  "work_package": "WP1.1",
+  "phase": "phase-4.1",
+  "calibration_policy": {
+    "method": "stage_by_stage_validation_amax",
+    "split": "validation_only",
+    "val_fraction": 0.1,
+    "split_seed": 42,
+    "num_val_samples": 816,
+    "num_train_samples": 7340,
+    "num_test_samples": 2264,
+    "test_samples_used_in_calibration": 0,
+    "validation_batch_size": 64,
+    "max_tokens": 256,
+    "tokenizer_calibrated_threshold_json": "configs\\phase-2\\tokenizer\\sigma_delta_calibrated.json",
+    "k64_threshold": 114.1015625,
+    "no_gradient_updates": true,
+    "training_mode_dynamic_amax_preserved": true
+  },
+  "per_seed_calibration": [
+    {
+      "seed": 42,
+      "calibration_split": "shd_val_stratified_s42_816",
+      "num_val_samples": 816,
+      "num_test_samples_excluded": 2264,
+      "weights_identical_to_source": true,
+      "exact_repeat_reproducible": true,
+      "batch_size_64_vs_32_max_rel_diff": 1.0844707444244573e-05,
+      "quantizers": {
+        "module_0.quantizer": {
+          "bits": 8,
+          "symmetric": true,
+          "static_amax": 7.0,
+          "static_x_min": -7.0,
+          "static_x_max": 7.0,
+          "static_scale": 0.05511811023622047,
+          "static_calibrated": true,
+          "batches_observed": 13
+        },
+        "module_1.blocks.0.neuron.graded_quantizer": {
+          "bits": 8,
+          "symmetric": true,
+          "static_amax": 127.33588409423828,
+          "static_x_min": -127.33588409423828,
+          "static_x_max": 127.33588409423828,
+          "static_scale": 1.0026447566475456,
+          "static_calibrated": true,
+          "batches_observed": 13
+        },
+        "module_1.blocks.1.neuron.graded_quantizer": {
+          "bits": 8,
+          "symmetric": true,
+          "static_amax": 78.4054183959961,
+          "static_x_min": -78.4054183959961,
+          "static_x_max": 78.4054183959961,
+          "static_scale": 0.6173654991810716,
+          "static_calibrated": true,
+          "batches_observed": 13
+        }
+      },
+      "post_eval_static_amax": {
+        "module_0.quantizer": 7.0,
+        "module_1.blocks.0.neuron.graded_quantizer": 127.33588409423828,
+        "module_1.blocks.1.neuron.graded_quantizer": 78.4054183959961
+      }
+    },
+    {
+      "seed": 43,
+      "calibration_split": "shd_val_stratified_s42_816",
+      "num_val_samples": 816,
+      "num_test_samples_excluded": 2264,
+      "weights_identical_to_source": true,
+      "exact_repeat_reproducible": true,
+      "batch_size_64_vs_32_max_rel_diff": 7.663600567205327e-05,
+      "quantizers": {
+        "module_0.quantizer": {
+          "bits": 8,
+          "symmetric": true,
+          "static_amax": 7.0,
+          "static_x_min": -7.0,
+          "static_x_max": 7.0,
+          "static_scale": 0.05511811023622047,
+          "static_calibrated": true,
+          "batches_observed": 13
+        },
+        "module_1.blocks.0.neuron.graded_quantizer": {
+          "bits": 8,
+          "symmetric": true,
+          "static_amax": 62.34666061401367,
+          "static_x_min": -62.34666061401367,
+          "static_x_max": 62.34666061401367,
+          "static_scale": 0.4909185875119187,
+          "static_calibrated": true,
+          "batches_observed": 13
+        },
+        "module_1.blocks.1.neuron.graded_quantizer": {
+          "bits": 8,
+          "symmetric": true,
+          "static_amax": 92.58489990234375,
+          "static_x_min": -92.58489990234375,
+          "static_x_max": 92.58489990234375,
+          "static_scale": 0.7290149598609744,
+          "static_calibrated": true,
+          "batches_observed": 13
+        }
+      },
+      "post_eval_static_amax": {
+        "module_0.quantizer": 7.0,
+        "module_1.blocks.0.neuron.graded_quantizer": 62.34666061401367,
+        "module_1.blocks.1.neuron.graded_quantizer": 92.58489990234375
+      }
+    },
+    {
+      "seed": 44,
+      "calibration_split": "shd_val_stratified_s42_816",
+      "num_val_samples": 816,
+      "num_test_samples_excluded": 2264,
+      "weights_identical_to_source": true,
+      "exact_repeat_reproducible": true,
+      "batch_size_64_vs_32_max_rel_diff": 1.4500217938897948e-05,
+      "quantizers": {
+        "module_0.quantizer": {
+          "bits": 8,
+          "symmetric": true,
+          "static_amax": 7.0,
+          "static_x_min": -7.0,
+          "static_x_max": 7.0,
+          "static_scale": 0.05511811023622047,
+          "static_calibrated": true,
+          "batches_observed": 13
+        },
+        "module_1.blocks.0.neuron.graded_quantizer": {
+          "bits": 8,
+          "symmetric": true,
+          "static_amax": 91.24756622314453,
+          "static_x_min": -91.24756622314453,
+          "static_x_max": 91.24756622314453,
+          "static_scale": 0.7184847734105868,
+          "static_calibrated": true,
+          "batches_observed": 13
+        },
+        "module_1.blocks.1.neuron.graded_quantizer": {
+          "bits": 8,
+          "symmetric": true,
+          "static_amax": 122.59463500976562,
+          "static_x_min": -122.59463500976562,
+          "static_x_max": 122.59463500976562,
+          "static_scale": 0.9653120866910679,
+          "static_calibrated": true,
+          "batches_observed": 13
+        }
+      },
+      "post_eval_static_amax": {
+        "module_0.quantizer": 7.0,
+        "module_1.blocks.0.neuron.graded_quantizer": 91.24756622314453,
+        "module_1.blocks.1.neuron.graded_quantizer": 122.59463500976562
+      }
+    }
+  ]
+}

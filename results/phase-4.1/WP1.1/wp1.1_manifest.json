@@ -1,0 +1,118 @@
+{
+  "work_package": "WP1.1",
+  "phase": "phase-4.1",
+  "wave": "wave-1",
+  "title": "Static GradedQuantizer Scales in FP32 Evaluation",
+  "generated_at_utc": "2026-12-06T17:02:44.473261+00:00",
+  "git": {
+    "git_commit": "a6b75608ded124488a96278aae8870d3f38d7082",
+    "git_dirty": true
+  },
+  "hardware": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.11.9",
+    "python_executable": "D:\\neuromorphic-representation-learning\\.venv\\Scripts\\python.exe",
+    "cpu_count_logical": 16,
+    "cuda_available": true,
+    "torch_cuda_version": "12.4",
+    "gpu_count": 1,
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "gpu_total_memory_bytes": 4294443008,
+    "ram_total_bytes": 16831729664,
+    "ram_available_bytes": 2742423552
+  },
+  "packages": {
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "torchaudio": "2.6.0+cu124",
+    "snntorch": "1.0.0",
+    "tonic": "1.7.0",
+    "nir": "1.0.8",
+    "nirtorch": "2.6",
+    "neurobench": "2.4.0",
+    "mlflow": "3.18.0",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "PyYAML": "6.0.4"
+  },
+  "experiment_config": {
+    "config_path": "configs/phase-4/checkpoint_preparation.yaml",
+    "config_sha256": "a72bfa6ef5d8fd2e9470458fa0b4103a9849dd9491672bf09d97089081c287cd",
+    "architecture_id": "ARCH-01",
+    "model_config": {
+      "discretization": "dirac",
+      "output_mode": "graded_8bit",
+      "qat_enabled": true,
+      "d_model": 128,
+      "state_dim": 64,
+      "num_layers": 2
+    },
+    "tokenizer": {
+      "name": "graded_spike",
+      "base": "sigma_delta",
+      "budget": 64,
+      "threshold": 114.1015625,
+      "payload_bits": 8,
+      "symmetric": true
+    },
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "strict_fp32_cuda_no_tf32": true
+  },
+  "dataset_splits": {
+    "dataset": "SHD",
+    "representation_mode": "raw_events",
+    "split_policy": "official_speaker_heldout_test_val_stratified_s42",
+    "train_samples": 7340,
+    "validation_samples": 816,
+    "test_samples": 2264
+  },
+  "checkpoints": [
+    {
+      "seed": 42,
+      "source_checkpoint_path": "D:\\neuromorphic-representation-learning\\results\\phase-4\\predeployment\\arch01_dirac_graded8b_qat\\seed_42\\checkpoints\\best_model.pt",
+      "source_checkpoint_sha256": "c84b63129b475453477f558c79e751fc8c34d9e72f0605a0aa2b4e95f9c90ade",
+      "calibrated_checkpoint_path": "results\\phase-4.1\\WP1.1\\checkpoints\\seed_42\\best_model_calibrated.pt",
+      "calibrated_checkpoint_sha256": "ee9bb952084728aea71599d68e65dec418a5f397cf99af247785f665aeed153e",
+      "restored_state_dict_key_count": 40,
+      "restored_has_tokenizer_state_dict": true,
+      "restored_static_calibrated": true
+    },
+    {
+      "seed": 43,
+      "source_checkpoint_path": "D:\\neuromorphic-representation-learning\\results\\phase-4\\predeployment\\arch01_dirac_graded8b_qat\\seed_43\\checkpoints\\best_model.pt",
+      "source_checkpoint_sha256": "15882abd7912f127687c2e97c0593008df34cd3478c4077b949d3ef95ef2edf9",
+      "calibrated_checkpoint_path": "results\\phase-4.1\\WP1.1\\checkpoints\\seed_43\\best_model_calibrated.pt",
+      "calibrated_checkpoint_sha256": "7bc64bdad22b4d5d87979be807280ab8253fb8a7bd645c611ec9db95720dd472",
+      "restored_state_dict_key_count": 40,
+      "restored_has_tokenizer_state_dict": true,
+      "restored_static_calibrated": true
+    },
+    {
+      "seed": 44,
+      "source_checkpoint_path": "D:\\neuromorphic-representation-learning\\results\\phase-4\\predeployment\\arch01_dirac_graded8b_qat\\seed_44\\checkpoints\\best_model.pt",
+      "source_checkpoint_sha256": "857d2ca9d4ceddb66b2b9853e5feb22acd2ca8f186c7f449f50ecc5988d4ccfb",
+      "calibrated_checkpoint_path": "results\\phase-4.1\\WP1.1\\checkpoints\\seed_44\\best_model_calibrated.pt",
+      "calibrated_checkpoint_sha256": "c860e9e21114438cb7da742b17418f1c89a10bec21430a269612d788115529b3",
+      "restored_state_dict_key_count": 40,
+      "restored_has_tokenizer_state_dict": true,
+      "restored_static_calibrated": true
+    }
+  ],
+  "calibration_summary_ref": "results\\phase-4.1\\WP1.1\\wp1.1_calibration_report.json",
+  "evaluation_summary_ref": "results\\phase-4.1\\WP1.1\\wp1.1_evaluation_report.json",
+  "output_artifacts": {
+    "evaluation_report_json": "results/phase-4.1/WP1.1/wp1.1_evaluation_report.json",
+    "evaluation_report_md": "results/phase-4.1/WP1.1/wp1.1_evaluation_report.md",
+    "calibration_report_json": "results/phase-4.1/WP1.1/wp1.1_calibration_report.json",
+    "calibration_report_md": "results/phase-4.1/WP1.1/wp1.1_calibration_report.md",
+    "implementation_summary_md": "results/phase-4.1/WP1.1/wp1.1_implementation_summary.md",
+    "test_evidence_json": "results/phase-4.1/WP1.1/wp1.1_test_evidence.json",
+    "manifest_json": "results/phase-4.1/WP1.1/wp1.1_manifest.json",
+    "phase4_1_doc_md": "docs/phase-4.1/wp1-1-static-graded-quantizer-eval.md"
+  }
+}

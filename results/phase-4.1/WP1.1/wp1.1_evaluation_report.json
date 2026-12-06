@@ -1,0 +1,112 @@
+{
+  "work_package": "WP1.1",
+  "phase": "phase-4.1",
+  "wave": "wave-1",
+  "reference_label": "FP32-static",
+  "architecture_id": "ARCH-01",
+  "dataset": "shd_raw_events",
+  "num_test_samples": 2264,
+  "cuda_executed": true,
+  "fp32_static_summary": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "cpu_acc_mean": 0.8733804475853946,
+    "cpu_acc_std": 0.018341472091638368,
+    "cuda_acc_mean": 0.8733804475853946,
+    "cuda_acc_std": 0.018341472091638368,
+    "max_count_difference": 0,
+    "total_sample_prediction_mismatches": 0,
+    "exact_count_agreement_all_seeds": true
+  },
+  "per_seed_results": [
+    {
+      "seed": 42,
+      "total_samples": 2264,
+      "cpu_correct": 1979,
+      "cuda_correct": 1979,
+      "cpu_accuracy": 0.8741166077738516,
+      "cuda_accuracy": 0.8741166077738516,
+      "cpu_f1_macro": 0.8661764007273589,
+      "cuda_f1_macro": 0.8661764007273589,
+      "count_difference": 0,
+      "sample_level_prediction_mismatches": 0,
+      "max_abs_logit_diff": 0.027623087167739868,
+      "mean_abs_logit_diff": 0.0007301723817363381,
+      "cpu_eval_duration_sec": 11.01967209999566,
+      "cuda_eval_duration_sec": 5.633595799998147,
+      "strict_fp32_no_tf32": true,
+      "epoch": 10,
+      "best_val_acc": 0.9522058823529411
+    },
+    {
+      "seed": 43,
+      "total_samples": 2264,
+      "cpu_correct": 1935,
+      "cuda_correct": 1935,
+      "cpu_accuracy": 0.8546819787985865,
+      "cuda_accuracy": 0.8546819787985865,
+      "cpu_f1_macro": 0.8413814915283997,
+      "cuda_f1_macro": 0.8413814915283997,
+      "count_difference": 0,
+      "sample_level_prediction_mismatches": 0,
+      "max_abs_logit_diff": 0.03037261962890625,
+      "mean_abs_logit_diff": 0.0011127264006063342,
+      "cpu_eval_duration_sec": 11.880203599997913,
+      "cuda_eval_duration_sec": 5.3368104999972275,
+      "strict_fp32_no_tf32": true,
+      "epoch": 10,
+      "best_val_acc": 0.9669117647058824
+    },
+    {
+      "seed": 44,
+      "total_samples": 2264,
+      "cpu_correct": 2018,
+      "cuda_correct": 2018,
+      "cpu_accuracy": 0.8913427561837456,
+      "cuda_accuracy": 0.8913427561837456,
+      "cpu_f1_macro": 0.8928013854073285,
+      "cuda_f1_macro": 0.8928013854073285,
+      "count_difference": 0,
+      "sample_level_prediction_mismatches": 0,
+      "max_abs_logit_diff": 0.04809761047363281,
+      "mean_abs_logit_diff": 0.0014912476763129234,
+      "cpu_eval_duration_sec": 11.824282200002926,
+      "cuda_eval_duration_sec": 5.3593794000044,
+      "strict_fp32_no_tf32": true,
+      "epoch": 12,
+      "best_val_acc": 0.9718137254901961
+    }
+  ],
+  "historical_and_fixed_point_comparison": {
+    "historical_fp32_dynamic_stage_a_cuda": {
+      "mean_accuracy": 0.8739693757361602,
+      "std_accuracy": 0.018111336059695872,
+      "reported_pct": "87.40% \u00b1 1.81%",
+      "per_seed_accuracies": [
+        0.8736749116607774,
+        0.8560070671378092,
+        0.892226148409894
+      ],
+      "note": "Historical dynamic per-batch GradedQuantizer amax on CUDA (seed 44: 2,020/2,264)."
+    },
+    "historical_fp32_dynamic_hv04_cpu": {
+      "mean_accuracy": 0.8738221436984688,
+      "std_accuracy": 0.01788914699360315,
+      "reported_pct": "87.38% \u00b1 1.79%",
+      "note": "Historical dynamic per-batch GradedQuantizer amax on CPU (seed 44: 2,019/2,264)."
+    },
+    "phase4_fixed_point_spinnaker2_int16": {
+      "mean_accuracy": 0.8747055359246172,
+      "std_accuracy": 0.017900049471198408,
+      "reported_pct": "87.47% \u00b1 1.79%"
+    },
+    "phase4_fixed_point_loihi2_24bit": {
+      "mean_accuracy": 0.8748527679623086,
+      "std_accuracy": 0.018116721263063712,
+      "reported_pct": "87.49% \u00b1 1.81%"
+    }
+  }
+}

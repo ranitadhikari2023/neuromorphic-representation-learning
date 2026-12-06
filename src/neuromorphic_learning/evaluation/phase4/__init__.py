@@ -1,6 +1,7 @@
 """Phase 4 Stream 3 hardware validation, fixed-point conversion, and co-design package."""
 
 from neuromorphic_learning.evaluation.phase4.checkpoint_validation import (
+    calibrate_and_save_checkpoint,
     load_and_verify_checkpoint,
     load_calibrated_sigma_delta,
     sha256_bytes,
@@ -38,6 +39,7 @@ __all__ = [
     "PlatformPrecisionContract",
     "benchmark_decay_methods",
     "build_phase4_provenance",
+    "calibrate_and_save_checkpoint",
     "calibrate_fixed_point_scales",
     "compute_fidelity_metrics",
     "compute_quantized_decay",

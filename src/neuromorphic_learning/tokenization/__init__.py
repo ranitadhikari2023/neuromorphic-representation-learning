@@ -6,7 +6,14 @@ from neuromorphic_learning.tokenization.base import (
     FixedFrameControlTokenizer,
 )
 from neuromorphic_learning.tokenization.brf import BRFTokenizer
-from neuromorphic_learning.tokenization.graded import GradedQuantizer, GradedSpikeTokenizer
+from neuromorphic_learning.tokenization.graded import (
+    GradedQuantizer,
+    GradedSpikeTokenizer,
+    calibrate_graded_quantizers,
+    has_calibrated_graded_quantizers,
+    iter_graded_quantizers,
+    set_graded_quantizer_static_eval,
+)
 from neuromorphic_learning.tokenization.registry import (
     build_tokenizer,
     list_supported_tokenizers,
@@ -22,5 +29,9 @@ __all__ = [
     "GradedSpikeTokenizer",
     "SigmaDeltaTokenizer",
     "build_tokenizer",
+    "calibrate_graded_quantizers",
+    "has_calibrated_graded_quantizers",
+    "iter_graded_quantizers",
     "list_supported_tokenizers",
+    "set_graded_quantizer_static_eval",
 ]
