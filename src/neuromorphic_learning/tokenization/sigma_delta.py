@@ -79,7 +79,8 @@ class SigmaDeltaTokenizer(BaseEventTokenizer):
         if self.norm_type == "l1":
             return delta.abs().sum(dim=-1)
         if self.norm_type == "l2":
-            return torch.linalg.vector_norm(delta, ord=2, dim=-1)
+            norm_val: torch.Tensor = torch.linalg.vector_norm(delta, ord=2, dim=-1)
+            return norm_val
         # "linf" or "per_channel"
         return delta.abs().amax(dim=-1)
 

@@ -6,7 +6,7 @@ import json
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import torch
 import torch.nn as nn
@@ -15,7 +15,11 @@ from neuromorphic_learning import __version__ as PACKAGE_VERSION
 from neuromorphic_learning.data.base import RawEventBatch, SequenceDataModule
 from neuromorphic_learning.data.datasets.phase3.token_cache import FrozenTokenBatch
 from neuromorphic_learning.evaluation.accuracy import compute_classification_metrics
-from neuromorphic_learning.models.base import BaseSequenceModel
+from neuromorphic_learning.models.base import (
+    BaseSequenceModel,
+    RawEventSequenceModel,
+    TimestampedSequenceModel,
+)
 from neuromorphic_learning.tracking.mlflow_logger import MLflowTracker
 from neuromorphic_learning.utils.config import save_resolved_config
 from neuromorphic_learning.utils.reproducibility import (
@@ -69,13 +73,13 @@ def evaluate_split(
         if isinstance(batch, RawEventBatch):
             batch_dev = batch.to(device)
             y = batch_dev.targets
-            out = model.forward_with_stats(batch_dev)
+            out = cast(RawEventSequenceModel, model).forward_with_stats(batch_dev)
         elif isinstance(batch, FrozenTokenBatch):
             b_dev = batch.to(device)
             y = b_dev.targets
             safe_l = b_dev.token_lengths.clamp(min=1, max=max(1, int(b_dev.tokens.shape[1])))
             if getattr(model, "supports_timestamps", False):
-                out = model.forward_with_stats(
+                out = cast(TimestampedSequenceModel, model).forward_with_stats(
                     b_dev.tokens,
                     lengths=safe_l,
                     timestamps_us=b_dev.token_timestamps_us,
@@ -282,13 +286,13 @@ def train_baseline_experiment(
                 if isinstance(batch, RawEventBatch):
                     batch_dev = batch.to(device)
                     y = batch_dev.targets
-                    out = model.forward_with_stats(batch_dev)
+                    out = cast(RawEventSequenceModel, model).forward_with_stats(batch_dev)
                 elif isinstance(batch, FrozenTokenBatch):
                     b_dev = batch.to(device)
                     y = b_dev.targets
                     safe_l = b_dev.token_lengths.clamp(min=1, max=max(1, int(b_dev.tokens.shape[1])))
                     if getattr(model, "supports_timestamps", False):
-                        out = model.forward_with_stats(
+                        out = cast(TimestampedSequenceModel, model).forward_with_stats(
                             b_dev.tokens,
                             lengths=safe_l,
                             timestamps_us=b_dev.token_timestamps_us,

@@ -22,8 +22,10 @@ def partition_for_spinnaker2(
     d_model = int(getattr(model, "d_model", 128))
     state_dim = int(getattr(model, "state_dim", 64))
     num_layers = int(getattr(model, "num_layers", len(getattr(model, "blocks", []))))
-    input_dim = int(model.encoder.in_features) if hasattr(model, "encoder") and hasattr(model.encoder, "in_features") else 700
-    num_classes = int(model.classifier.out_features) if hasattr(model, "classifier") and hasattr(model.classifier, "out_features") else 20
+    enc = getattr(model, "encoder", None)
+    clf = getattr(model, "classifier", None)
+    input_dim = int(enc.in_features) if isinstance(enc, nn.Linear) else 700
+    num_classes = int(clf.out_features) if isinstance(clf, nn.Linear) else 20
 
     cores: list[dict[str, Any]] = []
     core_id = 0
@@ -154,8 +156,10 @@ def partition_for_loihi2(
     d_model = int(getattr(model, "d_model", 128))
     state_dim = int(getattr(model, "state_dim", 64))
     num_layers = int(getattr(model, "num_layers", len(getattr(model, "blocks", []))))
-    input_dim = int(model.encoder.in_features) if hasattr(model, "encoder") and hasattr(model.encoder, "in_features") else 700
-    num_classes = int(model.classifier.out_features) if hasattr(model, "classifier") and hasattr(model.classifier, "out_features") else 20
+    enc = getattr(model, "encoder", None)
+    clf = getattr(model, "classifier", None)
+    input_dim = int(enc.in_features) if isinstance(enc, nn.Linear) else 700
+    num_classes = int(clf.out_features) if isinstance(clf, nn.Linear) else 20
 
     neurocores: list[dict[str, Any]] = []
     nc_id = 0

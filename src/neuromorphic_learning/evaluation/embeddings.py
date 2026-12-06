@@ -8,7 +8,7 @@ without fabricating unrun Phase 2 experimental results.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import torch
@@ -18,7 +18,11 @@ from sklearn.preprocessing import StandardScaler
 
 from neuromorphic_learning.data.base import RawEventBatch
 from neuromorphic_learning.evaluation.accuracy import compute_classification_metrics
-from neuromorphic_learning.models.base import BaseSequenceModel
+from neuromorphic_learning.models.base import (
+    BaseSequenceModel,
+    RawEventSequenceModel,
+    TimestampedSequenceModel,
+)
 
 
 def _to_numpy_2d(embeddings: np.ndarray | torch.Tensor) -> np.ndarray:
@@ -52,7 +56,7 @@ def collect_model_embeddings(
         if max_batches is not None and b_idx >= max_batches:
             break
         if isinstance(batch, RawEventBatch):
-            z = model.extract_embeddings(batch.to(dev))
+            z = cast(RawEventSequenceModel, model).extract_embeddings(batch.to(dev))
             y = batch.targets
         else:
             x, y, lengths = batch
@@ -112,9 +116,9 @@ def collect_backbone_and_tokenizer_embeddings(
     from neuromorphic_learning.models.tokenized_pipeline import TokenizedSequenceClassifier
 
     if not isinstance(model, TokenizedSequenceClassifier):
-        z_bb, y_arr = collect_model_embeddings(model, dataloader, device=device, max_batches=max_batches)
-        z_tok, _ = collect_tokenizer_embeddings(model, dataloader, device=device, max_batches=max_batches, pooling=pooling)
-        return z_bb, z_tok, y_arr
+        z_bb_arr, y_arr = collect_model_embeddings(model, dataloader, device=device, max_batches=max_batches)
+        z_tok_arr, _ = collect_tokenizer_embeddings(model, dataloader, device=device, max_batches=max_batches, pooling=pooling)
+        return z_bb_arr, z_tok_arr, y_arr
 
     dev = torch.device(device)
     model.eval()
@@ -135,7 +139,7 @@ def collect_backbone_and_tokenizer_embeddings(
             tok_out = model._tokenize(x.to(dev), lengths=lengths.to(dev))
         safe_lengths = tok_out.token_lengths.clamp(min=1, max=max(1, int(tok_out.tokens.shape[1])))
         if getattr(model.backbone, "supports_timestamps", False):
-            z_bb = model.backbone.extract_embeddings(
+            z_bb = cast(TimestampedSequenceModel, model.backbone).extract_embeddings(
                 tok_out.tokens,
                 lengths=safe_lengths,
                 timestamps_us=tok_out.token_timestamps_us,
@@ -510,33 +514,34 @@ def evaluate_raw_event_temporal_sensitivity(
         b_dev = batch.to(dev)
         y_dev = b_dev.targets
         bsz = b_dev.batch_size
-        out_orig = model.forward_with_stats(b_dev)
+        raw_model = cast(RawEventSequenceModel, model)
+        out_orig = raw_model.forward_with_stats(b_dev)
         orig_correct += int((out_orig.logits.argmax(dim=-1) == y_dev).sum().item())
         total_samples += bsz
 
         z_orig: torch.Tensor | None = None
         if has_embeddings:
             try:
-                z_orig = model.extract_embeddings(b_dev)
+                z_orig = raw_model.extract_embeddings(b_dev)
             except NotImplementedError:
                 has_embeddings = False
 
         shuf_batch = perturb_raw_event_batch(
             batch, mode="local_shuffle", window_us=local_shuffle_window_us, generator=gen
         ).to(dev)
-        out_shuf = model.forward_with_stats(shuf_batch)
+        out_shuf = raw_model.forward_with_stats(shuf_batch)
         shuf_correct += int((out_shuf.logits.argmax(dim=-1) == y_dev).sum().item())
         if has_embeddings and z_orig is not None:
-            z_shuf = model.extract_embeddings(shuf_batch)
+            z_shuf = raw_model.extract_embeddings(shuf_batch)
             cos_shuf.append(torch.nn.functional.cosine_similarity(z_orig, z_shuf, dim=-1).cpu())
             l2_shuf.append(torch.linalg.vector_norm(z_orig - z_shuf, dim=-1).cpu())
 
         for sigma in sigmas:
             jit_batch = perturb_raw_event_batch(batch, mode="jitter", sigma_us=sigma, generator=gen).to(dev)
-            out_jit = model.forward_with_stats(jit_batch)
+            out_jit = raw_model.forward_with_stats(jit_batch)
             jit_correct[sigma] += int((out_jit.logits.argmax(dim=-1) == y_dev).sum().item())
             if has_embeddings and z_orig is not None:
-                z_jit = model.extract_embeddings(jit_batch)
+                z_jit = raw_model.extract_embeddings(jit_batch)
                 cos_jit[sigma].append(torch.nn.functional.cosine_similarity(z_orig, z_jit, dim=-1).cpu())
                 l2_jit[sigma].append(torch.linalg.vector_norm(z_orig - z_jit, dim=-1).cpu())
 

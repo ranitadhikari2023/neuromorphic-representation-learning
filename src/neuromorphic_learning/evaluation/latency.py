@@ -73,11 +73,12 @@ def measure_inference_latency(
     model.to(dev)
     hardware_name = _get_hardware_label(dev)
 
-    is_tokenized_pipe = isinstance(model, TokenizedSequenceClassifier)
     eff_tok_fn = tokenizer_fn
     infer_model: nn.Module = model
-    if is_tokenized_pipe and eff_tok_fn is None:
-        eff_tok_fn = lambda inp: model.tokenizer(inp, max_tokens=model.max_tokens)  # noqa: E731
+    if isinstance(model, TokenizedSequenceClassifier) and eff_tok_fn is None:
+        tok_mod = model.tokenizer
+        max_tok = model.max_tokens
+        eff_tok_fn = lambda inp: tok_mod(inp, max_tokens=max_tok)  # noqa: E731
         infer_model = model.backbone
 
     x_batch = sample_batch.to(dev)

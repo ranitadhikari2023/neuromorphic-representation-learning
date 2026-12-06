@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import torch
 
@@ -35,7 +35,7 @@ from neuromorphic_learning.evaluation.synops import (
     estimate_theoretical_synops,
 )
 from neuromorphic_learning.evaluation.tokens import TokenStatsAccumulator
-from neuromorphic_learning.models.base import BaseSequenceModel
+from neuromorphic_learning.models.base import BaseSequenceModel, RawEventSequenceModel
 from neuromorphic_learning.tracking.mlflow_logger import MLflowTracker
 from neuromorphic_learning.utils.reproducibility import generate_run_id, get_hardware_metadata
 
@@ -179,7 +179,7 @@ def evaluate_full_benchmark(
                 first_batch_len = None
             batch_dev = batch.to(dev)
             y = batch.targets
-            out = model.forward_with_stats(batch_dev)
+            out = cast(RawEventSequenceModel, model).forward_with_stats(batch_dev)
             tok_out = out.aux_stats.get("tokenization_output") if out.aux_stats else None
             bs = batch.batch_size
             len_dev = (

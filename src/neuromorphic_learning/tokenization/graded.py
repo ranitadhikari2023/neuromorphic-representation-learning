@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Protocol, cast
 
 import torch
 import torch.nn as nn
@@ -10,6 +10,16 @@ import torch.nn as nn
 from neuromorphic_learning.data.base import RawEventBatch
 from neuromorphic_learning.evaluation.tokens import TokenizationOutput
 from neuromorphic_learning.tokenization.base import BaseEventTokenizer
+
+
+class _BinaryOutputTokenizer(Protocol):
+    binary_output: bool
+    is_graded: bool
+
+
+class _EmitOvershootTokenizer(Protocol):
+    emit_overshoot: bool
+    is_graded: bool
 
 
 class GradedQuantizer(nn.Module):
@@ -71,17 +81,17 @@ class GradedSpikeTokenizer(BaseEventTokenizer):
             encoder_type=f"graded_{base_tokenizer.encoder_type}_{int(payload_bits)}bit",
             is_graded=True,
         )
-        self.base_tokenizer = base_tokenizer
+        self.base_tokenizer: BaseEventTokenizer = base_tokenizer
         self.payload_bits = int(payload_bits)
         self.qat_enabled = bool(qat_enabled)
         self.quantizer = GradedQuantizer(bits=self.payload_bits, symmetric=symmetric)
 
         # Configure underlying tokenizer to expose continuous residual / membrane overshoot
         if hasattr(self.base_tokenizer, "binary_output"):
-            self.base_tokenizer.binary_output = False  # type: ignore[attr-defined]
+            cast(_BinaryOutputTokenizer, self.base_tokenizer).binary_output = False
             self.base_tokenizer.is_graded = True
         if hasattr(self.base_tokenizer, "emit_overshoot"):
-            self.base_tokenizer.emit_overshoot = True  # type: ignore[attr-defined]
+            cast(_EmitOvershootTokenizer, self.base_tokenizer).emit_overshoot = True
             self.base_tokenizer.is_graded = True
 
     def estimate_step_ops(

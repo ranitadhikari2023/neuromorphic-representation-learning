@@ -7,7 +7,8 @@ import torch
 
 def surrogate_piecewise_derivative(v_norm: torch.Tensor) -> torch.Tensor:
     """Pseudo-derivative matching ``_PiecewiseQuadraticSurrogate``: ``max(0, 1 - |v_norm - 1|)``."""
-    return (1.0 - (v_norm - 1.0).abs()).clamp_min(0.0)
+    out: torch.Tensor = (1.0 - (v_norm - 1.0).abs()).clamp_min(0.0)
+    return out
 
 
 def update_filtered_eligibility_trace(
@@ -29,4 +30,5 @@ def update_filtered_eligibility_trace(
         return eps_cand
     shape_expand = (valid_mask_k.shape[0],) + (1,) * (eps_cand.ndim - 1)
     m = valid_mask_k.view(shape_expand).to(eps_cand.dtype)
-    return m * eps_cand + (1.0 - m) * eps_prev
+    out: torch.Tensor = m * eps_cand + (1.0 - m) * eps_prev
+    return out

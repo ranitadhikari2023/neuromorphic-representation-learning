@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 import torch
 import torch.nn as nn
+
+if TYPE_CHECKING:
+    from neuromorphic_learning.data.base import RawEventBatch
 
 
 @dataclass
@@ -16,6 +19,48 @@ class ModelOutput:
     logits: torch.Tensor
     spike_records: dict[str, torch.Tensor] = field(default_factory=dict)
     aux_stats: dict[str, Any] = field(default_factory=dict)
+
+
+class TimestampedSequenceModel(Protocol):
+    """Protocol for sequence models accepting variable-dt timestamps and durations."""
+
+    supports_timestamps: bool
+
+    def forward_with_stats(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+        timestamps_us: torch.Tensor | None = None,
+        durations_us: torch.Tensor | None = None,
+    ) -> ModelOutput: ...
+
+    def extract_embeddings(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+        timestamps_us: torch.Tensor | None = None,
+        durations_us: torch.Tensor | None = None,
+    ) -> torch.Tensor: ...
+
+
+class RawEventSequenceModel(Protocol):
+    """Protocol for tokenized pipelines accepting RawEventBatch inputs."""
+
+    def forward_with_stats(
+        self,
+        x: torch.Tensor | RawEventBatch,
+        lengths: torch.Tensor | None = None,
+        event_counts: torch.Tensor | None = None,
+        durations_us: torch.Tensor | None = None,
+    ) -> ModelOutput: ...
+
+    def extract_embeddings(
+        self,
+        x: torch.Tensor | RawEventBatch,
+        lengths: torch.Tensor | None = None,
+        event_counts: torch.Tensor | None = None,
+        durations_us: torch.Tensor | None = None,
+    ) -> torch.Tensor: ...
 
 
 class BaseSequenceModel(nn.Module):

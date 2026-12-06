@@ -26,18 +26,22 @@ def check_nir_spiking_subgraph(model: nn.Module, input_dim: int) -> dict[str, An
 
     # Export the linear encoder + classifier readout as verifiable NIR Affine nodes,
     # and explicitly report unsupported VariableDtSpikingSSM operators (complex exp, LayerNorm, GLU).
-    enc = model.encoder
-    clf = model.classifier
+    enc = getattr(model, "encoder", None)
+    clf = getattr(model, "classifier", None)
+    if not isinstance(enc, nn.Linear) or not isinstance(clf, nn.Linear):
+        raise TypeError("check_nir_spiking_subgraph requires nn.Linear encoder and classifier modules.")
+    enc_bias = enc.bias.detach().cpu().numpy() if enc.bias is not None else np.zeros(enc.out_features, dtype=np.float32)
+    clf_bias = clf.bias.detach().cpu().numpy() if clf.bias is not None else np.zeros(clf.out_features, dtype=np.float32)
     nir_graph = nir.NIRGraph(
         nodes={
             "input": nir.Input(input_type=np.array([input_dim])),
             "encoder": nir.Affine(
                 weight=enc.weight.detach().cpu().numpy(),
-                bias=enc.bias.detach().cpu().numpy(),
+                bias=enc_bias,
             ),
             "classifier": nir.Affine(
                 weight=clf.weight.detach().cpu().numpy(),
-                bias=clf.bias.detach().cpu().numpy(),
+                bias=clf_bias,
             ),
             "output": nir.Output(output_type=np.array([clf.out_features])),
         },

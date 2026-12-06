@@ -1,5 +1,7 @@
 # Neuromorphic Representation Learning for Sequence Modelling
 
+[![CI](https://github.com/ranitadhikari2023/neuromorphic-representation-learning/actions/workflows/ci.yml/badge.svg)](https://github.com/ranitadhikari2023/neuromorphic-representation-learning/actions/workflows/ci.yml)
+
 **Event-Driven Spatio-Temporal Tokenization, Variable-Δt Spiking State Space Models, and Pre-Silicon Algorithm–Hardware Co-Design**
 
 - **Research Leads:** Dr Oliver Rhodes and Dr Luca Peres

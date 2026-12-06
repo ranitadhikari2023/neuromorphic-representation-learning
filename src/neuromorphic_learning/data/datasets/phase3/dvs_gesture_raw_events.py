@@ -112,7 +112,8 @@ class SpatialPatchEventTokenizer(BaseEventTokenizer):
         x = xy % self.width
         py = (y // self.patch_size).clamp(max=(self.height // self.patch_size) - 1)
         px = (x // self.patch_size).clamp(max=(self.width // self.patch_size) - 1)
-        return py * (self.width // self.patch_size) + px
+        patch_idx: torch.Tensor = py * (self.width // self.patch_size) + px
+        return patch_idx
 
     def estimate_step_ops(
         self,

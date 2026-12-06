@@ -32,6 +32,9 @@ class EPropSpikingSequenceModel(BaseSequenceModel):
     model_family = "eprop_spiking_rnn"
     baseline_role = "phase3_local_learning_eprop"
     supports_timestamps = True
+    tau_m_sec: torch.Tensor
+    random_feedback: torch.Tensor
+    w_rec: nn.Linear | None
 
     def __init__(
         self,
@@ -176,7 +179,9 @@ class EPropSpikingSequenceModel(BaseSequenceModel):
         total_valid_steps = float(dt_info.valid_mask.sum().item())
         denom = max(1.0, total_valid_steps)
 
-        fb_mat = self.classifier.weight if self.feedback_mode == "symmetric" else self.random_feedback
+        fb_mat: torch.Tensor = (
+            self.classifier.weight if self.feedback_mode == "symmetric" else self.random_feedback
+        )
         mean_spikes_acc = torch.zeros((bsz, self.d_model), device=x.device, dtype=torch.float32)
 
         for k in range(k_max):

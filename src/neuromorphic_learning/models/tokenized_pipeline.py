@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 import torch
 import torch.nn as nn
@@ -10,7 +10,12 @@ import torch.nn as nn
 from neuromorphic_learning.data.base import RawEventBatch
 from neuromorphic_learning.evaluation.sparsity import mask_spike_records
 from neuromorphic_learning.evaluation.tokens import TokenizationOutput
-from neuromorphic_learning.models.base import BaseSequenceModel, ModelOutput, pool_sequence
+from neuromorphic_learning.models.base import (
+    BaseSequenceModel,
+    ModelOutput,
+    TimestampedSequenceModel,
+    pool_sequence,
+)
 from neuromorphic_learning.tokenization.base import BaseEventTokenizer
 
 
@@ -19,6 +24,8 @@ class TokenizedSequenceClassifier(BaseSequenceModel):
 
     model_family = "tokenized_spiking_ssm"
     baseline_role = "phase2_tokenized_pipeline"
+    tokenizer: BaseEventTokenizer
+    backbone: BaseSequenceModel
 
     def __init__(
         self,
@@ -29,18 +36,23 @@ class TokenizedSequenceClassifier(BaseSequenceModel):
         tokenizer_pool_mode: str = "mean",
     ) -> None:
         super().__init__()
-        self.tokenizer = tokenizer
-        self.backbone = backbone
+        self.tokenizer: BaseEventTokenizer = tokenizer
+        self.backbone: BaseSequenceModel = backbone
         self.tokenizer_name = tokenizer.encoder_type
         self.adapter_mode = str(adapter_mode)
         self.max_tokens = max_tokens
         self.tokenizer_pool_mode = str(tokenizer_pool_mode)
 
         if self.adapter_mode == "identity":
-            if hasattr(backbone, "d_model"):
-                d_model = int(backbone.d_model)
-            elif hasattr(backbone, "blocks") and len(backbone.blocks) > 0 and hasattr(backbone.blocks[0], "h"):
-                d_model = int(backbone.blocks[0].h)
+            d_model_attr = getattr(backbone, "d_model", None)
+            blocks_attr = getattr(backbone, "blocks", None)
+            if isinstance(d_model_attr, (int, float)):
+                d_model = int(d_model_attr)
+            elif isinstance(blocks_attr, nn.ModuleList) and len(blocks_attr) > 0:
+                h_attr = getattr(blocks_attr[0], "h", None)
+                if not isinstance(h_attr, (int, float)):
+                    raise ValueError(f"Cannot infer d_model for identity adapter on {type(backbone).__name__}.")
+                d_model = int(h_attr)
             else:
                 raise ValueError(f"Cannot infer d_model for identity adapter on {type(backbone).__name__}.")
             if tokenizer.token_dim != d_model:
@@ -63,14 +75,16 @@ class TokenizedSequenceClassifier(BaseSequenceModel):
         durations_us: torch.Tensor | None = None,
     ) -> TokenizationOutput:
         if isinstance(x, RawEventBatch):
-            return self.tokenizer(x, max_tokens=self.max_tokens)
+            tok_out: TokenizationOutput = self.tokenizer(x, max_tokens=self.max_tokens)
+            return tok_out
         if event_counts is not None and durations_us is not None:
-            return self.tokenizer(
+            tok_out_t: TokenizationOutput = self.tokenizer(
                 x,
                 event_counts=event_counts,
                 durations_us=durations_us,
                 max_tokens=self.max_tokens,
             )
+            return tok_out_t
         raise TypeError(
             "TokenizedSequenceClassifier expects RawEventBatch or (events, event_counts, durations_us)."
         )
@@ -87,7 +101,8 @@ class TokenizedSequenceClassifier(BaseSequenceModel):
         safe_lengths = tok_out.token_lengths.clamp(min=1, max=max(1, k_max))
 
         if getattr(self.backbone, "supports_timestamps", False):
-            bb_out = self.backbone.forward_with_stats(
+            ts_backbone = cast(TimestampedSequenceModel, self.backbone)
+            bb_out = ts_backbone.forward_with_stats(
                 tok_out.tokens,
                 lengths=safe_lengths,
                 timestamps_us=tok_out.token_timestamps_us,
@@ -128,7 +143,8 @@ class TokenizedSequenceClassifier(BaseSequenceModel):
         k_max = int(tok_out.tokens.shape[1])
         safe_lengths = tok_out.token_lengths.clamp(min=1, max=max(1, k_max))
         if getattr(self.backbone, "supports_timestamps", False):
-            return self.backbone.extract_embeddings(
+            ts_backbone = cast(TimestampedSequenceModel, self.backbone)
+            return ts_backbone.extract_embeddings(
                 tok_out.tokens,
                 lengths=safe_lengths,
                 timestamps_us=tok_out.token_timestamps_us,

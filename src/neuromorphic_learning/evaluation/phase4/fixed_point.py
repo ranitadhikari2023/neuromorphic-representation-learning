@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 import torch
@@ -21,6 +21,12 @@ from neuromorphic_learning.models.spiking_ssm.dt_discretization import (
 from neuromorphic_learning.models.spiking_ssm.variable_dt_dynamics import (
     extract_inter_token_intervals,
 )
+
+if TYPE_CHECKING:
+    from neuromorphic_learning.models.spiking_ssm.variable_dt_ssm import (
+        VariableDtSpikingSSM,
+        VariableDtSpikingSSMBlock,
+    )
 
 
 @dataclass(frozen=True)
@@ -132,20 +138,20 @@ def saturate_int_array(arr: np.ndarray, num_bits: int) -> tuple[np.ndarray, int]
 def fixed_point_sigmoid(x: np.ndarray, mode: str = "lut_256") -> np.ndarray:
     """Hardware-compatible sigmoid approximations for GLU gating."""
     if mode == "fp32_offload":
-        return 1.0 / (1.0 + np.exp(-np.clip(x, -40.0, 40.0)))
+        return np.asarray(1.0 / (1.0 + np.exp(-np.clip(x, -40.0, 40.0))), dtype=np.float64)
     if mode == "pwl_16seg":
         # 16-segment piecewise linear on [-8, 8] quantized to Q0.15
         x_c = np.clip(x, -8.0, 8.0)
         bps = np.linspace(-8.0, 8.0, 17)
         vals = 1.0 / (1.0 + np.exp(-bps))
         out = np.interp(x_c, bps, vals)
-        return np.round(out * 32767.0) / 32767.0
+        return np.asarray(np.round(out * 32767.0) / 32767.0, dtype=np.float64)
     # Default: 256-entry Q0.15 LUT over [-8, 8]
     bps = np.linspace(-8.0, 8.0, 256)
     vals = np.round((1.0 / (1.0 + np.exp(-bps))) * 32767.0) / 32767.0
     pos = np.clip((x + 8.0) / 16.0, 0.0, 1.0) * 255.0
     idx = np.clip(np.round(pos).astype(np.int64), 0, 255)
-    return vals[idx]
+    return np.asarray(vals[idx], dtype=np.float64)
 
 
 def fixed_point_layernorm(
@@ -187,20 +193,21 @@ def fixed_point_layernorm(
 
 @torch.no_grad()
 def calibrate_fixed_point_scales(
-    model: nn.Module,
+    model: VariableDtSpikingSSM | nn.Module,
     calibration_tokens: list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]],
     *,
     headroom_factor: float = 1.15,
 ) -> dict[str, Any]:
     """Calibrate static graded input/spike scales, SSM state ranges, and affine LayerNorm stats strictly on train/val."""
-    model.eval()
+    ssm_model = cast("VariableDtSpikingSSM", model)
+    ssm_model.eval()
     max_input_abs = 1e-6
-    max_state_abs = [1e-6 for _ in model.blocks]
-    max_spike_abs = [1e-6 for _ in model.blocks]
-    max_y_abs = [1e-6 for _ in model.blocks]
+    max_state_abs = [1e-6 for _ in ssm_model.blocks]
+    max_spike_abs = [1e-6 for _ in ssm_model.blocks]
+    max_y_abs = [1e-6 for _ in ssm_model.blocks]
     max_h_abs = 1e-6
-    ln_means: list[list[np.ndarray]] = [[] for _ in model.blocks]
-    ln_vars: list[list[np.ndarray]] = [[] for _ in model.blocks]
+    ln_means: list[list[np.ndarray]] = [[] for _ in ssm_model.blocks]
+    ln_vars: list[list[np.ndarray]] = [[] for _ in ssm_model.blocks]
 
     for tokens, lengths, timestamps_us in calibration_tokens:
         max_input_abs = max(max_input_abs, float(tokens.abs().amax().item()))
@@ -210,13 +217,14 @@ def calibrate_fixed_point_scales(
             batch_size=int(tokens.shape[0]),
             seq_len=int(tokens.shape[1]),
             device=tokens.device,
-            initial_dt_mode=model.initial_dt_mode,
-            reference_dt_sec=model.reference_dt_sec,
+            initial_dt_mode=ssm_model.initial_dt_mode,
+            reference_dt_sec=ssm_model.reference_dt_sec,
             delta_t_mode="true_delta_t",
         )
-        h = model.encoder(tokens) * dt_info.valid_mask.unsqueeze(-1).to(tokens.dtype)
+        h = ssm_model.encoder(tokens) * dt_info.valid_mask.unsqueeze(-1).to(tokens.dtype)
         max_h_abs = max(max_h_abs, float(h.abs().amax().item()))
-        for idx, (block, norm) in enumerate(zip(model.blocks, model.norms, strict=False)):
+        for idx, (block_mod, norm) in enumerate(zip(ssm_model.blocks, ssm_model.norms, strict=False)):
+            block = cast("VariableDtSpikingSSMBlock", block_mod)
             h_valid = h[dt_info.valid_mask].cpu().numpy()
             if h_valid.size > 0:
                 ln_means[idx].append(np.mean(h_valid, axis=0))
@@ -254,9 +262,9 @@ def calibrate_fixed_point_scales(
             max_h_abs = max(max_h_abs, float(h.abs().amax().item()))
 
     static_ln_stats: list[dict[str, Any]] = []
-    for idx in range(len(model.blocks)):
-        m_avg = np.mean(np.stack(ln_means[idx], axis=0), axis=0) if ln_means[idx] else np.zeros(model.d_model)
-        v_avg = np.mean(np.stack(ln_vars[idx], axis=0), axis=0) if ln_vars[idx] else np.ones(model.d_model)
+    for idx in range(len(ssm_model.blocks)):
+        m_avg = np.mean(np.stack(ln_means[idx], axis=0), axis=0) if ln_means[idx] else np.zeros(ssm_model.d_model)
+        v_avg = np.mean(np.stack(ln_vars[idx], axis=0), axis=0) if ln_vars[idx] else np.ones(ssm_model.d_model)
         static_ln_stats.append(
             {
                 "mean": m_avg.tolist(),
@@ -281,19 +289,20 @@ class FixedPointVariableDtSpikingSSM:
 
     def __init__(
         self,
-        fp32_model: nn.Module,
+        fp32_model: VariableDtSpikingSSM | nn.Module,
         contract: PlatformPrecisionContract,
         decay_cfg: DecayApproximationConfig,
         calibration: dict[str, Any],
     ) -> None:
+        ssm_model = cast("VariableDtSpikingSSM", fp32_model)
         self.contract = contract
         self.decay_cfg = decay_cfg
         self.calibration = calibration
-        self.d_model = int(fp32_model.d_model)
-        self.state_dim = int(fp32_model.state_dim)
-        self.num_layers = int(fp32_model.num_layers)
-        self.initial_dt_mode = str(fp32_model.initial_dt_mode)
-        self.reference_dt_sec = float(fp32_model.reference_dt_sec)
+        self.d_model = int(ssm_model.d_model)
+        self.state_dim = int(ssm_model.state_dim)
+        self.num_layers = int(ssm_model.num_layers)
+        self.initial_dt_mode = str(ssm_model.initial_dt_mode)
+        self.reference_dt_sec = float(ssm_model.reference_dt_sec)
 
         self.weight_quant_report: list[dict[str, Any]] = []
         self.total_weight_quant_saturations = 0
@@ -319,13 +328,26 @@ class FixedPointVariableDtSpikingSSM:
             return q_int, sc
 
         w_bits = contract.weight_bits
-        self.enc_w_q, self.enc_w_s = _q_w("encoder.weight", fp32_model.encoder.weight, w_bits)
-        self.enc_b_q, self.enc_b_s = _q_w("encoder.bias", fp32_model.encoder.bias, w_bits)
-        self.clf_w_q, self.clf_w_s = _q_w("classifier.weight", fp32_model.classifier.weight, w_bits)
-        self.clf_b_q, self.clf_b_s = _q_w("classifier.bias", fp32_model.classifier.bias, w_bits)
+        enc = ssm_model.encoder
+        clf = ssm_model.classifier
+        if not isinstance(enc, nn.Linear) or not isinstance(clf, nn.Linear):
+            raise TypeError("FixedPointVariableDtSpikingSSM requires nn.Linear encoder and classifier.")
+        self.enc_w_q, self.enc_w_s = _q_w("encoder.weight", enc.weight, w_bits)
+        self.enc_b_q, self.enc_b_s = _q_w(
+            "encoder.bias",
+            enc.bias if enc.bias is not None else torch.zeros(enc.out_features, dtype=enc.weight.dtype),
+            w_bits,
+        )
+        self.clf_w_q, self.clf_w_s = _q_w("classifier.weight", clf.weight, w_bits)
+        self.clf_b_q, self.clf_b_s = _q_w(
+            "classifier.bias",
+            clf.bias if clf.bias is not None else torch.zeros(clf.out_features, dtype=clf.weight.dtype),
+            w_bits,
+        )
 
         self.blocks: list[dict[str, Any]] = []
-        for idx, (block, norm) in enumerate(zip(fp32_model.blocks, fp32_model.norms, strict=False)):
+        for idx, (block_mod, norm) in enumerate(zip(ssm_model.blocks, ssm_model.norms, strict=False)):
+            block = cast("VariableDtSpikingSSMBlock", block_mod)
             b_re_q, b_re_s = _q_w(f"blocks.{idx}.B_real", block.B_real, w_bits)
             b_im_q, b_im_s = _q_w(f"blocks.{idx}.B_imag", block.B_imag, w_bits)
             c_re_q, c_re_s = _q_w(f"blocks.{idx}.C_real", block.C_real, w_bits)

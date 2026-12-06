@@ -107,8 +107,10 @@ def forward_variable_dt_ssm_chunked_tbptt(
             else:
                 tau_m = block.neuron.get_tau_m_sec().view(1, block.h)
                 alpha = torch.exp(-dt_sec_c.unsqueeze(-1) / tau_m.unsqueeze(1))
-                u = carry_u[l_idx].detach() if carry_u[l_idx] is not None else torch.zeros((bsz, block.h), device=x.device)
-                s_prev = carry_s[l_idx].detach() if carry_s[l_idx] is not None else torch.zeros((bsz, block.h), device=x.device)
+                prev_u = carry_u[l_idx]
+                prev_s = carry_s[l_idx]
+                u = prev_u.detach() if prev_u is not None else torch.zeros((bsz, block.h), device=x.device)
+                s_prev = prev_s.detach() if prev_s is not None else torch.zeros((bsz, block.h), device=x.device)
                 spk_list = []
                 for step_k in range(end - start):
                     m_k = mask_c[:, step_k].unsqueeze(-1).to(torch.float32)

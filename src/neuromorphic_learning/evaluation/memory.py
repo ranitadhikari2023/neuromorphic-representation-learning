@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import torch
 import torch.nn as nn
 
 from neuromorphic_learning.data.base import RawEventBatch
-from neuromorphic_learning.models.base import BaseSequenceModel
+from neuromorphic_learning.models.base import BaseSequenceModel, RawEventSequenceModel
 
 
 def get_cpu_rss_bytes() -> int | None:
@@ -123,9 +123,9 @@ def measure_inference_memory(
         torch.cuda.reset_peak_memory_stats(dev)
 
     if isinstance(sample_batch, RawEventBatch):
-        x_in = sample_batch.to(dev)
-        out = model.forward_with_stats(x_in) if isinstance(model, BaseSequenceModel) else model(x_in)
-        bs = x_in.batch_size
+        raw_in = sample_batch.to(dev)
+        out = cast(RawEventSequenceModel, model).forward_with_stats(raw_in) if isinstance(model, BaseSequenceModel) else model(raw_in)
+        bs = raw_in.batch_size
         tok_out = out.aux_stats.get("tokenization_output") if hasattr(out, "aux_stats") else None
         seq_len = int(tok_out.tokens.shape[1]) if tok_out is not None else 1
     else:

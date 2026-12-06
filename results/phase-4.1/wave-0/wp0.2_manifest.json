@@ -1,0 +1,76 @@
+{
+  "work_package": "WP0.2",
+  "phase": "phase-4.1",
+  "wave": "wave-0",
+  "generated_at_utc": "2026-12-06T15:34:00Z",
+  "project": "Neuromorphic Representation Learning for Sequence Modelling",
+  "repository": "ranitadhikari2023/neuromorphic-representation-learning",
+  "runner_os": "ubuntu-latest",
+  "python_version": "3.11",
+  "workflow_path": ".github/workflows/ci.yml",
+  "workflow_triggers": [
+    "push (main)",
+    "pull_request (main)",
+    "workflow_dispatch"
+  ],
+  "readme_badge": {
+    "file": "README.md",
+    "badge_url": "https://github.com/ranitadhikari2023/neuromorphic-representation-learning/actions/workflows/ci.yml/badge.svg",
+    "workflow_url": "https://github.com/ranitadhikari2023/neuromorphic-representation-learning/actions/workflows/ci.yml"
+  },
+  "dependency_installation_strategy": {
+    "pytorch_index": "https://download.pytorch.org/whl/cpu",
+    "pytorch_packages": [
+      "torch==2.6.0",
+      "torchvision==0.21.0",
+      "torchaudio==2.6.0"
+    ],
+    "requirements_file": "requirements-dev.txt",
+    "editable_install": "pip install -e . --no-deps --no-build-isolation",
+    "pip_cache": true,
+    "uses_windows_lockfile": false,
+    "excludes_hardware_sdks": [
+      "requirements-hw.txt",
+      "lava-nc",
+      "lava-dl",
+      "lava-loihi",
+      "py-spinnaker2",
+      "brian2"
+    ]
+  },
+  "quality_checks": {
+    "ruff": {
+      "command": "ruff check src tests scripts",
+      "local_status": "PASS",
+      "local_output": "All checks passed!",
+      "remote_ci_status": "PENDING_REMOTE_VERIFICATION"
+    },
+    "mypy": {
+      "command": "python -m mypy src",
+      "local_status": "PASS",
+      "local_output": "Success: no issues found in 83 source files",
+      "typing_fixes_applied": {
+        "initial_errors_found": 96,
+        "initial_files_affected": 19,
+        "final_errors": 0,
+        "approach": "Pure static type annotations, typing.Protocol contracts, and isinstance/cast narrowing without runtime behavior changes or global error suppression."
+      },
+      "remote_ci_status": "PENDING_REMOTE_VERIFICATION"
+    },
+    "pytest": {
+      "command": "python -m pytest -q",
+      "local_status": "PASS",
+      "test_count": 71,
+      "duration_s": 59.7,
+      "remote_ci_status": "PENDING_REMOTE_VERIFICATION"
+    }
+  },
+  "local_verification_status": "PASS",
+  "github_actions_verification_status": "PENDING_REMOTE_VERIFICATION",
+  "github_actions_run_url": null,
+  "outstanding_limitations": [
+    "Commits have not been pushed to origin/main (push requires explicit authorization), so GitHub Actions has not yet executed ci.yml remotely.",
+    "Remote Ubuntu Linux CI verification of Ruff, mypy, pytest, and live README badge rendering remains pending until push."
+  ],
+  "acceptance_status": "PENDING_REMOTE_VERIFICATION"
+}

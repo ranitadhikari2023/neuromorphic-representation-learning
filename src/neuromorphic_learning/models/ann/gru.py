@@ -92,7 +92,8 @@ class GRUBaseline(BaseSequenceModel):
             out, _ = self.gru(h)
 
         pooled = pool_sequence(out, lengths=lengths, mode=self.pooling)
-        return self.norm(pooled)
+        normed: torch.Tensor = self.norm(pooled)
+        return normed
 
     def extract_embeddings(
         self,

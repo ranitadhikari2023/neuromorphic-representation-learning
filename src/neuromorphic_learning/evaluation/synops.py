@@ -244,26 +244,31 @@ def estimate_theoretical_synops(
             enc_acs = 0.0
             enc_macs = float(frontend_mac_ops)
             frontend_desc = "Identity front-end adapter + tokenizer"
-        elif input_is_binary and not input_is_graded and active_input_ops_per_sample is not None:
-            enc_acs = float(active_input_ops_per_sample) * float(model.encoder.out_features)
-            enc_macs = float(frontend_mac_ops)
-            frontend_desc = (
-                f"Sparse binary-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
-                "ACs + tokenizer"
-            )
-        elif input_is_graded and active_input_ops_per_sample is not None:
-            enc_acs = 0.0
-            enc_macs = float(active_input_ops_per_sample) * float(model.encoder.out_features) + float(
-                frontend_mac_ops
-            )
-            frontend_desc = (
-                f"Sparse graded-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
-                "MACs + tokenizer"
-            )
+        elif isinstance(model.encoder, nn.Linear):
+            if input_is_binary and not input_is_graded and active_input_ops_per_sample is not None:
+                enc_acs = float(active_input_ops_per_sample) * float(model.encoder.out_features)
+                enc_macs = float(frontend_mac_ops)
+                frontend_desc = (
+                    f"Sparse binary-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
+                    "ACs + tokenizer"
+                )
+            elif input_is_graded and active_input_ops_per_sample is not None:
+                enc_acs = 0.0
+                enc_macs = float(active_input_ops_per_sample) * float(model.encoder.out_features) + float(
+                    frontend_mac_ops
+                )
+                frontend_desc = (
+                    f"Sparse graded-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
+                    "MACs + tokenizer"
+                )
+            else:
+                enc_acs = 0.0
+                enc_macs = _count_linear_macs(model.encoder, steps) + float(frontend_mac_ops)
+                frontend_desc = f"Dense Linear({model.encoder.in_features}, {model.encoder.out_features}) front-end"
         else:
             enc_acs = 0.0
-            enc_macs = _count_linear_macs(model.encoder, steps) + float(frontend_mac_ops)
-            frontend_desc = f"Dense Linear({model.encoder.in_features}, {model.encoder.out_features}) front-end"
+            enc_macs = float(frontend_mac_ops)
+            frontend_desc = f"{type(model.encoder).__name__} front-end"
 
         bb_macs = 0.0
         for idx, block in enumerate(model.blocks):
@@ -322,26 +327,31 @@ def estimate_theoretical_synops(
             enc_acs = 0.0
             enc_macs = float(frontend_mac_ops)
             frontend_desc = "Identity front-end adapter + tokenizer"
-        elif input_is_binary and not input_is_graded and active_input_ops_per_sample is not None:
-            enc_acs = float(active_input_ops_per_sample) * float(model.encoder.out_features)
-            enc_macs = float(frontend_mac_ops)
-            frontend_desc = (
-                f"Sparse binary-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
-                "ACs + tokenizer"
-            )
-        elif input_is_graded and active_input_ops_per_sample is not None:
-            enc_acs = 0.0
-            enc_macs = float(active_input_ops_per_sample) * float(model.encoder.out_features) + float(
-                frontend_mac_ops
-            )
-            frontend_desc = (
-                f"Sparse graded-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
-                "MACs + tokenizer"
-            )
+        elif isinstance(model.encoder, nn.Linear):
+            if input_is_binary and not input_is_graded and active_input_ops_per_sample is not None:
+                enc_acs = float(active_input_ops_per_sample) * float(model.encoder.out_features)
+                enc_macs = float(frontend_mac_ops)
+                frontend_desc = (
+                    f"Sparse binary-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
+                    "ACs + tokenizer"
+                )
+            elif input_is_graded and active_input_ops_per_sample is not None:
+                enc_acs = 0.0
+                enc_macs = float(active_input_ops_per_sample) * float(model.encoder.out_features) + float(
+                    frontend_mac_ops
+                )
+                frontend_desc = (
+                    f"Sparse graded-input Linear({model.encoder.in_features}, {model.encoder.out_features}) "
+                    "MACs + tokenizer"
+                )
+            else:
+                enc_acs = 0.0
+                enc_macs = _count_linear_macs(model.encoder, steps) + float(frontend_mac_ops)
+                frontend_desc = f"Dense Linear({model.encoder.in_features}, {model.encoder.out_features}) front-end"
         else:
             enc_acs = 0.0
-            enc_macs = _count_linear_macs(model.encoder, steps) + float(frontend_mac_ops)
-            frontend_desc = f"Dense Linear({model.encoder.in_features}, {model.encoder.out_features}) front-end"
+            enc_macs = float(frontend_mac_ops)
+            frontend_desc = f"{type(model.encoder).__name__} front-end"
 
         bb_macs = 0.0
         exp_ops = float(aux_stats.get("exp_ops_per_sample", steps * model.num_layers * model.state_dim)) if aux_stats else float(steps * model.num_layers * model.state_dim)

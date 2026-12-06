@@ -57,7 +57,8 @@ def estimate_detailed_hardware_memory(
 
     # Runtime activation / LayerNorm / Conv1d+GLU / FIFO scratch buffers (per sample)
     # h (d_model * 2B), z (d_model * 2B), y (d_model * 4B), glu_mixed (2 * d_model * 4B), input_tok (700 * 1B)
-    input_dim = int(model.encoder.in_features) if hasattr(model, "encoder") and hasattr(model.encoder, "in_features") else 700
+    enc = getattr(model, "encoder", None)
+    input_dim = int(enc.in_features) if isinstance(enc, nn.Linear) else 700
     activation_buffer_bytes = int(
         input_dim * 1  # graded 8-bit input token buffer
         + d_model * 2  # residual hidden state h

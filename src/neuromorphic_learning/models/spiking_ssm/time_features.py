@@ -43,7 +43,7 @@ class LogDeltaTInputProjector(nn.Module):
         valid_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
         phi = compute_log_dt_feature(delta_t_us, valid_mask=valid_mask)
-        delta_emb = self.net(phi)
+        delta_emb: torch.Tensor = self.net(phi)
         if valid_mask is not None:
             delta_emb = delta_emb * valid_mask.unsqueeze(-1).to(delta_emb.dtype)
         return h + delta_emb
