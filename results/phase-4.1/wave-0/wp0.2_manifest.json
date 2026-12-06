@@ -7,6 +7,7 @@
   "repository": "ranitadhikari2023/neuromorphic-representation-learning",
   "runner_os": "ubuntu-latest",
   "python_version": "3.11",
+  "remote_python_version": "3.11.18",
   "workflow_path": ".github/workflows/ci.yml",
   "workflow_triggers": [
     "push (main)",
@@ -43,7 +44,7 @@
       "command": "ruff check src tests scripts",
       "local_status": "PASS",
       "local_output": "All checks passed!",
-      "remote_ci_status": "PENDING_REMOTE_VERIFICATION"
+      "remote_ci_status": "PASS"
     },
     "mypy": {
       "command": "python -m mypy src",
@@ -55,22 +56,35 @@
         "final_errors": 0,
         "approach": "Pure static type annotations, typing.Protocol contracts, and isinstance/cast narrowing without runtime behavior changes or global error suppression."
       },
-      "remote_ci_status": "PENDING_REMOTE_VERIFICATION"
+      "remote_ci_status": "PASS",
+      "remote_ci_files_checked": 83,
+      "remote_ci_errors": 0
     },
     "pytest": {
       "command": "python -m pytest -q",
       "local_status": "PASS",
       "test_count": 71,
       "duration_s": 59.7,
-      "remote_ci_status": "PENDING_REMOTE_VERIFICATION"
+      "remote_ci_status": "PASS",
+      "remote_ci_results": {
+        "pytest_version": "9.2.0",
+        "collected": 71,
+        "passed": 69,
+        "skipped": 2,
+        "failed": 0,
+        "duration_s": 23.0,
+        "skip_reason": "Existing dataset-dependent skips because raw SHD dataset is unavailable in the clean Linux checkout."
+      }
     }
   },
   "local_verification_status": "PASS",
-  "github_actions_verification_status": "PENDING_REMOTE_VERIFICATION",
-  "github_actions_run_url": null,
+  "github_actions_verification_status": "PASS",
+  "github_actions_run_id": "47669712623",
+  "github_actions_job_id": "146145741230",
+  "github_actions_workflow_duration": "2m 34s",
+  "github_actions_run_url": "https://github.com/ranitadhikari2023/neuromorphic-representation-learning/actions/runs/47669712623",
   "outstanding_limitations": [
-    "Commits have not been pushed to origin/main (push requires explicit authorization), so GitHub Actions has not yet executed ci.yml remotely.",
-    "Remote Ubuntu Linux CI verification of Ruff, mypy, pytest, and live README badge rendering remains pending until push."
+    "2 existing raw-SHD dataset-dependent tests skipped on clean Linux checkout because data/raw/SHD/shd_train.h5 is gitignored and absent in CI."
   ],
-  "acceptance_status": "PENDING_REMOTE_VERIFICATION"
+  "acceptance_status": "PASS"
 }
