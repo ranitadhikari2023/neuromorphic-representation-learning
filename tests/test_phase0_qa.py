@@ -99,6 +99,16 @@ class TestPhase0RepositoryQA(unittest.TestCase):
             text = md_file.read_text(encoding="utf-8")
             for rel_target in link_pattern.findall(text):
                 target = REPO_ROOT / rel_target
+                parts = pathlib.Path(rel_target).parts
+                # Gitignored Phase 1-4 generated outputs under results/phase-[1-4]/ only exist
+                # when experiments were executed locally; skip only if that output tree is absent.
+                if (
+                    len(parts) >= 2
+                    and parts[0] == "results"
+                    and parts[1] in {"phase-1", "phase-2", "phase-3", "phase-4"}
+                    and not (REPO_ROOT / "results" / parts[1]).exists()
+                ):
+                    continue
                 self.assertTrue(
                     target.exists(),
                     f"Broken link in {md_file.relative_to(REPO_ROOT)} -> {rel_target}",
