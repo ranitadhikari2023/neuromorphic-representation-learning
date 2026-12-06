@@ -1,0 +1,120 @@
+{
+  "work_package": "WP1.2",
+  "phase": "phase-4.1",
+  "wave": "wave-1",
+  "title": "ARCH-04 and ARCH-05 Deployment Evaluation for TimeConditionedS5",
+  "generated_at_utc": "2026-12-06T18:57:02.578448+00:00",
+  "git": {
+    "git_commit": "41b3462c2ed436160027887bdf54d3a7b9520b18",
+    "git_dirty": true
+  },
+  "hardware": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.11.9",
+    "python_executable": "D:\\neuromorphic-representation-learning\\.venv\\Scripts\\python.exe",
+    "cpu_count_logical": 16,
+    "cuda_available": true,
+    "torch_cuda_version": "12.4",
+    "gpu_count": 1,
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "gpu_total_memory_bytes": 4294443008,
+    "ram_total_bytes": 16831729664,
+    "ram_available_bytes": 3249848320
+  },
+  "packages": {
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "torchaudio": "2.6.0+cu124",
+    "snntorch": "1.0.0",
+    "tonic": "1.7.0",
+    "nir": "1.0.8",
+    "nirtorch": "2.6",
+    "neurobench": "2.4.0",
+    "mlflow": "3.18.0",
+    "numpy": "2.2.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "PyYAML": "6.0.4"
+  },
+  "architectures": {
+    "ARCH-04": {
+      "backbone": "TimeConditionedS5",
+      "discretization": "zoh",
+      "d_model": 128,
+      "state_dim": 64,
+      "num_layers": 2,
+      "parameter_count": 225300,
+      "tokenizer": "sigma_delta (K=64, binary, threshold=114.1015625)",
+      "quantization_mode": "fp32",
+      "implementation_classification": "REFERENCE_FP32",
+      "evidence_level": "1_reference_fp32_evaluation"
+    },
+    "ARCH-05": {
+      "backbone": "TimeConditionedS5",
+      "discretization": "zoh",
+      "d_model": 128,
+      "state_dim": 64,
+      "num_layers": 2,
+      "parameter_count": 225300,
+      "tokenizer": "sigma_delta (K=64, binary, threshold=114.1015625)",
+      "quantization_mode": "ptq_int8w_int16s_and_24bit_non_spiking_emulator",
+      "numerical_representation": {
+        "integer_weights": "INT8 symmetric (encoder, B, C, D, mix, classifier)",
+        "integer_recurrent_states": "INT16 (SpiNNaker2) / 24-bit (Loihi 2 software contract)",
+        "quantized_coefficients": "log1p_lut@256 (16-bit Q0.15), ZOH b_scale (16-bit), GLU sigmoid (lut_256 / pwl_16seg)",
+        "floating_point_activations": "continuous float64 GELU activations + residual stream (no spiking reset or binary restriction)",
+        "layernorm": "fixed_point_int32 (SpiNNaker2) / fp32_offload (Loihi 2)"
+      },
+      "implementation_classification": "NON_SPIKING_EMULATOR",
+      "evidence_level": "3_software_deployment_emulation"
+    }
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "dataset_splits": {
+    "dataset": "SHD",
+    "representation_mode": "raw_events",
+    "split_policy": "official_speaker_heldout_test_val_stratified_s42",
+    "train_samples": 7340,
+    "validation_samples": 816,
+    "test_samples": 2264,
+    "calibration_split": "validation_only (N=816, zero test samples)"
+  },
+  "checkpoints": [
+    {
+      "seed": 42,
+      "checkpoint_path": "results/phase-3/raw/wp2_shd/sigma_delta_k64/time_conditioned_s5/seed_42/checkpoints/best_model.pt",
+      "checkpoint_sha256": "d8c5b9266d3cd7b48b56868efecaf99e71f693a78c2a992cdc924254c8dee800"
+    },
+    {
+      "seed": 43,
+      "checkpoint_path": "results/phase-3/raw/wp2_shd/sigma_delta_k64/time_conditioned_s5/seed_43/checkpoints/best_model.pt",
+      "checkpoint_sha256": "813e8d22486eab39a799dbd3e2fd9a79b637fd52c08a6216f896554488af4fd3"
+    },
+    {
+      "seed": 44,
+      "checkpoint_path": "results/phase-3/raw/wp2_shd/sigma_delta_k64/time_conditioned_s5/seed_44/checkpoints/best_model.pt",
+      "checkpoint_sha256": "1ae0825d428d2c0bdaa97a16d02184ebb3daa2305bd95d38c524ac97385c0c6a"
+    }
+  ],
+  "execution": {
+    "orchestrator_script": "scripts/phase4_1/run_wp1_2_arch04_arch05.py",
+    "stage_b_script": "scripts/phase4/validate_fixed_point_luts.py",
+    "stage_d_script": "scripts/phase4/map_full_model.py",
+    "command": ".\\.venv\\Scripts\\python.exe scripts/phase4_1/run_wp1_2_arch04_arch05.py"
+  },
+  "output_artifacts": {
+    "unified_deployment_report_json": "results/phase-4.1/WP1.2/hv04_hv05_full_deployment_report.json",
+    "stage_b_report_json": "results/phase-4.1/WP1.2/stage_b_arch04_arch05_report.json",
+    "stage_d_raw_json": "results/phase-4.1/WP1.2/stage_d_arch04_arch05_raw.json",
+    "evaluation_report_md": "results/phase-4.1/WP1.2/wp1.2_deployment_report.md",
+    "implementation_summary_md": "results/phase-4.1/WP1.2/wp1.2_implementation_summary.md",
+    "test_evidence_json": "results/phase-4.1/WP1.2/wp1.2_test_evidence.json",
+    "manifest_json": "results/phase-4.1/WP1.2/wp1.2_manifest.json",
+    "per_seed_dir": "results/phase-4.1/WP1.2/per_seed/",
+    "phase4_1_doc_md": "docs/phase-4.1/wp1-2-arch04-arch05-deployment.md"
+  }
+}

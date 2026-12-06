@@ -1,0 +1,40 @@
+{
+  "architecture_id": "ARCH-04",
+  "seed": 43,
+  "backbone": "time_conditioned_s5",
+  "payload_mode": "continuous_fp32",
+  "checkpoint_path": "results\\phase-3\\raw\\wp2_shd\\sigma_delta_k64\\time_conditioned_s5\\seed_43\\checkpoints\\best_model.pt",
+  "checkpoint_sha256": "813e8d22486eab39a799dbd3e2fd9a79b637fd52c08a6216f896554488af4fd3",
+  "parameter_count": 225300,
+  "total_samples": 2264,
+  "correct_predictions": 1957,
+  "fp32_accuracy": 0.8643992932862191,
+  "fp32_f1_macro": 0.8570921565468179,
+  "implementation_classification": "REFERENCE_FP32",
+  "evidence_level": "1_reference_fp32_evaluation",
+  "spiking_neuron_reset": false,
+  "reference_emulator_parity": {
+    "num_samples": 2264,
+    "fp32_accuracy": 0.8643992932862191,
+    "target_accuracy": 0.8643992932862191,
+    "delta_accuracy_pp": 0.0,
+    "retention_pct": 100.0,
+    "prediction_agreement_pct": 100.0,
+    "logit_mae": 1.1886231991976548e-06,
+    "logit_linf_error": 1.5073432727774616e-05,
+    "logit_cosine_similarity_mean": 0.9999999999999638,
+    "logit_cosine_similarity_min": 0.999999999999603,
+    "state_relative_l2_error_by_layer": [],
+    "state_relative_l2_error_mean": null
+  },
+  "packet_and_sparsity": {
+    "mean_valid_tokens_per_sample": 67.29240282685512,
+    "mean_active_input_events_per_sample": 7685.229240282685,
+    "mean_layer0_spikes_per_sample": null,
+    "mean_layer1_spikes_per_sample": null,
+    "estimated_noc_bytes_per_sample": 30740.91696113074,
+    "note": "Non-spiking TimeConditionedS5 emits continuous float GELU activations rather than binary/graded spikes."
+  },
+  "memory_estimate_fp32_bytes": 909580,
+  "physical_hardware_executed": false
+}

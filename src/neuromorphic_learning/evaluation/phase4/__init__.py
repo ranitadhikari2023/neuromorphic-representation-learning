@@ -13,9 +13,11 @@ from neuromorphic_learning.evaluation.phase4.decay_approximations import (
     compute_quantized_decay,
 )
 from neuromorphic_learning.evaluation.phase4.fixed_point import (
+    FixedPointTimeConditionedS5,
     FixedPointVariableDtSpikingSSM,
     PlatformPrecisionContract,
     calibrate_fixed_point_scales,
+    calibrate_time_conditioned_s5_scales,
 )
 from neuromorphic_learning.evaluation.phase4.memory_estimator import (
     estimate_detailed_hardware_memory,
@@ -35,12 +37,14 @@ from neuromorphic_learning.evaluation.phase4.provenance import (
 
 __all__ = [
     "DecayApproximationConfig",
+    "FixedPointTimeConditionedS5",
     "FixedPointVariableDtSpikingSSM",
     "PlatformPrecisionContract",
     "benchmark_decay_methods",
     "build_phase4_provenance",
     "calibrate_and_save_checkpoint",
     "calibrate_fixed_point_scales",
+    "calibrate_time_conditioned_s5_scales",
     "compute_fidelity_metrics",
     "compute_quantized_decay",
     "compute_weight_sqnr_db",
