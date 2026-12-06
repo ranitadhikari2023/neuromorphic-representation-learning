@@ -1,0 +1,104 @@
+{
+  "work_package": "WP1.3",
+  "generated_utc": "2026-12-06T20:00:26.302824+00:00",
+  "status": "COMPLETED",
+  "protocol_file": "results/phase-4.1/WP1.3/protocol/hv09_measurement_protocol.md",
+  "primary_report": "results/phase-4.1/WP1.3/hv09_energy_report.json",
+  "primary_report_sha256": "6675b3a2e8dd12a6fd6d8e304e060f247ec55eb0dc9e9ef36f885f1c4ef70a2a",
+  "historical_phase4_report_sha256": "eaf16679cbc3115a67dbc1b0f8d81d12e149bd952fce8ea711b724de08202512",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "configurations": [
+    "ARCH-01",
+    "ARCH-02",
+    "K=16"
+  ],
+  "checkpoints": {
+    "ARCH-01": {
+      "42": {
+        "path": "results/phase-4/predeployment/arch01_dirac_graded8b_qat/seed_42/checkpoints/best_model.pt",
+        "sha256": "c84b63129b475453477f558c79e751fc8c34d9e72f0605a0aa2b4e95f9c90ade"
+      },
+      "43": {
+        "path": "results/phase-4/predeployment/arch01_dirac_graded8b_qat/seed_43/checkpoints/best_model.pt",
+        "sha256": "15882abd7912f127687c2e97c0593008df34cd3478c4077b949d3ef95ef2edf9"
+      },
+      "44": {
+        "path": "results/phase-4/predeployment/arch01_dirac_graded8b_qat/seed_44/checkpoints/best_model.pt",
+        "sha256": "857d2ca9d4ceddb66b2b9853e5feb22acd2ca8f186c7f449f50ecc5988d4ccfb"
+      }
+    },
+    "ARCH-02": {
+      "42": {
+        "path": "results/phase-3/raw/wp3_ablations/discretization/k64_dirac/seed_42/checkpoints/best_model.pt",
+        "sha256": "8017db9f358fdbc0a81f24f8a60a00d637016361f2454acb8ccf434259c113c1"
+      },
+      "43": {
+        "path": "results/phase-3/raw/wp3_ablations/discretization/k64_dirac/seed_43/checkpoints/best_model.pt",
+        "sha256": "fd05444db447d9e5edda0a7662fab8eb868d3c4d1ef2583f9f19b0c4667d59eb"
+      },
+      "44": {
+        "path": "results/phase-3/raw/wp3_ablations/discretization/k64_dirac/seed_44/checkpoints/best_model.pt",
+        "sha256": "b5ae6e06283e65560bebcf11e95a35e6c466c888277ce52f9467614791986818"
+      }
+    },
+    "K=16": {
+      "42": {
+        "path": "results/phase-3/raw/wp2_shd/sigma_delta_k16/variable_dt_spiking_ssm/seed_42/checkpoints/best_model.pt",
+        "sha256": "ce42cd7e7b15866fc48b333ea1c7d281936955c690a96f683d6ada5d04b12120"
+      },
+      "43": {
+        "path": "results/phase-3/raw/wp2_shd/sigma_delta_k16/variable_dt_spiking_ssm/seed_43/checkpoints/best_model.pt",
+        "sha256": "d6039468cf91ff195ba0108e9b6c535ffbcfcdd65cd8bb4da8a2e057180a3bf1"
+      },
+      "44": {
+        "path": "results/phase-3/raw/wp2_shd/sigma_delta_k16/variable_dt_spiking_ssm/seed_44/checkpoints/best_model.pt",
+        "sha256": "b82e424756ddb385d41ab2c832e2089eb65757631e87a653de9433f2ac51a766"
+      }
+    }
+  },
+  "measurement_parameters": {
+    "warmup_sec": 5.0,
+    "idle_sec": 10.0,
+    "active_min_sec": 10.0,
+    "min_samples_completed": 2264,
+    "repetitions_per_seed": 5,
+    "poll_interval_sec": 0.08,
+    "max_cooldown_sec": 300.0,
+    "idle_max_temp_c": 51.0,
+    "idle_max_power_w": 6.0
+  },
+  "environment": {
+    "python_version": "3.11.9",
+    "packages": {
+      "torch": "2.6.0+cu124",
+      "numpy": "2.2.6",
+      "tonic": "1.7.0"
+    },
+    "git_metadata": {
+      "git_commit": "7d0c87bbb99f181d5e59dee2dd8a3fdcd8fd2a0e",
+      "git_dirty": true
+    },
+    "hardware_metadata": {
+      "os": "Windows-10-10.0.26300-SP0",
+      "python_version": "3.11.9",
+      "python_executable": "D:\\neuromorphic-representation-learning\\.venv\\Scripts\\python.exe",
+      "cpu_count_logical": 16,
+      "cuda_available": true,
+      "torch_cuda_version": "12.4",
+      "gpu_count": 1,
+      "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+      "gpu_total_memory_bytes": 4294443008,
+      "ram_total_bytes": 16831729664,
+      "ram_available_bytes": 4287537152
+    },
+    "gpu_device_info": {
+      "name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+      "driver_version": "621.47",
+      "uuid": "GPU-fff63c5b-0004-e717-2847-9ecde7326c83"
+    }
+  }
+}

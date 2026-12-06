@@ -1,0 +1,41 @@
+{
+  "work_package": "WP1.3",
+  "recorded_utc": "2026-12-06T20:02:15+00:00",
+  "checks": [
+    {
+      "name": "ruff",
+      "command": ".\\.venv\\Scripts\\python.exe -m ruff check src tests scripts",
+      "exit_code": 0,
+      "summary": "All checks passed!"
+    },
+    {
+      "name": "mypy",
+      "command": ".\\.venv\\Scripts\\python.exe -m mypy src",
+      "exit_code": 0,
+      "summary": "Success: no issues found in 83 source files"
+    },
+    {
+      "name": "wp1_3_unit_tests",
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest tests/phase4_1/test_wp1_3_hv09_energy.py -v",
+      "exit_code": 0,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "full_pytest_suite",
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest -q",
+      "exit_code": 0,
+      "passed": 91,
+      "failed": 0,
+      "skipped": 0,
+      "duration_sec": 51.05
+    }
+  ],
+  "historical_preservation": {
+    "historical_hv09_report": "results/phase-4/aggregated/hv09_energy_report.json",
+    "historical_hv09_sha256": "eaf16679cbc3115a67dbc1b0f8d81d12e149bd952fce8ea711b724de08202512",
+    "wp1_1_commit": "41b3462c2ed436160027887bdf54d3a7b9520b18",
+    "wp1_2_commit": "7d0c87bbb99f181d5e59dee2dd8a3fdcd8fd2a0e"
+  }
+}

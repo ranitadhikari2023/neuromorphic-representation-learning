@@ -1,0 +1,114 @@
+{
+  "category": "TIER_1_ENERGY_PROXY",
+  "is_estimated": true,
+  "is_measured": false,
+  "checkpoint_path": "results/phase-3/raw/wp2_shd/sigma_delta_k16/variable_dt_spiking_ssm/seed_42/checkpoints/best_model.pt",
+  "checkpoint_sha256": "ce42cd7e7b15866fc48b333ea1c7d281936955c690a96f683d6ada5d04b12120",
+  "checkpoint_verification": {
+    "epoch": 11,
+    "best_val_acc": 0.9154411764705882,
+    "calibrated_threshold": 472.578125,
+    "tokenizer_budget": 16,
+    "tokenizer_graded_bits": null
+  },
+  "test_samples": 2264,
+  "test_correct": 1864,
+  "test_accuracy": 0.823321554770318,
+  "mean_tokens_per_sample": 16.67358657243816,
+  "synops_summary": {
+    "available": true,
+    "methodology": "variable_dt_spiking_ssm_valid_token_ac_plus_mac",
+    "is_physical_hardware_measurement": false,
+    "simulation_steps": 16.08333396911621,
+    "samples_evaluated": 2264,
+    "effective_ac_ops_per_sample": 859423.3374558304,
+    "dense_mac_ops_per_sample": 1112353.9227100818,
+    "effective_mac_ops_per_sample": 1112353.9227100818,
+    "synops_total_per_sample": 1971777.260165912,
+    "total_effective_ops_per_sample": 1971777.260165912,
+    "cost_breakdown": {
+      "frontend": {
+        "ac_ops_per_sample": 577328.2985865724,
+        "mac_ops_per_sample": 0.0,
+        "total_ops_per_sample": 577328.2985865724,
+        "description": "Sparse binary-input Linear(700, 128) ACs + tokenizer"
+      },
+      "backbone": {
+        "ac_ops_per_sample": 282095.03886925796,
+        "mac_ops_per_sample": 1109793.9227100818,
+        "total_ops_per_sample": 1391888.9615793398,
+        "description": "Variable-dt diagonal SSM (zoh, parallel_no_reset, binary) + post-spike Conv1d ACs"
+      },
+      "head": {
+        "ac_ops_per_sample": 0.0,
+        "mac_ops_per_sample": 2560.0,
+        "total_ops_per_sample": 2560.0,
+        "description": "Linear classifier head"
+      },
+      "downstream": {
+        "ac_ops_per_sample": 282095.03886925796,
+        "mac_ops_per_sample": 1112353.9227100818,
+        "total_ops_per_sample": 1394448.9615793398
+      },
+      "total": {
+        "ac_ops_per_sample": 859423.3374558303,
+        "mac_ops_per_sample": 1112353.9227100818,
+        "total_ops_per_sample": 1971777.260165912
+      },
+      "frontend_mac_fraction": 0.0,
+      "frontend_op_fraction": 0.29279590055622917
+    },
+    "layers": {
+      "encoder_linear_acs": 567931.7031802121,
+      "encoder_linear_macs": 0.0,
+      "classifier_macs": 2560.0,
+      "exp_ops_per_sample": 2134.2190821347726,
+      "var_dt_ssm_block_0": {
+        "ssm_continuous_macs": 554896.9613550409,
+        "post_spike_output_linear_ops": 114940.72084805653,
+        "post_spike_dense_ops": 546360.0850265018
+      },
+      "var_dt_ssm_block_1": {
+        "ssm_continuous_macs": 554896.9613550409,
+        "post_spike_output_linear_ops": 167154.3180212014,
+        "post_spike_dense_ops": 546360.0850265018
+      }
+    }
+  },
+  "energy_proxy": {
+    "category": "estimated_energy",
+    "is_estimated": true,
+    "is_measured": false,
+    "cost_model": "horowitz_45nm_fp32_proxy",
+    "ac_energy_pj_per_op": 0.9,
+    "mac_energy_pj_per_op": 4.6,
+    "estimated_ac_energy_uj": 0.7734810037102473,
+    "estimated_mac_energy_uj": 5.116828044466376,
+    "estimated_total_energy_uj": 5.890309048176624,
+    "assumptions": "Analytical operation-count proxy only (Horowitz 2014, 45nm CMOS); excludes SRAM/DRAM movement, NoC packet routing, and static leakage.",
+    "component_breakdown": {
+      "frontend": {
+        "estimated_ac_energy_uj": 0.5195954687279152,
+        "estimated_mac_energy_uj": 0.0,
+        "estimated_total_energy_uj": 0.5195954687279152
+      },
+      "backbone": {
+        "estimated_ac_energy_uj": 0.2538855349823322,
+        "estimated_mac_energy_uj": 5.105052044466376,
+        "estimated_total_energy_uj": 5.358937579448709
+      },
+      "head": {
+        "estimated_ac_energy_uj": 0.0,
+        "estimated_mac_energy_uj": 0.011776,
+        "estimated_total_energy_uj": 0.011776
+      },
+      "downstream": {
+        "estimated_ac_energy_uj": 0.2538855349823322,
+        "estimated_mac_energy_uj": 5.116828044466376,
+        "estimated_total_energy_uj": 5.370713579448709
+      },
+      "frontend_energy_fraction": 0.08821191969354455
+    }
+  },
+  "eval_duration_sec": 7.1561018000065815
+}
