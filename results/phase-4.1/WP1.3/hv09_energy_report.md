@@ -101,3 +101,4 @@ Historical GPU telemetry was not merged directly with new seeds `43` and `44` be
 
 - **CPU Package Energy (RAPL):** Unavailable (`UNAVAILABLE_WINDOWS_NO_RAPL_SYSFS` — Windows lacks Linux `/sys/class/powercap/intel-rapl`).
 - **Loihi 2 / SpiNNaker2 Physical Silicon:** `BLOCKED_REQUIRES_PHYSICAL_HARDWARE` — no physical neuromorphic hardware or vendor power probes are connected; Tier 1 analytical proxies and RTX 3050 Ti GPU telemetry are never used as substitutes.
+

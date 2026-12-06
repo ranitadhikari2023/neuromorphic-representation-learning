@@ -21,3 +21,4 @@
 1. **Historical Phase 4 Preservation:** The legacy single-seed report at `results/phase-4/aggregated/hv09_energy_report.json` was left unmodified (verified SHA-256 `eaf16679cbc3115a67dbc1b0f8d81d12e149bd952fce8ea711b724de08202512`).
 2. **WP1.1 & WP1.2 Preservation:** Commits `41b3462c2ed436160027887bdf54d3a7b9520b18` (WP1.1) and `7d0c87bbb99f181d5e59dee2dd8a3fdcd8fd2a0e` (WP1.2) and all existing Phase 0–4 checkpoints remain untouched.
 3. **Strict Evidence Separation:** Tier 1 45nm operation proxies, Tier 3 host laptop GPU telemetry (`NVIDIA GeForce RTX 3050 Ti Laptop GPU`), and unavailable Tier 4–5 physical neuromorphic silicon measurements (`Loihi 2` / `SpiNNaker2`) are explicitly separated and never cross-labeled.
+

@@ -21,3 +21,4 @@
 
 4. **Unit & Schema Verification ([test_wp1_3_hv09_energy.py](file:///d:/neuromorphic-representation-learning/tests/phase4_1/test_wp1_3_hv09_energy.py)):**
    - Verified Horowitz constants math, telemetry CSV parsing, trapezoidal integration + baseline subtraction, thermal idle cooldown & external-app rejection, self-PID filtering, invalid telemetry detection, `ddof=1` 3-seed aggregation, unavailability guard, and generated report schema.
+
