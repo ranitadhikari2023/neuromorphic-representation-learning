@@ -1,0 +1,74 @@
+{
+  "work_package": "WP2.1",
+  "phase": "phase-4.1",
+  "wave": "wave-2",
+  "title": "Remove the Host Tokenization Bottleneck",
+  "generated_at_utc": "2026-12-07T20:51:57.708098+00:00",
+  "git": {
+    "git_commit": "a053df26d957a2d3b7284eafa16e357ea8ae3b94",
+    "git_dirty": true
+  },
+  "hardware": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.11.9",
+    "cpu_count_logical": 16,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU"
+  },
+  "packages": {
+    "torch": "2.6.0+cu124",
+    "numpy": "2.2.6"
+  },
+  "dataset": {
+    "name": "SHD",
+    "split": "test",
+    "num_test_samples": 2264,
+    "representation_mode": "raw_events",
+    "manifest_path": "data/manifests/shd_raw_manifest.json",
+    "manifest_sha256": "008da80cfb779d6a38980701b7c887ac550d0ecb2b817f93d04dbd63bbc63328"
+  },
+  "tokenizer_config": {
+    "default_mode": "event_driven",
+    "reference_oracle_mode": "reference",
+    "step_us": 500.0,
+    "max_tokens": 256
+  },
+  "benchmark_protocol": {
+    "script": "scripts/phase4/run_latency_benchmarks.py",
+    "batch_sizes": [
+      1,
+      64
+    ],
+    "cpu_threads_tested": [
+      1,
+      16
+    ],
+    "warmup_iters_b1": 10,
+    "timed_iters_b1": 100,
+    "warmup_iters_b64": 5,
+    "timed_iters_b64": 20,
+    "primary_statistic": "median_ms"
+  },
+  "acceptance": {
+    "differential_all_2264_bit_identical": true,
+    "cpu1t_b1_t_tok_le_t_model": true
+  },
+  "artifacts": {
+    "baseline/hv08_latency_report.json": {
+      "path": "results/phase-4.1/WP2.1/baseline/hv08_latency_report.json",
+      "sha256": "f8e1270391f97bc409fc5bfb1082f3a365a201a78b19120b090a99f8cfd6cfe8"
+    },
+    "hv08/hv08_latency_report.json": {
+      "path": "results/phase-4.1/WP2.1/hv08/hv08_latency_report.json",
+      "sha256": "9316073649d9f27a8f94a66790aa2f06c964a122a0f11fbbbc915cc0f0dfcfa8"
+    },
+    "differential_validation_report.json": {
+      "path": "results/phase-4.1/WP2.1/differential_validation_report.json",
+      "sha256": "c94ab84b8a8b51a510f794d37649c581ccfcab0978b8b701fb26c2de5fd1920a"
+    },
+    "wp2.1_benchmark_summary.json": {
+      "path": "results/phase-4.1/WP2.1/wp2.1_benchmark_summary.json",
+      "sha256": "623a7421492ec9bdd54835f7b5079cd3e3c105dc06be35f0c1337018ef3243d3"
+    }
+  }
+}

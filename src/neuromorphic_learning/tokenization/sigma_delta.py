@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+import numpy as np
 import torch
 import torch.nn as nn
 
@@ -21,9 +22,14 @@ class SigmaDeltaTokenizer(BaseEventTokenizer):
     token whenever ``||delta_s||_p >= threshold`` (or any channel exceeds
     ``threshold`` under ``per_channel`` norm).
 
-    Supports both:
-    - ``mode="vectorized"``: fine micro-slice processing (e.g., ``step_us=500.0``)
-      using sparse indexed event accumulation without dense 700-channel matmuls.
+    Supports:
+    - ``mode="event_driven"`` (default): O(N_events) CSR event-driven processing
+      preserving exact 500 us micro-slice accumulation, decay, threshold, and
+      reset semantics without allocating dense ``(B, S_max, D_tok)`` grids.
+    - ``mode="vectorized"``: alias for the production ``event_driven`` path on CPU
+      (and falls back to the vectorized tensor path on non-CPU devices).
+    - ``mode="reference"``: original 500 us step-unrolled vectorized oracle
+      retained independently for differential validation.
     - ``mode="event_by_event"``: exact unique-timestamp event-by-event reference.
     """
 
@@ -39,7 +45,7 @@ class SigmaDeltaTokenizer(BaseEventTokenizer):
         binary_output: bool = True,
         max_tokens: int | None = 256,
         learnable_proj: bool = False,
-        mode: str = "vectorized",
+        mode: str = "event_driven",
     ) -> None:
         eff_dim = int(token_dim) if token_dim is not None else int(input_channels)
         super().__init__(
@@ -52,7 +58,7 @@ class SigmaDeltaTokenizer(BaseEventTokenizer):
             raise ValueError(f"Unsupported norm_type '{norm_type}'")
         if reset_mode not in ("error_feedback", "soft_reset"):
             raise ValueError(f"Unsupported reset_mode '{reset_mode}'")
-        if mode not in ("vectorized", "event_by_event"):
+        if mode not in ("event_driven", "vectorized", "reference", "event_by_event"):
             raise ValueError(f"Unsupported mode '{mode}'")
 
         self.threshold = float(threshold)
@@ -410,6 +416,387 @@ class SigmaDeltaTokenizer(BaseEventTokenizer):
             },
         )
 
+    def _compute_norm_np(self, delta: np.ndarray) -> float:
+        if self.norm_type == "l1":
+            return float(np.abs(delta).sum())
+        if self.norm_type == "l2":
+            return float(np.linalg.norm(delta, ord=2))
+        return float(np.max(np.abs(delta)))
+
+    def _quantize_emission_np(self, delta: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """NumPy equivalent of ``_quantize_emission`` for a single triggering sample."""
+        if not self.binary_output:
+            return delta.copy(), delta.copy()
+        if self.norm_type == "per_channel":
+            token = (delta >= np.float32(self.threshold)).astype(np.float32)
+            return token, token * np.float32(self.threshold)
+        token = (delta >= np.float32(1.0)).astype(np.float32)
+        if not np.any(token):
+            top_idx = int(np.argmax(delta))
+            token[top_idx] = np.float32(1.0)
+            fb = delta.copy()
+        else:
+            fb = token
+        if self.reset_mode == "soft_reset":
+            return token, delta.copy()
+        return token, fb
+
+    def _forward_event_driven_l1_fast(
+        self,
+        t_np: np.ndarray,
+        x_np: np.ndarray,
+        p_np: np.ndarray,
+        counts_np: np.ndarray,
+        counts: torch.Tensor,
+        durs: torch.Tensor,
+        n_steps: int,
+        cap: int,
+        step_us: float,
+    ) -> TokenizationOutput:
+        """O(N_events) CSR event-driven L1 pure-integrator path (bit-identical to vectorized)."""
+        bs = int(counts_np.shape[0])
+        tokens_buf = np.zeros((bs, cap, self.token_dim), dtype=np.float32)
+        ts_buf = np.zeros((bs, cap), dtype=np.float64)
+        lengths_out = np.zeros((bs,), dtype=np.int64)
+        thresh_f32 = np.float32(self.threshold)
+        is_error_fb = self.reset_mode == "error_feedback"
+        offset = 0
+
+        for b in range(bs):
+            n_ev = int(counts_np[b])
+            if n_ev == 0:
+                continue
+
+            t_b = t_np[offset : offset + n_ev]
+            x_b = x_np[offset : offset + n_ev]
+            p_b = p_np[offset : offset + n_ev]
+            offset += n_ev
+
+            p_f32 = p_b if p_b.dtype == np.float32 else p_b.astype(np.float32)
+            s_b = np.floor(t_b.astype(np.float64) / step_us).astype(np.int64)
+            np.clip(s_b, 0, n_steps - 1, out=s_b)
+
+            if n_ev > 1 and not bool(np.all(s_b[:-1] <= s_b[1:])):
+                order = np.argsort(s_b, kind="stable")
+                s_b = s_b[order]
+                x_b = x_b[order]
+                p_f32 = p_f32[order]
+
+            cum_p = np.cumsum(p_f32, dtype=np.float32)
+            if n_ev == 1:
+                end_idx = np.array([0], dtype=np.int64)
+            else:
+                step_end = np.empty(n_ev, dtype=bool)
+                step_end[:-1] = s_b[:-1] != s_b[1:]
+                step_end[-1] = True
+                end_idx = np.flatnonzero(step_end)
+            step_cum_p = cum_p[end_idx]
+            n_unique = int(end_idx.shape[0])
+
+            r_state = np.zeros(self.token_dim, dtype=np.float32)
+            z_hat = np.zeros(self.token_dim, dtype=np.float32)
+            z_hat_sum = np.float32(0.0)
+            prev_ev = 0
+            min_i = 0
+            k_out = 0
+
+            for _ in range(cap):
+                target_sum = np.float32(z_hat_sum + thresh_f32)
+                rel_idx = int(np.searchsorted(step_cum_p[min_i:], target_sum, side="left"))
+                idx = min_i + rel_idx
+                if idx >= n_unique:
+                    break
+
+                ev_end = int(end_idx[idx]) + 1
+                s_hit = int(s_b[ev_end - 1])
+                r_state += np.bincount(
+                    x_b[prev_ev:ev_end],
+                    weights=p_f32[prev_ev:ev_end],
+                    minlength=self.token_dim,
+                ).astype(np.float32)
+                prev_ev = ev_end
+                min_i = idx + 1
+
+                delta = r_state - z_hat
+                if float(np.float32(np.abs(delta).sum())) < float(thresh_f32):
+                    break
+
+                em, fb = self._quantize_emission_np(delta)
+                tokens_buf[b, k_out] = em
+                ts_buf[b, k_out] = float(s_hit + 1) * self.step_us
+                k_out += 1
+
+                if is_error_fb:
+                    z_hat += fb
+                else:
+                    z_hat[:] = r_state
+                z_hat_sum = np.float32(z_hat.sum())
+
+            lengths_out[b] = k_out
+
+        actual_k_max = max(1, int(lengths_out.max()))
+        return self._finalize_output(
+            tokens=torch.from_numpy(tokens_buf[:, :actual_k_max].copy()),
+            token_lengths=torch.from_numpy(lengths_out),
+            token_timestamps_us=torch.from_numpy(ts_buf[:, :actual_k_max].copy()),
+            raw_event_counts=counts,
+            durations_us=durs,
+            max_possible_tokens=n_steps,
+            max_tokens=cap,
+            metadata={
+                "mode": self.mode,
+                "implementation": "event_driven",
+                "step_us": self.step_us,
+                "threshold": self.threshold,
+                "norm_type": self.norm_type,
+                "tau_r_us": self.tau_r_us,
+                "reset_mode": self.reset_mode,
+                "binary_output": self.binary_output,
+            },
+        )
+
+    def _forward_event_driven_general(
+        self,
+        t_np: np.ndarray,
+        x_np: np.ndarray,
+        p_np: np.ndarray,
+        counts_np: np.ndarray,
+        counts: torch.Tensor,
+        durs: torch.Tensor,
+        n_steps: int,
+        cap: int,
+        step_us: float,
+    ) -> TokenizationOutput:
+        """O(N_events) CSR event-driven path for leaky, projected, or general norm configs."""
+        bs = int(counts_np.shape[0])
+        tokens_buf = np.zeros((bs, cap, self.token_dim), dtype=np.float32)
+        ts_buf = np.zeros((bs, cap), dtype=np.float64)
+        lengths_out = np.zeros((bs,), dtype=np.int64)
+        decay = math.exp(-self.step_us / self.tau_r_us) if self.tau_r_us is not None else 1.0
+        w_table = (
+            None
+            if self.use_identity_proj
+            else self.weight_table.detach().cpu().numpy().astype(np.float32)
+        )
+
+        # Prepare per-sample CSR slices grouped by active step_id
+        sample_steps: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
+        all_active_steps: list[np.ndarray] = []
+        offset = 0
+        for b in range(bs):
+            n_ev = int(counts_np[b])
+            if n_ev == 0:
+                empty_i = np.empty(0, dtype=np.int64)
+                empty_f = np.empty(0, dtype=np.float32)
+                sample_steps.append((empty_i, empty_i, empty_f, empty_i))
+                continue
+            t_b = t_np[offset : offset + n_ev]
+            x_b = x_np[offset : offset + n_ev]
+            p_b = p_np[offset : offset + n_ev]
+            offset += n_ev
+
+            p_f32 = p_b if p_b.dtype == np.float32 else p_b.astype(np.float32)
+            s_b = np.floor(t_b.astype(np.float64) / step_us).astype(np.int64)
+            np.clip(s_b, 0, n_steps - 1, out=s_b)
+            if n_ev > 1 and not bool(np.all(s_b[:-1] <= s_b[1:])):
+                order = np.argsort(s_b, kind="stable")
+                s_b = s_b[order]
+                x_b = x_b[order]
+                p_f32 = p_f32[order]
+
+            if n_ev == 1:
+                u_s = s_b
+                starts = np.array([0, 1], dtype=np.int64)
+            else:
+                diff = np.flatnonzero(s_b[:-1] != s_b[1:]) + 1
+                starts = np.empty(diff.size + 2, dtype=np.int64)
+                starts[0] = 0
+                starts[1:-1] = diff
+                starts[-1] = n_ev
+                u_s = s_b[starts[:-1]]
+            sample_steps.append((u_s, x_b, p_f32, starts))
+            if bs > 1:
+                all_active_steps.append(u_s)
+
+        if bs == 1:
+            # Single sample: process directly over its own active steps
+            for b in range(bs):
+                u_s, x_b, p_f32, starts = sample_steps[b]
+                if u_s.size == 0:
+                    continue
+                r_state = np.zeros(self.token_dim, dtype=np.float32)
+                z_hat = np.zeros(self.token_dim, dtype=np.float32)
+                prev_s = -1
+                k_out = 0
+                for idx in range(int(u_s.size)):
+                    s = int(u_s[idx])
+                    i0 = int(starts[idx])
+                    i1 = int(starts[idx + 1])
+                    if w_table is None:
+                        step_vec = np.bincount(
+                            x_b[i0:i1], weights=p_f32[i0:i1], minlength=self.token_dim
+                        ).astype(np.float32)
+                    else:
+                        step_vec = (w_table[x_b[i0:i1]] * p_f32[i0:i1, None]).sum(axis=0, dtype=np.float32)
+                    if not np.any(step_vec):
+                        continue
+
+                    gap = s - prev_s
+                    if decay != 1.0 and gap > 0:
+                        step_decay = np.float32(decay**gap)
+                        r_state *= step_decay
+                        if self.reset_mode == "soft_reset":
+                            z_hat *= step_decay
+                    prev_s = s
+
+                    r_state += step_vec
+                    delta = r_state - z_hat if self.reset_mode == "error_feedback" else r_state
+                    if self._compute_norm_np(delta) >= float(np.float32(self.threshold)) and k_out < cap:
+                        em, fb = self._quantize_emission_np(delta)
+                        tokens_buf[b, k_out] = em
+                        ts_buf[b, k_out] = float((s + 1) * self.step_us)
+                        k_out += 1
+                        if self.reset_mode == "error_feedback":
+                            z_hat += fb
+                        else:
+                            r_state -= fb
+                lengths_out[b] = k_out
+        else:
+            # Multi-sample with decay: step across union of active steps to match batch decay timing
+            union_steps = np.unique(np.concatenate(all_active_steps)) if all_active_steps else np.empty(0, dtype=np.int64)
+            r_states = np.zeros((bs, self.token_dim), dtype=np.float32)
+            z_hats = np.zeros((bs, self.token_dim), dtype=np.float32)
+            cursors = [0] * bs
+            prev_s = -1
+            for s_val in union_steps.tolist():
+                s = int(s_val)
+                step_vecs: dict[int, np.ndarray] = {}
+                any_nonzero = False
+                for b in range(bs):
+                    u_s, x_b, p_f32, starts = sample_steps[b]
+                    c = cursors[b]
+                    if c < u_s.size and int(u_s[c]) == s:
+                        i0 = int(starts[c])
+                        i1 = int(starts[c + 1])
+                        cursors[b] = c + 1
+                        if w_table is None:
+                            sv = np.bincount(
+                                x_b[i0:i1], weights=p_f32[i0:i1], minlength=self.token_dim
+                            ).astype(np.float32)
+                        else:
+                            sv = (w_table[x_b[i0:i1]] * p_f32[i0:i1, None]).sum(axis=0, dtype=np.float32)
+                        if np.any(sv):
+                            step_vecs[b] = sv
+                            any_nonzero = True
+                if not any_nonzero:
+                    continue
+
+                gap = s - prev_s
+                if decay != 1.0 and gap > 0:
+                    step_decay = np.float32(decay**gap)
+                    r_states *= step_decay
+                    if self.reset_mode == "soft_reset":
+                        z_hats *= step_decay
+                prev_s = s
+
+                for b, sv in step_vecs.items():
+                    r_states[b] += sv
+                for b in range(bs):
+                    delta = r_states[b] - z_hats[b] if self.reset_mode == "error_feedback" else r_states[b]
+                    k_out = int(lengths_out[b])
+                    if self._compute_norm_np(delta) >= float(np.float32(self.threshold)) and k_out < cap:
+                        em, fb = self._quantize_emission_np(delta)
+                        tokens_buf[b, k_out] = em
+                        ts_buf[b, k_out] = float((s + 1) * self.step_us)
+                        lengths_out[b] = k_out + 1
+                        if self.reset_mode == "error_feedback":
+                            z_hats[b] += fb
+                        else:
+                            r_states[b] -= fb
+
+        actual_k_max = max(1, int(lengths_out.max()))
+        return self._finalize_output(
+            tokens=torch.from_numpy(tokens_buf[:, :actual_k_max].copy()),
+            token_lengths=torch.from_numpy(lengths_out),
+            token_timestamps_us=torch.from_numpy(ts_buf[:, :actual_k_max].copy()),
+            raw_event_counts=counts,
+            durations_us=durs,
+            max_possible_tokens=n_steps,
+            max_tokens=cap,
+            metadata={
+                "mode": self.mode,
+                "implementation": "event_driven",
+                "step_us": self.step_us,
+                "threshold": self.threshold,
+                "norm_type": self.norm_type,
+                "tau_r_us": self.tau_r_us,
+                "reset_mode": self.reset_mode,
+                "binary_output": self.binary_output,
+            },
+        )
+
+    def _forward_event_driven(
+        self,
+        t_us: torch.Tensor,
+        x: torch.Tensor,
+        p: torch.Tensor,
+        counts: torch.Tensor,
+        durs: torch.Tensor,
+        max_tokens: int | None,
+    ) -> TokenizationOutput:
+        t_np = t_us.detach().numpy()
+        x_np = x.detach().numpy().astype(np.int64, copy=False)
+        p_np = p.detach().numpy()
+        counts_np = counts.detach().numpy().astype(np.int64, copy=False)
+        durs_np = durs.detach().numpy()
+
+        step_us = max(1.0, self.step_us)
+        max_dur = float(durs_np.max()) if durs_np.size > 0 else step_us
+        n_steps = min(max(1, int(math.ceil(max_dur / step_us)) + 1), 4096)
+        cap = max(1, int(max_tokens if max_tokens is not None else (self.max_tokens or n_steps)))
+
+        if (
+            self.tau_r_us is None
+            and self.norm_type == "l1"
+            and self.use_identity_proj
+            and (p_np.size == 0 or bool(np.all(p_np >= 0)))
+        ):
+            return self._forward_event_driven_l1_fast(
+                t_np=t_np,
+                x_np=x_np,
+                p_np=p_np,
+                counts_np=counts_np,
+                counts=counts,
+                durs=durs,
+                n_steps=n_steps,
+                cap=cap,
+                step_us=step_us,
+            )
+
+        return self._forward_event_driven_general(
+            t_np=t_np,
+            x_np=x_np,
+            p_np=p_np,
+            counts_np=counts_np,
+            counts=counts,
+            durs=durs,
+            n_steps=n_steps,
+            cap=cap,
+            step_us=step_us,
+        )
+
+    def forward_reference(
+        self,
+        events: torch.Tensor | RawEventBatch,
+        event_counts: torch.Tensor | None = None,
+        durations_us: torch.Tensor | None = None,
+        *,
+        max_tokens: int | None = None,
+    ) -> TokenizationOutput:
+        """Run the original 500 us step-unrolled vectorized reference oracle."""
+        t_us, x, p, counts, durs = self._unpack_inputs(events, event_counts, durations_us)
+        return self._forward_vectorized(t_us, x, p, counts, durs, max_tokens=max_tokens)
+
     def forward(
         self,
         events: torch.Tensor | RawEventBatch,
@@ -421,7 +808,9 @@ class SigmaDeltaTokenizer(BaseEventTokenizer):
         t_us, x, p, counts, durs = self._unpack_inputs(events, event_counts, durations_us)
         if self.mode == "event_by_event":
             return self._forward_event_by_event(t_us, x, p, counts, durs, max_tokens=max_tokens)
-        return self._forward_vectorized(t_us, x, p, counts, durs, max_tokens=max_tokens)
+        if self.mode == "reference" or t_us.device.type != "cpu":
+            return self._forward_vectorized(t_us, x, p, counts, durs, max_tokens=max_tokens)
+        return self._forward_event_driven(t_us, x, p, counts, durs, max_tokens=max_tokens)
 
 
 @torch.no_grad()

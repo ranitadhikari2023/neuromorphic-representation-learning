@@ -1,0 +1,55 @@
+{
+  "work_package": "WP2.1",
+  "stage": "Stage C - Exact Differential Validation",
+  "dataset": "SHD",
+  "split": "test",
+  "expected_samples": 2264,
+  "batch_size": 64,
+  "all_bit_identical": true,
+  "workloads": [
+    {
+      "workload": "K=16 (SigmaDelta Binary)",
+      "budget_k": 16,
+      "graded_bits": null,
+      "total_samples": 2264,
+      "mismatches_tokens": 0,
+      "mismatches_token_timestamps_us": 0,
+      "mismatches_token_lengths": 0,
+      "dtype_or_shape_mismatches": 0,
+      "bit_identical": true
+    },
+    {
+      "workload": "K=64 (ARCH-01 Dirac Graded8b QAT)",
+      "budget_k": 64,
+      "graded_bits": 8,
+      "total_samples": 2264,
+      "mismatches_tokens": 0,
+      "mismatches_token_timestamps_us": 0,
+      "mismatches_token_lengths": 0,
+      "dtype_or_shape_mismatches": 0,
+      "bit_identical": true
+    },
+    {
+      "workload": "K=64 (ARCH-02 Dirac Binary)",
+      "budget_k": 64,
+      "graded_bits": null,
+      "total_samples": 2264,
+      "mismatches_tokens": 0,
+      "mismatches_token_timestamps_us": 0,
+      "mismatches_token_lengths": 0,
+      "dtype_or_shape_mismatches": 0,
+      "bit_identical": true
+    },
+    {
+      "workload": "K=100 (SigmaDelta Binary)",
+      "budget_k": 100,
+      "graded_bits": null,
+      "total_samples": 2264,
+      "mismatches_tokens": 0,
+      "mismatches_token_timestamps_us": 0,
+      "mismatches_token_lengths": 0,
+      "dtype_or_shape_mismatches": 0,
+      "bit_identical": true
+    }
+  ]
+}
