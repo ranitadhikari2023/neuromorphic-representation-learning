@@ -1,0 +1,5 @@
+architecture,learning_rule,params,seed_42,seed_43,seed_44,mean_accuracy,std_accuracy
+"ALIF RNN (1-layer, K=64)",e-prop (symmetric),35476,0.668286,0.657686,0.670053,0.665342,0.006689
+"ALIF RNN (1-layer, K=64)",SG-BPTT,35476,0.752208,0.779152,0.791961,0.774441,0.020291
+"TemporalSpikingPCN (ReLU, SD K=16)",SG-BPTT,92180,0.436837,0.399293,0.423587,0.419906,0.019041
+"BinarySpikingPCN (vth=0.5, SD K=16)",SG-BPTT,92180,0.125442,0.171820,0.090989,0.129417,0.040562

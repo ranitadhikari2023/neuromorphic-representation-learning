@@ -20,6 +20,21 @@ from neuromorphic_learning.training.eligibility_traces import (
 )
 
 
+class _PiecewiseQuadraticSpikeFn(torch.autograd.Function):
+    """Heaviside spike forward with piecewise-quadratic surrogate derivative backward."""
+
+    @staticmethod
+    def forward(ctx: Any, v_norm: torch.Tensor) -> torch.Tensor:
+        ctx.save_for_backward(v_norm)
+        return (v_norm >= 1.0).to(torch.float32)
+
+    @staticmethod
+    def backward(ctx: Any, *grad_outputs: torch.Tensor) -> torch.Tensor:
+        (v_norm,) = ctx.saved_tensors
+        grad_out = grad_outputs[0]
+        return grad_out * surrogate_piecewise_derivative(v_norm)
+
+
 class EPropSpikingSequenceModel(BaseSequenceModel):
     """Variable-Delta-t Recurrent Spiking SNN/SSM trained via strictly causal forward-only e-prop.
 
@@ -121,6 +136,50 @@ class EPropSpikingSequenceModel(BaseSequenceModel):
             logits=logits,
             spike_records={"eprop_spikes": spk_out},
             aux_stats={"feedback_mode": self.feedback_mode, "mean_valid_tokens": float(dt_info.safe_lengths.float().mean().item())},
+        )
+
+    def forward_bptt(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+        timestamps_us: torch.Tensor | None = None,
+        durations_us: torch.Tensor | None = None,
+    ) -> ModelOutput:
+        """Differentiable SG-BPTT forward pass matching ``forward_with_stats`` topology."""
+        del durations_us
+        bsz, k_max, _ = x.shape
+        dt_info = extract_inter_token_intervals(
+            timestamps_us=timestamps_us,
+            token_lengths=lengths,
+            batch_size=bsz,
+            seq_len=k_max,
+            device=x.device,
+        )
+        alpha = torch.exp(-dt_info.delta_t_sec.unsqueeze(-1) / self.tau_m_sec.view(1, 1, -1))
+
+        v = torch.zeros((bsz, self.d_model), device=x.device, dtype=torch.float32)
+        s_prev = torch.zeros((bsz, self.d_model), device=x.device, dtype=torch.float32)
+        spk_steps: list[torch.Tensor] = []
+
+        for k in range(k_max):
+            m_k = dt_info.valid_mask[:, k].unsqueeze(-1).to(torch.float32)
+            drive = self.w_in(x[:, k, :].float())
+            if self.w_rec is not None:
+                drive = drive + self.w_rec(s_prev)
+            v_cand = alpha[:, k, :] * v + drive - self.vth * s_prev
+            v = m_k * v_cand + (1.0 - m_k) * v
+            s_k_raw = _PiecewiseQuadraticSpikeFn.apply(v / self.vth)
+            s_k = s_k_raw * m_k
+            spk_steps.append(s_k)
+            s_prev = s_k
+
+        spk_out = torch.stack(spk_steps, dim=1) if spk_steps else torch.zeros((bsz, 0, self.d_model), device=x.device)
+        pooled = pool_sequence(spk_out, lengths=dt_info.safe_lengths, mode="mean")
+        logits = self.classifier(pooled)
+        return ModelOutput(
+            logits=logits,
+            spike_records={"eprop_spikes": spk_out},
+            aux_stats={"training_rule": "sg_bptt", "mean_valid_tokens": float(dt_info.safe_lengths.float().mean().item())},
         )
 
     def extract_embeddings(

@@ -1,0 +1,39 @@
+{
+  "work_package": "WP2.3",
+  "phase": "phase-4.1",
+  "wave": "wave-2",
+  "generated_at_utc": "2026-12-07T23:47:09.362275+00:00",
+  "git_commit": "910e7c2dd602e75a0dc7aa36b61ca78ef219967d",
+  "python_version": "3.11.9",
+  "torch_version": "2.6.0+cu124",
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "epochs": 12,
+  "optimizer": "AdamW(lr=1e-3, weight_decay=1e-4)",
+  "batch_size": 32,
+  "delta_pp_alif_eprop_vs_sg_bptt": 10.909893992932862,
+  "gate_g3_decision": "Case 2 (delta_pp > 2.0 pp: learning-rule gap persists)",
+  "artifacts": {
+    "control_a_alif_sg_bptt_results.json": {
+      "path": "results/phase-4.1/WP2.3/control_a_alif_sg_bptt_results.json",
+      "sha256": "92bb10315d4c0cc26cf88e1eb51a55ac21bb251371b721130680db81946d4b38"
+    },
+    "control_b_pcn_sg_bptt_results.json": {
+      "path": "results/phase-4.1/WP2.3/control_b_pcn_sg_bptt_results.json",
+      "sha256": "3cb7abcec78b331389925453900664d5a9351a5f526bb9ae0af830c614a5bffd"
+    },
+    "control_b_binary_spiking_pcn_results.json": {
+      "path": "results/phase-4.1/WP2.3/control_b_binary_spiking_pcn_results.json",
+      "sha256": "87ac117400c34d2eb92127e0c2556ee4dc2a648c24f3c947c54d3014c4948657"
+    },
+    "wp2.3_matched_architecture_comparison.csv": {
+      "path": "results/phase-4.1/WP2.3/wp2.3_matched_architecture_comparison.csv",
+      "sha256": "e7207c150998be3e1180888374e208fba8507b7552c6467fb42ecd6d7a528d06"
+    }
+  }
+}

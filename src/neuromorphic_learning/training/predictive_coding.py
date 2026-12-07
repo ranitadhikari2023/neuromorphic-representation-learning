@@ -14,6 +14,24 @@ from neuromorphic_learning.models.base import BaseSequenceModel, ModelOutput, po
 from neuromorphic_learning.models.spiking_ssm.variable_dt_dynamics import (
     extract_inter_token_intervals,
 )
+from neuromorphic_learning.training.eligibility_traces import (
+    surrogate_piecewise_derivative,
+)
+
+
+class _BinarySpikeSurrogateFn(torch.autograd.Function):
+    """Binary spike forward with piecewise-quadratic surrogate derivative backward."""
+
+    @staticmethod
+    def forward(ctx: Any, mu_norm: torch.Tensor) -> torch.Tensor:
+        ctx.save_for_backward(mu_norm)
+        return (mu_norm >= 1.0).to(mu_norm.dtype)
+
+    @staticmethod
+    def backward(ctx: Any, *grad_outputs: torch.Tensor) -> torch.Tensor:
+        (mu_norm,) = ctx.saved_tensors
+        grad_out = grad_outputs[0]
+        return grad_out * surrogate_piecewise_derivative(mu_norm)
 
 
 class TemporalSpikingPCN(BaseSequenceModel):
@@ -152,6 +170,57 @@ class TemporalSpikingPCN(BaseSequenceModel):
             aux_stats={"k_settle": self.k_settle, "free_energy_step0": fe_traces[0] if fe_traces else []},
         )
 
+    def _settle_step_bptt(
+        self,
+        x_k: torch.Tensor,
+        mu_prev: torch.Tensor,
+        alpha_k: torch.Tensor,
+    ) -> torch.Tensor:
+        """Differentiable free-energy settling step matching ``_settle_step``."""
+        prior = alpha_k.unsqueeze(-1) * mu_prev
+        mu = prior + 0.5 * (x_k @ self.w_gen)
+        for _ in range(self.k_settle):
+            f_mu = self._act(mu)
+            x_pred = f_mu @ self.w_gen.t()
+            e_0 = x_k - x_pred
+            e_temp = mu - prior
+            d_f_d_mu = -(e_0 @ self.w_gen) * self._act_grad(mu) + self.lambda_temp * e_temp
+            mu = mu - self.eta_state * d_f_d_mu
+        out: torch.Tensor = mu
+        return out
+
+    def forward_bptt(
+        self,
+        x: torch.Tensor,
+        lengths: torch.Tensor | None = None,
+        timestamps_us: torch.Tensor | None = None,
+        durations_us: torch.Tensor | None = None,
+    ) -> ModelOutput:
+        """Differentiable SG-BPTT forward pass matching ``forward_with_stats``."""
+        del durations_us
+        bsz, k_max, _ = x.shape
+        dt_info = extract_inter_token_intervals(
+            timestamps_us=timestamps_us, token_lengths=lengths, batch_size=bsz, seq_len=k_max, device=x.device
+        )
+        alpha = torch.exp(-dt_info.delta_t_sec / self.tau_m_sec)
+        mu = torch.zeros((bsz, self.d_model), device=x.device, dtype=torch.float32)
+        mu_steps: list[torch.Tensor] = []
+
+        for k in range(k_max):
+            m_k = dt_info.valid_mask[:, k].unsqueeze(-1).to(torch.float32)
+            mu_k = self._settle_step_bptt(x[:, k, :].float(), mu, alpha[:, k])
+            mu = m_k * mu_k + (1.0 - m_k) * mu
+            mu_steps.append(self._act(mu) * m_k)
+
+        mu_seq = torch.stack(mu_steps, dim=1) if mu_steps else torch.zeros((bsz, 0, self.d_model), device=x.device)
+        pooled = pool_sequence(mu_seq, lengths=dt_info.safe_lengths, mode="mean")
+        logits = pooled @ self.w_cls.t() + self.b_cls
+        return ModelOutput(
+            logits=logits,
+            spike_records={"pcn_latents": mu_seq},
+            aux_stats={"k_settle": self.k_settle, "training_rule": "sg_bptt"},
+        )
+
     def extract_embeddings(
         self,
         x: torch.Tensor,
@@ -224,6 +293,43 @@ class TemporalSpikingPCN(BaseSequenceModel):
             "fe_initial": fe_initial,
             "fe_final": fe_final,
         }
+
+
+class BinarySpikingPCN(TemporalSpikingPCN):
+    """Binary-spiking variant of TemporalSpikingPCN using surrogate gradients (WP2.3 Control B2)."""
+
+    model_family = "binary_spiking_pcn"
+    baseline_role = "phase4_1_wp2_3_binary_pcn"
+
+    def __init__(
+        self,
+        input_dim: int,
+        d_model: int,
+        num_classes: int,
+        k_settle: int = 10,
+        eta_state: float = 0.15,
+        eta_weight: float = 0.01,
+        lambda_temp: float = 0.25,
+        tau_m_sec: float = 0.03,
+        vth: float = 0.5,
+    ) -> None:
+        super().__init__(
+            input_dim=input_dim,
+            d_model=d_model,
+            num_classes=num_classes,
+            k_settle=k_settle,
+            eta_state=eta_state,
+            eta_weight=eta_weight,
+            lambda_temp=lambda_temp,
+            tau_m_sec=tau_m_sec,
+        )
+        self.vth = float(vth)
+
+    def _act(self, mu: torch.Tensor) -> torch.Tensor:  # type: ignore[override]
+        return _BinarySpikeSurrogateFn.apply(mu / self.vth)  # type: ignore[no-any-return]
+
+    def _act_grad(self, mu: torch.Tensor) -> torch.Tensor:  # type: ignore[override]
+        return surrogate_piecewise_derivative(mu / self.vth) / self.vth
 
 
 class HybridLocalPCReadout(BaseSequenceModel):
