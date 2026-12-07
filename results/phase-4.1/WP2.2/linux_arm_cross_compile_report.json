@@ -1,0 +1,22 @@
+{
+  "work_package": "WP2.2",
+  "environment": "WSL2 Ubuntu 24.04.1 LTS",
+  "status": "PASS",
+  "installation_method": "apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi",
+  "compiler": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+  "compile_command": "arm-none-eabi-gcc -std=c11 -Wall -Wextra -Werror -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -c src/neuromorphic_learning/evaluation/phase4/spinnaker2_kernel.c -o results/phase-4.1/WP2.2/spinnaker2_kernel_cortex_m4f.o",
+  "exit_code": 0,
+  "warnings": 0,
+  "object_file": "results/phase-4.1/WP2.2/spinnaker2_kernel_cortex_m4f.o",
+  "object_sha256": "d19232feaa14a93fc7b59c2d84ff3601e5117dd1b859366f84da2ea0c6d74340",
+  "target_architecture": "armv7e-m (elf32-littlearm, Cortex-M4F)",
+  "size_bytes": {
+    "text": 896,
+    "data": 0,
+    "bss": 0,
+    "total": 896
+  },
+  "arm_none_eabi_size_output": "text\t   data\t    bss\t    dec\t    hex\tfilename\n    896\t      0\t      0\t    896\t    380\tresults/phase-4.1/WP2.2/spinnaker2_kernel_cortex_m4f.o",
+  "arm_none_eabi_objdump_f": "results/phase-4.1/WP2.2/spinnaker2_kernel_cortex_m4f.o:     file format elf32-littlearm\narchitecture: armv7e-m, flags 0x00000011:\nHAS_RELOC, HAS_SYMS\nstart address 0x00000000",
+  "arm_none_eabi_nm_output": "U __aeabi_ldivmod\n00000044 t div_round_32767\n00000000 t sat_int16\n000000cc T var_dt_ssm_step_int16"
+}

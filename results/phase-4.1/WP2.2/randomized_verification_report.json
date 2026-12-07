@@ -1,0 +1,10 @@
+{
+  "work_package": "WP2.2",
+  "status": "BLOCKED",
+  "blocker": "OSError: [WinError 4551] An Application Control policy has blocked this file",
+  "lib_path": "results\\phase-4.1\\WP2.2\\spinnaker2_kernel.dll",
+  "total_transitions": 0,
+  "state_mismatches": null,
+  "output_mismatches": null,
+  "all_bit_exact": false
+}

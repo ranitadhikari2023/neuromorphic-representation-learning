@@ -1,0 +1,6 @@
+{
+  "work_package": "WP2.2",
+  "status": "BLOCKED",
+  "blocker": "OSError: [WinError 4551] An Application Control policy has blocked this file",
+  "total_boundary_tests_executed": 0
+}

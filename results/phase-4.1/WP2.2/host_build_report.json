@@ -1,0 +1,15 @@
+{
+  "work_package": "WP2.2",
+  "status": "COMPILED_BUT_CTYPES_LOAD_BLOCKED",
+  "compiler": "gcc.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0",
+  "build_command": "gcc -shared -O2 -std=c11 -Wall -Wextra -Werror src/neuromorphic_learning/evaluation/phase4/spinnaker2_kernel.c -o results/phase-4.1/WP2.2/spinnaker2_kernel.dll",
+  "exit_code": 0,
+  "warnings": 0,
+  "shared_library_path": "results/phase-4.1/WP2.2/spinnaker2_kernel.dll",
+  "shared_library_sha256": "ffef1c247e43a9feb44bcd425443b767bf62965c71ce431b8428daffd13f432a",
+  "exported_symbols": [
+    "var_dt_ssm_step_int16"
+  ],
+  "ctypes_load_status": "BLOCKED",
+  "ctypes_error": "OSError: [WinError 4551] An Application Control policy has blocked this file"
+}

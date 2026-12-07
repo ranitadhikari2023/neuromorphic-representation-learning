@@ -1,0 +1,58 @@
+{
+  "total_boundary_tests_executed": 10,
+  "passed_count": 10,
+  "failed_count": 0,
+  "all_bit_exact": true,
+  "cases": [
+    {
+      "category": "zero_state_and_input",
+      "width": 4,
+      "bit_exact": true
+    },
+    {
+      "category": "max_min_and_int32_overflow_extremes",
+      "width": 4,
+      "bit_exact": true
+    },
+    {
+      "category": "upper_lower_saturation_boundaries",
+      "width": 6,
+      "bit_exact": true
+    },
+    {
+      "category": "rounding_boundaries_pos_neg",
+      "width": 8,
+      "bit_exact": true
+    },
+    {
+      "category": "shift_division_boundaries",
+      "width": 6,
+      "bit_exact": true
+    },
+    {
+      "category": "min_timestep_1us",
+      "width": 8,
+      "bit_exact": true
+    },
+    {
+      "category": "max_timestep_1p5s",
+      "width": 8,
+      "bit_exact": true
+    },
+    {
+      "category": "repeated_saturated_transitions",
+      "width": 4,
+      "bit_exact": true
+    },
+    {
+      "category": "recovery_from_saturation",
+      "width": 4,
+      "bit_exact": true
+    },
+    {
+      "category": "fixed_point_model_end_to_end",
+      "width": 8,
+      "bit_exact": true
+    }
+  ]
+}

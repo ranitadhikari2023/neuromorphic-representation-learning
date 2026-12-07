@@ -1,0 +1,9 @@
+{
+  "work_package": "WP2.2",
+  "status": "BLOCKED",
+  "blocker": "arm-none-eabi-gcc not installed; winget Arm.GnuArmEmbeddedToolchain 14.2.Rel1 silent installer hung (likely UAC elevation prompt) and was cancelled after >4m.",
+  "target_flags": "-std=c11 -Wall -Wextra -Werror -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -c",
+  "object_file": null,
+  "warnings": null,
+  "size": null
+}

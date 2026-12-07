@@ -1,0 +1,37 @@
+{
+  "total_transitions": 1056000,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "state_dim": 64,
+  "steps_per_seed": 5500,
+  "per_seed": [
+    {
+      "seed": 42,
+      "steps": 5500,
+      "state_dim": 64,
+      "transitions": 352000,
+      "saturation_events": 84160
+    },
+    {
+      "seed": 43,
+      "steps": 5500,
+      "state_dim": 64,
+      "transitions": 352000,
+      "saturation_events": 84702
+    },
+    {
+      "seed": 44,
+      "steps": 5500,
+      "state_dim": 64,
+      "transitions": 352000,
+      "saturation_events": 84749
+    }
+  ],
+  "state_mismatches": 0,
+  "output_mismatches": 0,
+  "all_bit_exact": true,
+  "first_failure": null
+}

@@ -1,0 +1,67 @@
+{
+  "work_package": "WP2.2",
+  "phase": "phase-4.1",
+  "wave": "wave-2",
+  "status": "COMPLETE",
+  "generated_at_utc": "2026-12-07T22:12:20.088042+00:00",
+  "source_commit": "565aab053856de093b2beb12d57375772ed157ff",
+  "linux_environment": {
+    "distro": "Ubuntu 24.04.1 LTS",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "arch": "x86_64"
+  },
+  "python_version": "3.12.3",
+  "packages": {
+    "torch": "2.6.0+cu124",
+    "numpy": "2.2.6"
+  },
+  "host_gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "arm_gcc": "arm-none-eabi-gcc (15:13.2.rel1-2) 13.2.1 20231009",
+  "c_kernel_path": "src/neuromorphic_learning/evaluation/phase4/spinnaker2_kernel.c",
+  "c_kernel_sha256": "59e534159eb6814e484b013fbeb85233f3cb0f61a72c16a7095c2e2dbc6ce013",
+  "python_emulator_path": "src/neuromorphic_learning/evaluation/phase4/fixed_point.py",
+  "python_emulator_sha256": "b2e564087b030e295db0f42f87b990a8078d3c7b4afd4a84a6dd4a0a2ad82cad",
+  "randomized_verification": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "state_dim": 64,
+    "steps_per_seed": 5500,
+    "total_transitions": 1056000,
+    "state_mismatches": 0,
+    "output_mismatches": 0,
+    "all_bit_exact": true
+  },
+  "boundary_verification": {
+    "total_boundary_tests_executed": 10,
+    "all_bit_exact": true
+  },
+  "artifacts": {
+    "linux_host_build_report.json": {
+      "path": "results/phase-4.1/WP2.2/linux_host_build_report.json",
+      "sha256": "2865930ab3e1a576a59b7e6e68227afef6f7a60bc31454744ac81db617c4acbc"
+    },
+    "linux_randomized_verification_report.json": {
+      "path": "results/phase-4.1/WP2.2/linux_randomized_verification_report.json",
+      "sha256": "f270a1e999d50d22caaab390325657864b3e663387c73b1cce2a996e0b7b5816"
+    },
+    "linux_boundary_test_report.json": {
+      "path": "results/phase-4.1/WP2.2/linux_boundary_test_report.json",
+      "sha256": "e2df42356b5d3e2c9cb88365485407ae5f3781905fc7eef83b489f5828d8b540"
+    },
+    "linux_arm_cross_compile_report.json": {
+      "path": "results/phase-4.1/WP2.2/linux_arm_cross_compile_report.json",
+      "sha256": "d519e0343af3f4db50f2b09076b410eae8788c4d51f9398f90f78696c0d05dd6"
+    },
+    "linux_regression_report.json": {
+      "path": "results/phase-4.1/WP2.2/linux_regression_report.json",
+      "sha256": "1104e22161364dd0fba4ac48b261d8221b9cc096222121b3f8e00931fba69416"
+    },
+    "spinnaker2_kernel_cortex_m4f.o": {
+      "path": "results/phase-4.1/WP2.2/spinnaker2_kernel_cortex_m4f.o",
+      "sha256": "d19232feaa14a93fc7b59c2d84ff3601e5117dd1b859366f84da2ea0c6d74340"
+    }
+  }
+}

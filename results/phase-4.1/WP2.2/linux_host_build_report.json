@@ -1,0 +1,16 @@
+{
+  "work_package": "WP2.2",
+  "environment": "WSL2 Ubuntu 24.04.1 LTS",
+  "status": "PASS",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "build_command": "gcc -shared -fPIC -O2 -std=c11 -Wall -Wextra -Werror src/neuromorphic_learning/evaluation/phase4/spinnaker2_kernel.c -o results/phase-4.1/WP2.2/libspinnaker2_kernel.so",
+  "exit_code": 0,
+  "warnings": 0,
+  "shared_library_path": "results/phase-4.1/WP2.2/libspinnaker2_kernel.so",
+  "shared_library_sha256": "f6b1e565599d216272950e709f9a4b175a8992865ac075f574f4415caf1951dc",
+  "file_format": "results/phase-4.1/WP2.2/libspinnaker2_kernel.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=84d0172ba3a59e37ff1f95a81c32b97a3c36b2aa, not stripped",
+  "exported_symbols": [
+    "0000000000001100 T var_dt_ssm_step_int16"
+  ],
+  "ctypes_load_status": "PASS"
+}

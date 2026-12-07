@@ -1,0 +1,8 @@
+{
+  "work_package": "WP2.2",
+  "environment": "WSL2 Ubuntu 24.04.1 LTS",
+  "pytest_command": "pytest -q",
+  "pytest_result": "127 passed, 2 skipped in 23.96s (2 skipped require gitignored data/shd)",
+  "ruff_result": "All checks passed!",
+  "mypy_result": "Success: no issues found in 2 source files"
+}

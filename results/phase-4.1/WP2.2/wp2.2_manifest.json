@@ -1,0 +1,25 @@
+{
+  "work_package": "WP2.2",
+  "phase": "phase-4.1",
+  "wave": "wave-2",
+  "status": "BLOCKED",
+  "generated_at_utc": "2026-12-07T21:50:42.497864+00:00",
+  "git_commit": "c51b7497151c1db3d79cb343023cab3ddd4011be",
+  "os": "Windows-10-10.0.26300-SP0",
+  "host_arch": "AMD64",
+  "python_version": "3.11.9",
+  "packages": {
+    "torch": "2.6.0+cu124",
+    "numpy": "2.2.6"
+  },
+  "host_compiler": "gcc.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0",
+  "arm_toolchain": null,
+  "c_kernel_path": "src\\neuromorphic_learning\\evaluation\\phase4\\spinnaker2_kernel.c",
+  "c_kernel_sha256": "59e534159eb6814e484b013fbeb85233f3cb0f61a72c16a7095c2e2dbc6ce013",
+  "python_emulator_path": "src\\neuromorphic_learning\\evaluation\\phase4\\fixed_point.py",
+  "python_emulator_sha256": "b2e564087b030e295db0f42f87b990a8078d3c7b4afd4a84a6dd4a0a2ad82cad",
+  "blockers": [
+    "Windows Application Control policy blocks ctypes.CDLL loading of locally compiled unsigned DLLs (WinError 4551).",
+    "Arm GNU Embedded Toolchain (arm-none-eabi-gcc) is not installed on host; silent winget install hung awaiting UAC."
+  ]
+}
