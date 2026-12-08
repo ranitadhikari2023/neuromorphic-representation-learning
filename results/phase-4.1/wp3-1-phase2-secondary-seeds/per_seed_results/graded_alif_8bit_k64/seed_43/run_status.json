@@ -1,0 +1,7 @@
+{
+  "run_id": "phase-2_stream-1-tokenization_shd_graded_spike-spiking_ssm_s43_20261208-170923",
+  "state": "COMPLETED",
+  "last_completed_epoch": 12,
+  "best_val_accuracy": 0.9227941176470589,
+  "updated_at_utc": "2026-12-08T17:24:25.550806+00:00"
+}

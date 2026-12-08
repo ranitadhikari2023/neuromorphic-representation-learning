@@ -1,0 +1,1471 @@
+{
+  "dataset": "shd",
+  "evaluation_split": "test",
+  "tokenizer": "alif",
+  "model_architecture": "spiking_ssm",
+  "model_family": "tokenized_spiking_ssm",
+  "model_version": "0.2.0.dev0",
+  "baseline_role": "phase2_tokenized_pipeline",
+  "seed": 43,
+  "device": "cuda",
+  "hardware": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.11.9",
+    "python_executable": "D:\\neuromorphic-representation-learning\\.venv\\Scripts\\python.exe",
+    "cpu_count_logical": 16,
+    "cuda_available": true,
+    "torch_cuda_version": "12.4",
+    "gpu_count": 1,
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "gpu_total_memory_bytes": 4294443008,
+    "ram_total_bytes": 16831729664,
+    "ram_available_bytes": 2523598848
+  },
+  "task_performance": {
+    "accuracy": 0.6188162544169611,
+    "precision_macro": 0.6527475142958283,
+    "recall_macro": 0.619307494679144,
+    "f1_macro": 0.6098828845475599,
+    "precision_weighted": 0.6523627106486241,
+    "recall_weighted": 0.6188162544169611,
+    "f1_weighted": 0.60932506551706,
+    "num_samples": 2264,
+    "confusion_matrix": [
+      [
+        35,
+        2,
+        0,
+        5,
+        19,
+        0,
+        0,
+        2,
+        0,
+        0,
+        22,
+        0,
+        0,
+        0,
+        9,
+        2,
+        0,
+        5,
+        0,
+        2
+      ],
+      [
+        0,
+        77,
+        0,
+        0,
+        3,
+        16,
+        0,
+        0,
+        0,
+        3,
+        2,
+        0,
+        1,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        1,
+        0,
+        71,
+        13,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        4,
+        6,
+        0,
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        68,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        14,
+        0,
+        0,
+        0,
+        2,
+        17,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        8,
+        0,
+        0,
+        96,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        6,
+        0,
+        0,
+        0,
+        73,
+        0,
+        0,
+        0,
+        24,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        82,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        20,
+        2,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        13,
+        0,
+        53,
+        0,
+        2,
+        0,
+        0,
+        28,
+        9,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        1,
+        0,
+        108,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        83,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7
+      ],
+      [
+        2,
+        4,
+        0,
+        22,
+        39,
+        0,
+        0,
+        0,
+        0,
+        0,
+        53,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0,
+        63,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        50,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        14,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        89,
+        11,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        4,
+        0,
+        0,
+        1,
+        14,
+        0,
+        0,
+        0,
+        25,
+        0,
+        0,
+        7,
+        66,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2
+      ],
+      [
+        3,
+        6,
+        0,
+        8,
+        12,
+        0,
+        0,
+        12,
+        0,
+        0,
+        18,
+        0,
+        8,
+        6,
+        31,
+        2,
+        1,
+        3,
+        0,
+        5
+      ],
+      [
+        2,
+        0,
+        0,
+        26,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        17,
+        0,
+        0,
+        1,
+        2,
+        54,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        7,
+        1,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        1,
+        103,
+        1,
+        2,
+        0
+      ],
+      [
+        4,
+        0,
+        2,
+        28,
+        1,
+        7,
+        0,
+        7,
+        1,
+        4,
+        14,
+        1,
+        0,
+        7,
+        7,
+        3,
+        15,
+        19,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        119,
+        0
+      ],
+      [
+        0,
+        11,
+        0,
+        0,
+        4,
+        21,
+        0,
+        0,
+        0,
+        6,
+        1,
+        0,
+        5,
+        5,
+        1,
+        0,
+        0,
+        0,
+        0,
+        58
+      ]
+    ],
+    "evaluation_split": "test"
+  },
+  "token_statistics": {
+    "available": true,
+    "encoder_type": "alif",
+    "is_graded": false,
+    "samples_evaluated": 2264,
+    "total_tokens_emitted": 39769,
+    "mean_tokens_per_sample": 17.565812720848058,
+    "average_tokens_per_sec": 24.673422002560333,
+    "token_emission_rate_per_event": 0.0021345077482379,
+    "inter_token_interval_us": {
+      "available": true,
+      "num_intervals": 37505,
+      "mean_delta_t_us": 19046.92396907079,
+      "median_delta_t_us": 6000.0,
+      "std_delta_t_us": 43484.41784253196
+    },
+    "token_count_distribution": {
+      "mean": 17.565812720848058,
+      "std": 6.748452050769441,
+      "min": 2,
+      "p10": 8.0,
+      "p25": 12.0,
+      "median": 18.0,
+      "p75": 23.0,
+      "p95": 28.0,
+      "max": 38
+    },
+    "token_sparsity": 0.9465935582986861,
+    "total_raw_events": 18631462,
+    "event_to_token_compression_ratio": 468.4920918303201,
+    "token_generation_latency_ms": null,
+    "tokenizer_computational_cost": {
+      "effective_ac_ops_per_sample": 1053368.8763250883,
+      "dense_mac_ops_per_sample": 134400.0,
+      "total_ops_per_sample": 1187768.8763250883,
+      "energy_estimated": {
+        "category": "estimated_energy",
+        "is_estimated": true,
+        "is_measured": false,
+        "cost_model": "horowitz_45nm_fp32_proxy",
+        "ac_energy_pj_per_op": 0.9,
+        "mac_energy_pj_per_op": 4.6,
+        "estimated_ac_energy_uj": 0.9480319886925795,
+        "estimated_mac_energy_uj": 0.61824,
+        "estimated_total_energy_uj": 1.5662719886925796,
+        "assumptions": "Analytical operation-count proxy only (Horowitz 2014, 45nm CMOS); excludes SRAM/DRAM movement, NoC packet routing, and static leakage."
+      }
+    }
+  },
+  "latency_and_throughput": {
+    "device": "cuda",
+    "hardware_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "single_sample": {
+      "batch_size": 1,
+      "sequence_length": 11,
+      "mean_valid_sequence_length": 11.0,
+      "device": "cuda",
+      "hardware_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+      "warmup_iters": 5,
+      "timed_iters": 15,
+      "preprocessing": {
+        "mean_ms": 0.006566666676614356,
+        "median_ms": 0.0064000000747910235,
+        "std_ms": 0.0003806427491850047,
+        "min_ms": 0.006299999768089037,
+        "max_ms": 0.007800000275892671
+      },
+      "tokenizer": {
+        "mean_ms": 44.84052666663653,
+        "median_ms": 44.72510000005059,
+        "std_ms": 1.2646762866580885,
+        "min_ms": 42.79279999991559,
+        "max_ms": 48.04289999992761
+      },
+      "tokenizer_measured": true,
+      "model_inference": {
+        "mean_ms": 3.4871533333898697,
+        "median_ms": 3.4620000001268636,
+        "std_ms": 0.3430142267883627,
+        "min_ms": 3.036800000245421,
+        "max_ms": 4.476399999930436
+      },
+      "end_to_end": {
+        "mean_ms": 48.33424666670302,
+        "median_ms": 48.24250000001484,
+        "std_ms": 1.3579076997803934,
+        "min_ms": 46.064900000146736,
+        "max_ms": 51.69710000018313
+      },
+      "samples_per_sec": 20.68926421664683,
+      "tokens_per_sec": 227.58190638311513
+    },
+    "batched": {
+      "batch_size": 64,
+      "sequence_length": 30,
+      "mean_valid_sequence_length": 16.84375,
+      "device": "cuda",
+      "hardware_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+      "warmup_iters": 5,
+      "timed_iters": 15,
+      "preprocessing": {
+        "mean_ms": 0.011006666651762012,
+        "median_ms": 0.0069000002440589014,
+        "std_ms": 0.01386878833806738,
+        "min_ms": 0.0064000000747910235,
+        "max_ms": 0.06260000009206124
+      },
+      "tokenizer": {
+        "mean_ms": 69.85382666671285,
+        "median_ms": 68.42589999996562,
+        "std_ms": 3.939434642811959,
+        "min_ms": 64.20609999986482,
+        "max_ms": 76.60690000011527
+      },
+      "tokenizer_measured": true,
+      "model_inference": {
+        "mean_ms": 3.758013333299459,
+        "median_ms": 3.639699999894219,
+        "std_ms": 0.24147468010486653,
+        "min_ms": 3.5238000000390457,
+        "max_ms": 4.405799999858573
+      },
+      "end_to_end": {
+        "mean_ms": 73.62284666666407,
+        "median_ms": 72.49999999976353,
+        "std_ms": 3.986615487655886,
+        "min_ms": 67.8819999998268,
+        "max_ms": 80.66609999968932
+      },
+      "samples_per_sec": 869.2953736191073,
+      "tokens_per_sec": 14642.193949396838
+    }
+  },
+  "spike_statistics": {
+    "available": true,
+    "component_scope": "all_recorded_spiking_layers",
+    "samples_evaluated": 2264,
+    "total_spikes": 2078375.0,
+    "mean_spikes_per_sample": 918.0101590106007,
+    "total_neuron_steps": 10180864,
+    "total_neurons": 256,
+    "active_neurons": 247,
+    "fraction_active_neurons": 0.96484375,
+    "average_firing_rate": 0.2041452473974704,
+    "spike_sparsity": 0.7958547526025296,
+    "average_spikes_per_neuron_per_sample": 3.58597731590271,
+    "fraction_silent_neurons": 0.03515625,
+    "per_layer": {
+      "ssm_layer_0": {
+        "total_spikes": 1014121.0,
+        "mean_spikes_per_sample": 447.9333038869258,
+        "total_neuron_steps": 5090432,
+        "num_neurons": 128,
+        "active_neurons": 124,
+        "fraction_active_neurons": 0.96875,
+        "average_firing_rate": 0.19922100914028515,
+        "spike_sparsity": 0.8007789908597148,
+        "average_spikes_per_neuron_per_sample": 3.499479055404663,
+        "fraction_silent_neurons": 0.03125
+      },
+      "ssm_layer_1": {
+        "total_spikes": 1064254.0,
+        "mean_spikes_per_sample": 470.07685512367493,
+        "total_neuron_steps": 5090432,
+        "num_neurons": 128,
+        "active_neurons": 123,
+        "fraction_active_neurons": 0.9609375,
+        "average_firing_rate": 0.20906948565465563,
+        "spike_sparsity": 0.7909305143453443,
+        "average_spikes_per_neuron_per_sample": 3.672475576400757,
+        "fraction_silent_neurons": 0.0390625
+      }
+    }
+  },
+  "ann_activation_sparsity": {
+    "available": false,
+    "reason": "Spiking model evaluated via spike_sparsity"
+  },
+  "synaptic_operations": {
+    "available": true,
+    "methodology": "hybrid_spiking_ssm_theoretical_ac_plus_continuous_ssm_mac",
+    "is_physical_hardware_measurement": false,
+    "simulation_steps": 17.791667938232422,
+    "samples_evaluated": 2264,
+    "effective_ac_ops_per_sample": 1302111.378091873,
+    "dense_mac_ops_per_sample": 717053.3997384331,
+    "effective_mac_ops_per_sample": 717053.3997384331,
+    "synops_total_per_sample": 2019164.777830306,
+    "total_effective_ops_per_sample": 2019164.777830306,
+    "cost_breakdown": {
+      "frontend": {
+        "ac_ops_per_sample": 1067100.777385159,
+        "mac_ops_per_sample": 134400.0,
+        "total_ops_per_sample": 1201500.777385159,
+        "description": "Sparse binary-input Linear(128, 128) ACs + tokenizer"
+      },
+      "backbone": {
+        "ac_ops_per_sample": 235010.60070671377,
+        "mac_ops_per_sample": 580093.3997384331,
+        "total_ops_per_sample": 815104.0004451468,
+        "description": "SS4D continuous SSM/FFT MACs + post-spike Conv1d ACs"
+      },
+      "head": {
+        "ac_ops_per_sample": 0.0,
+        "mac_ops_per_sample": 2560.0,
+        "total_ops_per_sample": 2560.0,
+        "description": "Linear classifier head"
+      },
+      "downstream": {
+        "ac_ops_per_sample": 235010.60070671377,
+        "mac_ops_per_sample": 582653.3997384331,
+        "total_ops_per_sample": 817664.0004451468
+      },
+      "total": {
+        "ac_ops_per_sample": 1302111.3780918727,
+        "mac_ops_per_sample": 717053.3997384331,
+        "total_ops_per_sample": 2019164.7778303057
+      },
+      "frontend_mac_fraction": 0.187433739312897,
+      "frontend_op_fraction": 0.5950484034672158
+    },
+    "layers": {
+      "encoder_linear_acs": 13731.901060070672,
+      "encoder_linear_macs": 134400.0,
+      "classifier_macs": 2560.0,
+      "ssm_block_0": {
+        "ssm_continuous_macs": 290046.69986921654,
+        "post_spike_output_linear_acs": 114670.925795053,
+        "post_spike_dense_ops": 575596.5516784452
+      },
+      "ssm_block_1": {
+        "ssm_continuous_macs": 290046.69986921654,
+        "post_spike_output_linear_acs": 120339.67491166078,
+        "post_spike_dense_ops": 575596.5516784452
+      }
+    }
+  },
+  "energy_estimated": {
+    "category": "estimated_energy",
+    "is_estimated": true,
+    "is_measured": false,
+    "cost_model": "horowitz_45nm_fp32_proxy",
+    "ac_energy_pj_per_op": 0.9,
+    "mac_energy_pj_per_op": 4.6,
+    "estimated_ac_energy_uj": 1.1719002402826857,
+    "estimated_mac_energy_uj": 3.2984456387967915,
+    "estimated_total_energy_uj": 4.470345879079478,
+    "assumptions": "Analytical operation-count proxy only (Horowitz 2014, 45nm CMOS); excludes SRAM/DRAM movement, NoC packet routing, and static leakage.",
+    "component_breakdown": {
+      "frontend": {
+        "estimated_ac_energy_uj": 0.9603906996466429,
+        "estimated_mac_energy_uj": 0.61824,
+        "estimated_total_energy_uj": 1.5786306996466428
+      },
+      "backbone": {
+        "estimated_ac_energy_uj": 0.21150954063604238,
+        "estimated_mac_energy_uj": 2.6684296387967916,
+        "estimated_total_energy_uj": 2.879939179432834
+      },
+      "head": {
+        "estimated_ac_energy_uj": 0.0,
+        "estimated_mac_energy_uj": 0.011776,
+        "estimated_total_energy_uj": 0.011776
+      },
+      "downstream": {
+        "estimated_ac_energy_uj": 0.21150954063604238,
+        "estimated_mac_energy_uj": 2.6802056387967914,
+        "estimated_total_energy_uj": 2.891715179432834
+      },
+      "frontend_energy_fraction": 0.35313390559651964
+    }
+  },
+  "energy_measured": {
+    "category": "measured_energy",
+    "is_estimated": false,
+    "is_measured": false,
+    "status": "unavailable",
+    "hardware": null,
+    "limitation": "Physical neuromorphic silicon (Intel Loihi 2 / SpiNNaker2) is not attached and institutional access is not yet provisioned during Phase 1. No physical E_syn or board energy measurements are claimed."
+  },
+  "memory_footprint": {
+    "parameter_count": 209478,
+    "trainable_parameter_count": 209172,
+    "parameter_and_buffer_bytes": 837912,
+    "checkpoint_size_bytes": 2554234,
+    "inference_peak_gpu_allocated_bytes": 693780480,
+    "inference_peak_gpu_reserved_bytes": 738197504,
+    "cpu_rss_bytes": 2974650368,
+    "model_state_footprint_per_sample": {
+      "state_elements_per_step": 8192,
+      "state_bytes": 65536,
+      "notes": "SpikingSSMs recurrent complex state equivalent (8 bytes/complex element)"
+    },
+    "model_state_footprint_batch": {
+      "state_elements_per_step": 524288,
+      "state_bytes": 4194304,
+      "notes": "SpikingSSMs recurrent complex state equivalent (8 bytes/complex element)"
+    },
+    "device": "cuda"
+  },
+  "quantization_sensitivity": {
+    "fp32": {
+      "supported": true,
+      "quantization_tier": "native",
+      "is_native": true,
+      "is_simulated": false,
+      "execution_mode": "native_fp32",
+      "accuracy": 0.6188162544169611,
+      "delta_acc_vs_fp32": 0.0,
+      "weight_bytes": 837912
+    },
+    "fp16": {
+      "supported": true,
+      "quantization_tier": "native",
+      "is_native": true,
+      "is_simulated": false,
+      "execution_mode": "native_cuda_amp_fp16",
+      "accuracy": 0.6188162544169611,
+      "delta_acc_vs_fp32": 0.0,
+      "theoretical_weight_bytes": 418956
+    },
+    "int8_dynamic_cpu": {
+      "supported": false,
+      "quantization_tier": "unsupported",
+      "is_native": true,
+      "is_simulated": false,
+      "reason": "Architecture contains FFT/complex SSM operators unsupported by PyTorch dynamic INT8."
+    },
+    "int16_simulated": {
+      "supported": true,
+      "quantization_tier": "simulated",
+      "is_native": false,
+      "is_simulated": true,
+      "execution_mode": "simulated_symmetric_int16_weights_1d_and_activations",
+      "accuracy": 0.6183745583038869,
+      "delta_acc_vs_fp32": -0.0004416961130742081,
+      "theoretical_weight_bytes": 418956,
+      "quantized_1d_parameters": true,
+      "quantized_activations": true,
+      "fp32_exempt_components": [
+        "SDNNeuron.predictor (TorchScript)",
+        "S4DKernel/SS4DBlock complex/rfft ops"
+      ]
+    },
+    "int8_simulated": {
+      "supported": true,
+      "quantization_tier": "simulated",
+      "is_native": false,
+      "is_simulated": true,
+      "execution_mode": "simulated_symmetric_int8_weights_1d_and_activations",
+      "accuracy": 0.601148409893993,
+      "delta_acc_vs_fp32": -0.0176678445229681,
+      "theoretical_weight_bytes": 209478,
+      "quantized_1d_parameters": true,
+      "quantized_activations": true,
+      "fp32_exempt_components": [
+        "SDNNeuron.predictor (TorchScript)",
+        "S4DKernel/SS4DBlock complex/rfft ops"
+      ]
+    },
+    "int4_simulated": {
+      "supported": true,
+      "quantization_tier": "simulated",
+      "is_native": false,
+      "is_simulated": true,
+      "execution_mode": "simulated_symmetric_int4_weights_1d_and_activations",
+      "accuracy": 0.46113074204946997,
+      "delta_acc_vs_fp32": -0.15768551236749112,
+      "theoretical_weight_bytes": 104739,
+      "quantized_1d_parameters": true,
+      "quantized_activations": true,
+      "fp32_exempt_components": [
+        "SDNNeuron.predictor (TorchScript)",
+        "S4DKernel/SS4DBlock complex/rfft ops"
+      ]
+    },
+    "hardware_aware_readiness": {
+      "target_precisions": [
+        "int8",
+        "int16"
+      ],
+      "qat_implemented": true,
+      "quantization_scope": "Matrix weights, 1D biases/thresholds/time-constants, graded payloads, and Linear/Conv1d activations are simulated; TorchScript SDNNeuron predictor and FFT convolutions remain FP32.",
+      "notes": "Simulated fixed-point evaluations are software approximations (is_simulated=True, is_native=False); physical silicon deployment targets SpiNNaker2 and Intel Loihi 2."
+    }
+  },
+  "neurobench": {
+    "neurobench_compatible": false,
+    "measurement_source": "custom_analytical_fallback",
+    "compatibility_note": "TokenizedSequenceClassifier relies on attention/FFT/complex-SSM layers outside NeuroBench 2.4.0 SUPPORTED_LAYERS (Linear, Conv, RNNBase, RNNCellBase); custom evaluation metrics apply.",
+    "supported_tracks": [
+      "custom_framework_fallback"
+    ]
+  },
+  "embedding_quality": {
+    "available": true,
+    "dimensionality": {
+      "num_samples": 2264,
+      "embedding_dim": 128,
+      "effective_rank": 4.482612150299465,
+      "pca_dim_95_variance": 6,
+      "mean_l2_norm": 13.991271697300109,
+      "std_l2_norm": 3.478823823836171
+    },
+    "separability": {
+      "available": true,
+      "mean_intra_class_cosine_similarity": 0.8707078182403898,
+      "mean_inter_centroid_cosine_similarity": 0.25479331601124083,
+      "mean_intra_class_distance": 6.184585213360172,
+      "mean_inter_centroid_distance": 14.675370767747149,
+      "fisher_discriminant_ratio": 2.6853863833396963,
+      "silhouette_score": 0.017175948418914982
+    },
+    "classwise_distribution": {
+      "num_classes": 20,
+      "per_class": {
+        "0": {
+          "count": 103,
+          "norm_mean": 10.825839773088383,
+          "norm_std": 2.4123978413200127,
+          "intra_class_rms_spread": 6.538788994602686,
+          "nearest_other_centroid_distance": 3.625813848042303
+        },
+        "1": {
+          "count": 108,
+          "norm_mean": 15.421247100968937,
+          "norm_std": 2.035208490718886,
+          "intra_class_rms_spread": 6.232909122104243,
+          "nearest_other_centroid_distance": 3.459372410836616
+        },
+        "2": {
+          "count": 105,
+          "norm_mean": 11.729247929576795,
+          "norm_std": 2.6958961537430017,
+          "intra_class_rms_spread": 7.269913670466371,
+          "nearest_other_centroid_distance": 8.193542903444108
+        },
+        "3": {
+          "count": 102,
+          "norm_mean": 9.907921573280564,
+          "norm_std": 1.3422460670267324,
+          "intra_class_rms_spread": 4.373827561756544,
+          "nearest_other_centroid_distance": 2.7899647123199998
+        },
+        "4": {
+          "count": 116,
+          "norm_mean": 13.448288182453933,
+          "norm_std": 2.3482194893550323,
+          "intra_class_rms_spread": 6.089196632791722,
+          "nearest_other_centroid_distance": 7.606709613611072
+        },
+        "5": {
+          "count": 110,
+          "norm_mean": 16.324029218353804,
+          "norm_std": 2.510195895433399,
+          "intra_class_rms_spread": 5.374900541629894,
+          "nearest_other_centroid_distance": 3.144193778957752
+        },
+        "6": {
+          "count": 109,
+          "norm_mean": 17.395540754172213,
+          "norm_std": 2.5615948979818826,
+          "intra_class_rms_spread": 6.786398099130504,
+          "nearest_other_centroid_distance": 9.940300494879512
+        },
+        "7": {
+          "count": 109,
+          "norm_mean": 14.813004451274095,
+          "norm_std": 1.7414269278910972,
+          "intra_class_rms_spread": 8.179623916998473,
+          "nearest_other_centroid_distance": 6.425963362143908
+        },
+        "8": {
+          "count": 114,
+          "norm_mean": 15.07072234666182,
+          "norm_std": 3.0426921545651604,
+          "intra_class_rms_spread": 5.949306609093365,
+          "nearest_other_centroid_distance": 10.782334319082056
+        },
+        "9": {
+          "count": 103,
+          "norm_mean": 16.158576368807715,
+          "norm_std": 1.623320837171276,
+          "intra_class_rms_spread": 4.714206955381564,
+          "nearest_other_centroid_distance": 3.144193778957752
+        },
+        "10": {
+          "count": 122,
+          "norm_mean": 10.22502342589519,
+          "norm_std": 1.8466104890284334,
+          "intra_class_rms_spread": 5.5872424694115495,
+          "nearest_other_centroid_distance": 3.625813848042303
+        },
+        "11": {
+          "count": 121,
+          "norm_mean": 16.96732214261426,
+          "norm_std": 2.381178592019345,
+          "intra_class_rms_spread": 6.8230963814399,
+          "nearest_other_centroid_distance": 4.046361989276045
+        },
+        "12": {
+          "count": 121,
+          "norm_mean": 16.0596768912504,
+          "norm_std": 1.644228008964762,
+          "intra_class_rms_spread": 7.446773074097604,
+          "nearest_other_centroid_distance": 6.425963362143908
+        },
+        "13": {
+          "count": 120,
+          "norm_mean": 16.389552542240516,
+          "norm_std": 2.1114693312293253,
+          "intra_class_rms_spread": 6.1708030753081236,
+          "nearest_other_centroid_distance": 3.9223459644828074
+        },
+        "14": {
+          "count": 115,
+          "norm_mean": 10.856772335738686,
+          "norm_std": 1.663168867330854,
+          "intra_class_rms_spread": 7.528513169697131,
+          "nearest_other_centroid_distance": 3.9709138667040342
+        },
+        "15": {
+          "count": 112,
+          "norm_mean": 9.590284478652308,
+          "norm_std": 1.2722396087159094,
+          "intra_class_rms_spread": 4.9650730521930395,
+          "nearest_other_centroid_distance": 2.7899647123199998
+        },
+        "16": {
+          "count": 118,
+          "norm_mean": 14.791637564474483,
+          "norm_std": 2.5887860660047353,
+          "intra_class_rms_spread": 7.676818891893881,
+          "nearest_other_centroid_distance": 8.680838379711153
+        },
+        "17": {
+          "count": 121,
+          "norm_mean": 10.888106797329819,
+          "norm_std": 2.3125234000250057,
+          "intra_class_rms_spread": 9.356828638353331,
+          "nearest_other_centroid_distance": 3.9709138667040342
+        },
+        "18": {
+          "count": 123,
+          "norm_mean": 18.143780821161535,
+          "norm_std": 1.619453643559546,
+          "intra_class_rms_spread": 5.216896899128524,
+          "nearest_other_centroid_distance": 4.046361989276045
+        },
+        "19": {
+          "count": 112,
+          "norm_mean": 14.08094821034086,
+          "norm_std": 2.548302199448422,
+          "intra_class_rms_spread": 7.413774265526368,
+          "nearest_other_centroid_distance": 3.459372410836616
+        }
+      }
+    },
+    "frozen_linear_probe": {
+      "available": true,
+      "probe_type": "logistic_regression_frozen",
+      "standardized": true,
+      "c_regularization": 1.0,
+      "tuned_on_validation": true,
+      "seed": 43,
+      "train_samples": 7340,
+      "eval_samples": 2264,
+      "accuracy": 0.6426678445229682,
+      "f1_macro": 0.6335759727583212,
+      "validation": {
+        "val_samples": 816,
+        "accuracy": 0.7450980392156863,
+        "f1_macro": 0.7455430402958046
+      }
+    },
+    "validation_split_metrics": {
+      "available": true,
+      "dimensionality": {
+        "num_samples": 816,
+        "embedding_dim": 128,
+        "effective_rank": 5.036143021323903,
+        "pca_dim_95_variance": 7,
+        "mean_l2_norm": 13.044478708472342,
+        "std_l2_norm": 3.1740722582253333
+      },
+      "separability": {
+        "available": true,
+        "mean_intra_class_cosine_similarity": 0.8699798998310483,
+        "mean_inter_centroid_cosine_similarity": 0.23666312156008218,
+        "mean_intra_class_distance": 6.202401338219684,
+        "mean_inter_centroid_distance": 13.857523980800558,
+        "fisher_discriminant_ratio": 2.3862180228133716,
+        "silhouette_score": 0.029632808124918995
+      },
+      "classwise_distribution": {
+        "num_classes": 20,
+        "per_class": {
+          "0": {
+            "count": 41,
+            "norm_mean": 11.023865908810087,
+            "norm_std": 2.747551786481694,
+            "intra_class_rms_spread": 7.419777705288351,
+            "nearest_other_centroid_distance": 4.750497065662373
+          },
+          "1": {
+            "count": 40,
+            "norm_mean": 12.77686342553653,
+            "norm_std": 2.269930889632755,
+            "intra_class_rms_spread": 6.265562661522104,
+            "nearest_other_centroid_distance": 2.7109932838316544
+          },
+          "2": {
+            "count": 40,
+            "norm_mean": 13.357133599101132,
+            "norm_std": 2.435137576953982,
+            "intra_class_rms_spread": 6.290456394821072,
+            "nearest_other_centroid_distance": 9.617085150718887
+          },
+          "3": {
+            "count": 41,
+            "norm_mean": 9.490321133771621,
+            "norm_std": 2.511006315916605,
+            "intra_class_rms_spread": 5.230442090247594,
+            "nearest_other_centroid_distance": 4.118058229297533
+          },
+          "4": {
+            "count": 39,
+            "norm_mean": 11.739390625083681,
+            "norm_std": 2.2697978309382982,
+            "intra_class_rms_spread": 6.275831115879966,
+            "nearest_other_centroid_distance": 5.971190747977551
+          },
+          "5": {
+            "count": 40,
+            "norm_mean": 14.043505160649795,
+            "norm_std": 2.451550342278882,
+            "intra_class_rms_spread": 6.310205131088399,
+            "nearest_other_centroid_distance": 4.5745905991010405
+          },
+          "6": {
+            "count": 40,
+            "norm_mean": 15.934294156952209,
+            "norm_std": 3.222480225365609,
+            "intra_class_rms_spread": 7.205285428297985,
+            "nearest_other_centroid_distance": 8.156085063930066
+          },
+          "7": {
+            "count": 40,
+            "norm_mean": 12.85091579931456,
+            "norm_std": 2.1663135293966076,
+            "intra_class_rms_spread": 7.060229418211083,
+            "nearest_other_centroid_distance": 7.463552716457658
+          },
+          "8": {
+            "count": 40,
+            "norm_mean": 13.275435952877023,
+            "norm_std": 3.4825071154945024,
+            "intra_class_rms_spread": 6.923502778314197,
+            "nearest_other_centroid_distance": 9.970071475516415
+          },
+          "9": {
+            "count": 41,
+            "norm_mean": 14.683243125703756,
+            "norm_std": 2.811217218592515,
+            "intra_class_rms_spread": 6.098371064142326,
+            "nearest_other_centroid_distance": 5.193135930027041
+          },
+          "10": {
+            "count": 41,
+            "norm_mean": 10.490232950316036,
+            "norm_std": 1.7101226037940656,
+            "intra_class_rms_spread": 4.480714854661897,
+            "nearest_other_centroid_distance": 4.826724301073899
+          },
+          "11": {
+            "count": 41,
+            "norm_mean": 15.037654032158779,
+            "norm_std": 2.2100874723317876,
+            "intra_class_rms_spread": 6.28565785094197,
+            "nearest_other_centroid_distance": 4.061841825441101
+          },
+          "12": {
+            "count": 41,
+            "norm_mean": 14.995810221187396,
+            "norm_std": 2.013755706846599,
+            "intra_class_rms_spread": 7.326466333144528,
+            "nearest_other_centroid_distance": 8.117065437660944
+          },
+          "13": {
+            "count": 41,
+            "norm_mean": 14.291572085110111,
+            "norm_std": 2.103108076728191,
+            "intra_class_rms_spread": 5.837062025591809,
+            "nearest_other_centroid_distance": 4.5745905991010405
+          },
+          "14": {
+            "count": 42,
+            "norm_mean": 10.80125411206461,
+            "norm_std": 1.9422443538171736,
+            "intra_class_rms_spread": 6.6585653007184264,
+            "nearest_other_centroid_distance": 4.750497065662373
+          },
+          "15": {
+            "count": 42,
+            "norm_mean": 9.767124515472823,
+            "norm_std": 1.582672671390622,
+            "intra_class_rms_spread": 5.79716950932872,
+            "nearest_other_centroid_distance": 4.118058229297533
+          },
+          "16": {
+            "count": 42,
+            "norm_mean": 15.01496771383189,
+            "norm_std": 3.3815518233527406,
+            "intra_class_rms_spread": 8.479669420655307,
+            "nearest_other_centroid_distance": 8.156085063930066
+          },
+          "17": {
+            "count": 41,
+            "norm_mean": 11.703815768389617,
+            "norm_std": 2.0201468817105304,
+            "intra_class_rms_spread": 7.621937377287364,
+            "nearest_other_centroid_distance": 5.095021532598198
+          },
+          "18": {
+            "count": 41,
+            "norm_mean": 16.740200192413095,
+            "norm_std": 2.3307970630734034,
+            "intra_class_rms_spread": 5.911283622236727,
+            "nearest_other_centroid_distance": 4.061841825441101
+          },
+          "19": {
+            "count": 42,
+            "norm_mean": 12.993014035431562,
+            "norm_std": 2.17422875143915,
+            "intra_class_rms_spread": 6.563144283329356,
+            "nearest_other_centroid_distance": 2.7109932838316544
+          }
+        }
+      },
+      "frozen_linear_probe": {
+        "available": true,
+        "probe_type": "logistic_regression_frozen",
+        "standardized": true,
+        "c_regularization": 1.0,
+        "tuned_on_validation": false,
+        "seed": 43,
+        "train_samples": 7340,
+        "eval_samples": 816,
+        "accuracy": 0.7450980392156863,
+        "f1_macro": 0.7455430402958046
+      }
+    }
+  },
+  "tokenizer_embedding_quality": {
+    "available": true,
+    "dimensionality": {
+      "num_samples": 2264,
+      "embedding_dim": 128,
+      "effective_rank": 22.016442515670526,
+      "pca_dim_95_variance": 70,
+      "mean_l2_norm": 0.9993407276186527,
+      "std_l2_norm": 0.25582134124592437
+    },
+    "separability": {
+      "available": true,
+      "mean_intra_class_cosine_similarity": 0.8426027551629847,
+      "mean_inter_centroid_cosine_similarity": 0.8096682048282224,
+      "mean_intra_class_distance": 0.501081282734604,
+      "mean_inter_centroid_distance": 0.5674763378543997,
+      "fisher_discriminant_ratio": 0.6467118957892721,
+      "silhouette_score": -0.024923082245981554
+    },
+    "classwise_distribution": {
+      "num_classes": 20,
+      "per_class": {
+        "0": {
+          "count": 103,
+          "norm_mean": 0.7108810748625812,
+          "norm_std": 0.10651551913702388,
+          "intra_class_rms_spread": 0.5075255770571806,
+          "nearest_other_centroid_distance": 0.1571552102553283
+        },
+        "1": {
+          "count": 108,
+          "norm_mean": 0.9392869717734464,
+          "norm_std": 0.15137416322630365,
+          "intra_class_rms_spread": 0.3939580521090895,
+          "nearest_other_centroid_distance": 0.21451907732676434
+        },
+        "2": {
+          "count": 105,
+          "norm_mean": 0.9231034503285548,
+          "norm_std": 0.2074171125690013,
+          "intra_class_rms_spread": 0.6713665778031467,
+          "nearest_other_centroid_distance": 0.3908175458927728
+        },
+        "3": {
+          "count": 102,
+          "norm_mean": 0.8798927654099087,
+          "norm_std": 0.1384860814987355,
+          "intra_class_rms_spread": 0.6560110979049648,
+          "nearest_other_centroid_distance": 0.1912604074663847
+        },
+        "4": {
+          "count": 116,
+          "norm_mean": 0.78908209251488,
+          "norm_std": 0.10109999658931476,
+          "intra_class_rms_spread": 0.43066840890904756,
+          "nearest_other_centroid_distance": 0.24182801209881274
+        },
+        "5": {
+          "count": 110,
+          "norm_mean": 1.0808461298249825,
+          "norm_std": 0.13249722145515283,
+          "intra_class_rms_spread": 0.3734780966164491,
+          "nearest_other_centroid_distance": 0.10309579822193606
+        },
+        "6": {
+          "count": 109,
+          "norm_mean": 0.9820814971772738,
+          "norm_std": 0.2088023215108812,
+          "intra_class_rms_spread": 0.5654996461853222,
+          "nearest_other_centroid_distance": 0.36894714545138063
+        },
+        "7": {
+          "count": 109,
+          "norm_mean": 0.948412790743489,
+          "norm_std": 0.15885374407008648,
+          "intra_class_rms_spread": 0.4124792935996674,
+          "nearest_other_centroid_distance": 0.2967488447520498
+        },
+        "8": {
+          "count": 114,
+          "norm_mean": 1.2524077407877412,
+          "norm_std": 0.2834824820908733,
+          "intra_class_rms_spread": 0.6337255483360067,
+          "nearest_other_centroid_distance": 0.4741611165701271
+        },
+        "9": {
+          "count": 103,
+          "norm_mean": 1.0746091866957133,
+          "norm_std": 0.14975572058826264,
+          "intra_class_rms_spread": 0.3885068514405072,
+          "nearest_other_centroid_distance": 0.10309579822193606
+        },
+        "10": {
+          "count": 122,
+          "norm_mean": 0.8051564859191439,
+          "norm_std": 0.10802385402666297,
+          "intra_class_rms_spread": 0.586305565012128,
+          "nearest_other_centroid_distance": 0.1571552102553283
+        },
+        "11": {
+          "count": 121,
+          "norm_mean": 1.3121121150819706,
+          "norm_std": 0.23129868803833223,
+          "intra_class_rms_spread": 0.5284192927813367,
+          "nearest_other_centroid_distance": 0.27924882877036156
+        },
+        "12": {
+          "count": 121,
+          "norm_mean": 1.001706779516672,
+          "norm_std": 0.19247435754413209,
+          "intra_class_rms_spread": 0.45311251741182834,
+          "nearest_other_centroid_distance": 0.22397015139093823
+        },
+        "13": {
+          "count": 120,
+          "norm_mean": 1.059932117100478,
+          "norm_std": 0.1292823073374064,
+          "intra_class_rms_spread": 0.3742086267442861,
+          "nearest_other_centroid_distance": 0.14513530140239256
+        },
+        "14": {
+          "count": 115,
+          "norm_mean": 0.8320887227835998,
+          "norm_std": 0.11618990619980629,
+          "intra_class_rms_spread": 0.5109155540170067,
+          "nearest_other_centroid_distance": 0.20649908182210353
+        },
+        "15": {
+          "count": 112,
+          "norm_mean": 0.8800659453041538,
+          "norm_std": 0.11957754893016065,
+          "intra_class_rms_spread": 0.6092564516407796,
+          "nearest_other_centroid_distance": 0.1912604074663847
+        },
+        "16": {
+          "count": 118,
+          "norm_mean": 1.0647823337291005,
+          "norm_std": 0.3253936518131234,
+          "intra_class_rms_spread": 0.5557726375915713,
+          "nearest_other_centroid_distance": 0.3029873223332143
+        },
+        "17": {
+          "count": 121,
+          "norm_mean": 0.9747354163651173,
+          "norm_std": 0.18461638369090044,
+          "intra_class_rms_spread": 0.7082245967848042,
+          "nearest_other_centroid_distance": 0.20649908182210353
+        },
+        "18": {
+          "count": 123,
+          "norm_mean": 1.4380296359016962,
+          "norm_std": 0.24105320348403542,
+          "intra_class_rms_spread": 0.46720307679930756,
+          "nearest_other_centroid_distance": 0.27924882877036156
+        },
+        "19": {
+          "count": 112,
+          "norm_mean": 0.9530666936045922,
+          "norm_std": 0.17402675433063677,
+          "intra_class_rms_spread": 0.48283825262559366,
+          "nearest_other_centroid_distance": 0.25338641505881393
+        }
+      }
+    },
+    "frozen_linear_probe": {
+      "available": true,
+      "probe_type": "logistic_regression_frozen",
+      "standardized": true,
+      "c_regularization": 1.0,
+      "tuned_on_validation": true,
+      "seed": 43,
+      "train_samples": 7340,
+      "eval_samples": 2264,
+      "accuracy": 0.5128091872791519,
+      "f1_macro": 0.5064365389393221,
+      "validation": {
+        "val_samples": 816,
+        "accuracy": 0.6029411764705882,
+        "f1_macro": 0.6024037095133676
+      }
+    }
+  },
+  "temporal_sensitivity": {
+    "available": true,
+    "perturbation_scope": "raw_microsecond_events",
+    "samples_evaluated": 640,
+    "local_shuffle_window_us": 10000.0,
+    "original_accuracy": 0.6046875,
+    "temporal_shuffle": {
+      "accuracy": 0.5390625,
+      "accuracy_drop": 0.06562500000000004,
+      "embedding_cosine_similarity": 0.9159184694290161,
+      "embedding_l2_drift": 5.0738372802734375
+    },
+    "temporal_jitter": {
+      "sigma_us": 500.0,
+      "accuracy": 0.5703125,
+      "accuracy_drop": 0.034375000000000044,
+      "embedding_cosine_similarity": 0.9583557844161987,
+      "embedding_l2_drift": 3.5316109657287598
+    },
+    "jitter_sweep_us": {
+      "500": {
+        "sigma_us": 500.0,
+        "accuracy": 0.5703125,
+        "accuracy_drop": 0.034375000000000044,
+        "embedding_cosine_similarity": 0.9583557844161987,
+        "embedding_l2_drift": 3.5316109657287598
+      },
+      "1000": {
+        "sigma_us": 1000.0,
+        "accuracy": 0.590625,
+        "accuracy_drop": 0.014062500000000089,
+        "embedding_cosine_similarity": 0.9422451853752136,
+        "embedding_l2_drift": 4.186459541320801
+      },
+      "2000": {
+        "sigma_us": 2000.0,
+        "accuracy": 0.5734375,
+        "accuracy_drop": 0.03125,
+        "embedding_cosine_similarity": 0.9169618487358093,
+        "embedding_l2_drift": 5.094435214996338
+      },
+      "5000": {
+        "sigma_us": 5000.0,
+        "accuracy": 0.5390625,
+        "accuracy_drop": 0.06562500000000004,
+        "embedding_cosine_similarity": 0.8961572647094727,
+        "embedding_l2_drift": 5.723690986633301
+      },
+      "10000": {
+        "sigma_us": 10000.0,
+        "accuracy": 0.4671875,
+        "accuracy_drop": 0.13750000000000007,
+        "embedding_cosine_similarity": 0.8674728274345398,
+        "embedding_l2_drift": 6.433411598205566
+      }
+    }
+  },
+  "last_batch_size": 24,
+  "has_spike_records": true
+}

@@ -365,3 +365,15 @@ Evaluated via post-training and QAT-aware quantized evaluation (`quantization.py
 1. **Irregular Inter-Token Intervals ($\Delta t_k$) vs. LTI Backbone:** In Phase 2, `SpikingSSMBaseline` (`SS4DBlock`) was intentionally held fixed, so it treats variable-interval emitted tokens as discrete sequence steps ignoring $\Delta t_k$ (`D3` control). **Phase 3 Stream 2 Recommendation:** Condition S5 / Spiking-SSM continuous-time state transitions directly on `out.token_timestamps_us` ($\Delta t_k = t_k - t_{k-1}$) using **`SigmaDeltaTokenizer` (`K=16..100`)** and **`ALIFTokenizer` (`K=64..100`)**, and extend sweeps to `SSC` and `DVS128 Gesture`.
 2. **Low-Budget `ALIF` Capacity & Epoch Budget:** `ALIFTokenizer` at `K<=32` suffered from aggressive token penalties under `dt=3000 us` and `12` epochs; future Stream 2 experiments should decouple time-bin resolution or pretrain `ALIF` with warm-up budgets.
 3. **Unrun Secondary Seeds & Physical Silicon:** Secondary single-seed points (`ALIF K={16,32,100,128}` seeds `43–44`, `BRF K={16,32,100,128}` additional seeds, `graded_alif` seeds `43–44`) remain deferred due to sequential `4 GiB` GPU compute constraints, and physical energy measurements await Stream 3 `py-spinnaker2` / `Lava` deployment.
+
+---
+
+## 19. Phase 4.1 WP3.1 Addendum (Secondary-Seed Coverage, 2026-12-08)
+
+*Note: Historical Phase 2 tables and artifacts above remain frozen. Phase 4.1 `WP3.1` executed the 14 missing secondary-seed runs (`seeds 43, 44`) under [results/phase-4.1/wp3-1-phase2-secondary-seeds/](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wp3-1-phase2-secondary-seeds/reports/wp3_1_completion_report.md):*
+
+- **`ALIF` ($K=16$):** `59.75% ± 1.85%` (`n=3`: `58.61%`, `61.88%`, `58.75%`) — confirms consistent low-$K$ collapse across all three seeds.
+- **`ALIF` ($K=32$):** `71.13% ± 2.02%` (`n=3`: `71.78%`, `72.75%`, `68.86%`) — confirms consistent low-$K$ degradation across all three seeds.
+- **`ALIF` ($K=100, 128$):** `86.25% ± 0.45%` (`K=100`, `n=3`) and `86.78% ± 1.65%` (`K=128`, `n=3`).
+- **`Graded ALIF` (`8-bit`, $K=64$):** `84.32% ± 1.19%` (`n=3`: `85.51%`, `84.32%`, `83.13%`).
+- **`BRF` ($K=32, 100$):** `69.63% ± 1.02%` (`K=32`, `n=3`) and `74.79% ± 2.15%` (`K=100`, `n=3`).

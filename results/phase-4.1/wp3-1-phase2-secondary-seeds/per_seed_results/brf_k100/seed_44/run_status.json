@@ -1,0 +1,7 @@
+{
+  "run_id": "phase-2_stream-1-tokenization_shd_brf-spiking_ssm_s44_20261208-184902",
+  "state": "COMPLETED",
+  "last_completed_epoch": 12,
+  "best_val_accuracy": 0.8014705882352942,
+  "updated_at_utc": "2026-12-08T19:09:25.920707+00:00"
+}

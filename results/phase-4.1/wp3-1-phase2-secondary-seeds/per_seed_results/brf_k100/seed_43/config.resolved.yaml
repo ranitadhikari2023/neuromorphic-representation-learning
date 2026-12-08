@@ -1,0 +1,144 @@
+project:
+  name: neuromorphic-representation-learning
+  phase: phase-2
+  experiment_naming: '{phase}_{stream}_{dataset}_{tokenizer}-{backbone}_s{seed}_{timestamp}'
+  stream: stream-1-tokenization
+reproducibility:
+  seed: 43
+  seed_sweep_minimum: 3
+  deterministic_cudnn: true
+  warn_only_deterministic_ops: true
+paths:
+  data_root: D:/neuromorphic-representation-learning/data
+  experiments_dir: D:/neuromorphic-representation-learning/experiments
+  results_dir: D:/neuromorphic-representation-learning/results
+tracking:
+  backend: mlflow
+  tracking_uri: file:///D:/neuromorphic-representation-learning/mlruns
+  experiment_name: neuromorphic-representation-learning
+  log_git_commit: true
+  log_pip_freeze: true
+dataset:
+  name: shd
+  representation_mode: raw_events
+  batch_size: 32
+  eval_batch_size: 64
+  val_fraction: 0.1
+  n_time_bins: null
+  time_window: null
+  normalize: raw
+  use_disk_cache: true
+  num_workers: 0
+  pin_memory: false
+  primary_benchmark: true
+  split_policy:
+    train_size: 7340
+    val_size: 816
+    test_size: 2264
+    val_fraction: 0.1
+    split_seed: 42
+    official_speaker_heldout_test: true
+  control_representation:
+    mode: fixed_frame_toframe
+    n_time_bins: 100
+    normalize: binary
+    preserves_sub_window_timing: false
+  raw_event_representation:
+    mode: raw_microsecond_events
+    sensor_size:
+    - 700
+    - 1
+    - 1
+    timestamp_unit: us
+    polarity_channels: 1
+model:
+  architecture: spiking_ssm
+  d_model: 128
+  d_state: 64
+  num_layers: 2
+  neuron_type: sdn
+  dropout: 0.1
+  bidirectional: false
+  pooling: mean
+training:
+  optimizer: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 12
+  grad_clip_norm: 1.0
+  device: auto
+seeds:
+- 42
+- 43
+- 44
+reference_baselines:
+  primary_spiking_downstream:
+    architecture: spiking_ssm
+    d_model: 128
+    d_state: 64
+    num_layers: 2
+    neuron_type: sdn
+    dropout: 0.1
+    pooling: mean
+  ann_reference:
+    architecture: s5
+    d_model: 128
+    state_dim: 64
+    num_layers: 2
+    dropout: 0.1
+    pooling: mean
+  sparse_operation_reference:
+    architecture: snn_rate
+    hidden_dims:
+    - 128
+    - 128
+    input_encoding: direct_spikes
+    readout_mode: membrane
+planned_tokenizer_directions:
+- raw_shd_event_pipeline
+- sigma_delta
+- alif
+- brf
+- graded_spike
+token_budget_sweep:
+  matched_target_tokens_per_sample:
+  - 16
+  - 32
+  - 64
+  - 100
+  - 128
+  control_frame_count: 100
+benchmark:
+  warmup_iters: 5
+  timed_iters: 15
+  neurobench_max_batches: null
+  quantization_max_batches: null
+  evaluate_embeddings: true
+  temporal_sensitivity_max_batches: 10
+  separate_frontend_backbone_costs: true
+  quantization_targets:
+  - fp32
+  - fp16
+  - int16_simulated
+  - int8_simulated
+  - int4_simulated
+tokenizer:
+  name: brf
+  token_dim: 128
+  dt_us: 3000.0
+  max_steps: 350
+  freq_range_hz:
+  - 2.0
+  - 100.0
+  b_min: 1.0
+  theta_0: 1.8
+  q_decay: 0.9
+  q_gamma: 1.0
+  refractory_mode: balanced
+  learnable_omega: true
+  min_active_spikes: 4
+  target_tokens: 100.0
+  lambda_tok: 0.4
+  lambda_spk: 0.01
+  max_tokens: 256
+  adapter_mode: linear

@@ -1,0 +1,7 @@
+{
+  "run_id": "phase-2_stream-1-tokenization_shd_alif-spiking_ssm_s43_20261208-154041",
+  "state": "COMPLETED",
+  "last_completed_epoch": 12,
+  "best_val_accuracy": 0.8345588235294118,
+  "updated_at_utc": "2026-12-08T15:53:47.031317+00:00"
+}

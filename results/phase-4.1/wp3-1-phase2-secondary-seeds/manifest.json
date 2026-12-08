@@ -1,0 +1,40 @@
+{
+  "work_package": "WP3.1",
+  "description": "Phase 2 Secondary Seeds (7 cells x 2 secondary seeds = 14 new runs, 3-seed aggregation)",
+  "repository": "neuromorphic-representation-learning",
+  "git_commit": "e8ef9353ab1963c7b8ef1b2d362c29b12a7133dc",
+  "generated_at_utc": "2026-12-08T19:11:11.823763+00:00",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.11.9",
+    "torch_version": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU"
+  },
+  "dataset": {
+    "name": "shd",
+    "split": "7340_train / 816_val (stratified seed=42) / 2264_test (speaker_held_out)",
+    "manifest_path": "data/manifests/shd_raw_manifest.json",
+    "manifest_sha256": "008da80cfb779d6a38980701b7c887ac550d0ecb2b817f93d04dbd63bbc63328"
+  },
+  "aggregation_method": "mean and sample standard deviation (ddof=1) across seeds [42, 43, 44]",
+  "known_limitations": [
+    "Three seeds (n=3) quantify inter-seed variance but do not establish formal hypothesis-test significance.",
+    "ALIF and BRF secondary seeds ran with torch.use_deterministic_algorithms(..., warn_only=True) on RTX 3050 Ti CUDA.",
+    "Graded ALIF secondary seeds cover the primary 8-bit configuration (shd_graded_ssm.yaml); the separate 16-bit override remains single-seed (seed=42)."
+  ],
+  "artifacts": {
+    "baseline_audit": "results/phase-4.1/wp3-1-phase2-secondary-seeds/baseline_audit.json",
+    "execution_queue": "results/phase-4.1/wp3-1-phase2-secondary-seeds/execution_queue_wp3_1.json",
+    "aggregated_comparison_csv": "results/phase-4.1/wp3-1-phase2-secondary-seeds/aggregated_comparison_wp3_1.csv",
+    "three_seed_summary_json": "results/phase-4.1/wp3-1-phase2-secondary-seeds/three_seed_summary_wp3_1.json",
+    "completion_report": "results/phase-4.1/wp3-1-phase2-secondary-seeds/reports/wp3_1_completion_report.md"
+  },
+  "queue_summary": {
+    "total_jobs": 14,
+    "completed_jobs": 14
+  },
+  "all_seven_seed42_valid": true,
+  "all_cells_three_seeds_valid": true
+}
