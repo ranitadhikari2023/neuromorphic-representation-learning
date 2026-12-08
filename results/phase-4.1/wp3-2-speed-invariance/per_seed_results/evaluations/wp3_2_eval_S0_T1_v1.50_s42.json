@@ -1,0 +1,13 @@
+{
+  "experiment_id": "wp3_2_eval_S0_T1_v1.50_s42",
+  "setting": "S0",
+  "tokenizer_policy": "T1",
+  "branch_id": "S0",
+  "speed": 1.5,
+  "seed": 42,
+  "mean_tokens": 67.29240282685512,
+  "checkpoint_path": "results/phase-3/raw/wp3_ablations/discretization/k64_dirac/seed_42/checkpoints/best_model.pt",
+  "accuracy": 0.6819787985865724,
+  "f1_macro": 0.6798208006133266,
+  "num_samples": 2264
+}

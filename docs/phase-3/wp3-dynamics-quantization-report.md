@@ -90,3 +90,9 @@ Under strict whole-model post-training quantization (PTQ) quantizing complex SSM
 | **`K=100` STE QAT (`INT8w / INT16s`)** | **82.76%** *(full test)* | 100.19% | **99.99%** | 12.00% | 8.50% |
 
 **Hardware Precision Conclusion (H5):** Continuous-time complex SSMs require **`≥ 16`-bit precision on recurrent state accumulators and exponential decays $\bar{A}_k$** (matching Intel Loihi 2 `24-bit` mantissa compartments and SpiNNaker2 `INT16/FP16` state registers), while projections tolerate `INT8` weights (`> 99.5%` retention across every configuration, and STE QAT improves `K=64` full test accuracy from `82.92%` FP32 to **`84.23% ± 0.54%`** and `K=100` from `81.11%` to **`82.76% ± 1.54%`**). Uniform `INT8` fails on continuous complex poles (`9–17%` retention) due to exponential decay quantization collapse, whereas uniform FFT `SpikingSSM` retains `>100%` at `INT8`.
+
+---
+
+## 5. Phase 4.1 WP3.2 Addendum — Speed Invariance (2026-12-08)
+
+*Historical Phase 3 tables above remain frozen. Phase 4.1 `WP3.2` ([wp3_2_completion_report.md](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wp3-2-speed-invariance/reports/wp3_2_completion_report.md)) resolved the zero-shot speed-scaling caveat on `VariableDtSpikingSSM (Dirac)` (`SigmaDelta K=64`, `N=2,264` full SHD test, `3` seeds): `S1-T0` (`77.66%–82.54%`), `S2-T1` (`80.74%–80.77%`, exact speed invariance), and `S3-T0` (`80.15%–81.96%`) eliminate the `33.6%–37.4%` collapse at `0.50×`/`2.00×`, with a `5.05–6.85 pp` `1.00×` trade-off relative to `S0` (`87.59%`).*

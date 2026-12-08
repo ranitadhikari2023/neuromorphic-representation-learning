@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from typing import Any
 
@@ -9,14 +10,30 @@ import torch
 
 from neuromorphic_learning.data.base import RawEventBatch
 from neuromorphic_learning.evaluation.embeddings import perturb_raw_event_batch
+from neuromorphic_learning.tokenization.sigma_delta import SigmaDeltaTokenizer
 
 
-def scale_raw_event_batch_speed(
+def sample_log_uniform_alphas(
+    count: int,
+    low: float = 0.5,
+    high: float = 2.0,
+    generator: torch.Generator | None = None,
+) -> torch.Tensor:
+    """Draw ``count`` time-scaling factors from ``LogUniform(low, high)``."""
+    if low <= 0.0 or high < low:
+        raise ValueError(f"Expected 0 < low <= high, got low={low}, high={high}")
+    log_lo = math.log(float(low))
+    log_hi = math.log(float(high))
+    u = torch.rand(int(count), generator=generator, dtype=torch.float64)
+    return torch.exp(log_lo + (log_hi - log_lo) * u)
+
+
+def warp_raw_event_batch(
     batch: RawEventBatch,
-    speed_scale: float,
+    alpha: float,
 ) -> RawEventBatch:
-    """Scale raw event timestamps by ``1 / speed_scale`` (2.0x faster -> half durations/intervals)."""
-    factor = 1.0 / max(1e-6, float(speed_scale))
+    """Scale raw event timestamps and durations globally by ``alpha > 0``."""
+    factor = max(1e-6, float(alpha))
     t_scaled = batch.t_us.detach().cpu().to(torch.float64) * factor
     durs_scaled = (batch.durations_us.detach().cpu().to(torch.float64) * factor).clamp(min=1.0)
     x_cpu = batch.x.detach().cpu().clone()
@@ -31,6 +48,63 @@ def scale_raw_event_batch_speed(
         durations_us=durs_scaled,
         targets=batch.targets.detach().cpu().clone(),
     )
+
+
+def warp_raw_event_batch_per_sample(
+    batch: RawEventBatch,
+    alphas: Sequence[float] | torch.Tensor,
+) -> RawEventBatch:
+    """Scale each sample ``b`` in a packed ``RawEventBatch`` by ``alphas[b]``."""
+    alphas_t = torch.as_tensor(alphas, dtype=torch.float64).reshape(batch.batch_size).clamp(min=1e-6)
+    counts_cpu = batch.event_counts.detach().cpu().long()
+    event_alphas = torch.repeat_interleave(alphas_t, counts_cpu)
+    t_scaled = batch.t_us.detach().cpu().to(torch.float64) * event_alphas
+    durs_scaled = (batch.durations_us.detach().cpu().to(torch.float64) * alphas_t).clamp(min=1.0)
+    x_cpu = batch.x.detach().cpu().clone()
+    p_cpu = batch.p.detach().cpu().clone()
+    events = torch.stack([t_scaled, x_cpu.to(torch.float64), p_cpu.to(torch.float64)], dim=-1)
+    return RawEventBatch(
+        events=events,
+        t_us=t_scaled,
+        x=x_cpu,
+        p=p_cpu,
+        event_counts=batch.event_counts.detach().cpu().clone(),
+        durations_us=durs_scaled,
+        targets=batch.targets.detach().cpu().clone(),
+    )
+
+
+def adapt_sigma_delta_tokenizer(
+    tokenizer: SigmaDeltaTokenizer,
+    alpha: float,
+) -> SigmaDeltaTokenizer:
+    """Return a ``SigmaDeltaTokenizer`` with ``step_us`` scaled by ``alpha`` and dimensionless ``threshold`` preserved."""
+    factor = max(1e-6, float(alpha))
+    adapted = SigmaDeltaTokenizer(
+        input_channels=tokenizer.input_channels,
+        token_dim=tokenizer.token_dim,
+        threshold=float(tokenizer.threshold),
+        norm_type=tokenizer.norm_type,
+        tau_r_us=float(tokenizer.tau_r_us) * factor if tokenizer.tau_r_us is not None else None,
+        step_us=float(tokenizer.step_us) * factor,
+        reset_mode=tokenizer.reset_mode,
+        binary_output=tokenizer.binary_output,
+        max_tokens=tokenizer.max_tokens,
+        learnable_proj=tokenizer.learnable_proj,
+        mode=tokenizer.mode,
+    )
+    if not tokenizer.use_identity_proj and hasattr(tokenizer, "weight_table"):
+        with torch.no_grad():
+            adapted.weight_table.copy_(tokenizer.weight_table)
+    return adapted
+
+
+def scale_raw_event_batch_speed(
+    batch: RawEventBatch,
+    speed_scale: float,
+) -> RawEventBatch:
+    """Scale raw event timestamps by ``1 / speed_scale`` (2.0x faster -> half durations/intervals)."""
+    return warp_raw_event_batch(batch, alpha=1.0 / max(1e-6, float(speed_scale)))
 
 
 @torch.no_grad()

@@ -1,0 +1,40 @@
+{
+  "work_package": "WP3.2",
+  "generated_at_utc": "2026-12-08T20:52:18.777727+00:00",
+  "git_commit": "1ea1e9fda32007b80603581e94de6dc73914a156",
+  "target_architecture": "VariableDtSpikingSSM(discretization='dirac', d_model=128, state_dim=64, num_layers=2)",
+  "tokenizer": "SigmaDeltaTokenizer(K=64, threshold=114.1016, step_us=500.0)",
+  "dataset": "SHD (7340 train / 816 val / 2264 test)",
+  "all_s0_baselines_valid": true,
+  "s0_test_acc_mean": 0.8758833922261484,
+  "s0_test_acc_std_sample": 0.02290440311389435,
+  "seeds": [
+    {
+      "seed": 42,
+      "valid": true,
+      "run_dir": "results/phase-3/raw/wp3_ablations/discretization/k64_dirac/seed_42",
+      "checkpoint_path": "results/phase-3/raw/wp3_ablations/discretization/k64_dirac/seed_42/checkpoints/best_model.pt",
+      "checkpoint_sha256": "8017db9f358fdbc0a81f24f8a60a00d637016361f2454acb8ccf434259c113c1",
+      "best_val_accuracy": 0.928921568627451,
+      "test_accuracy": 0.8970848056537103
+    },
+    {
+      "seed": 43,
+      "valid": true,
+      "run_dir": "results/phase-3/raw/wp3_ablations/discretization/k64_dirac/seed_43",
+      "checkpoint_path": "results/phase-3/raw/wp3_ablations/discretization/k64_dirac/seed_43/checkpoints/best_model.pt",
+      "checkpoint_sha256": "fd05444db447d9e5edda0a7662fab8eb868d3c4d1ef2583f9f19b0c4667d59eb",
+      "best_val_accuracy": 0.9325980392156863,
+      "test_accuracy": 0.8515901060070671
+    },
+    {
+      "seed": 44,
+      "valid": true,
+      "run_dir": "results/phase-3/raw/wp3_ablations/discretization/k64_dirac/seed_44",
+      "checkpoint_path": "results/phase-3/raw/wp3_ablations/discretization/k64_dirac/seed_44/checkpoints/best_model.pt",
+      "checkpoint_sha256": "b5ae6e06283e65560bebcf11e95a35e6c466c888277ce52f9467614791986818",
+      "best_val_accuracy": 0.946078431372549,
+      "test_accuracy": 0.8789752650176679
+    }
+  ]
+}

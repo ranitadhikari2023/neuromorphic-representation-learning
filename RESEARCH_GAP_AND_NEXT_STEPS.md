@@ -37,10 +37,9 @@
    - **Consequences:** Long-range and language sequence capability remains unproven beyond SHD (`K <= 128`) and the Phase 1 `sMNIST` (`T=784`, `6k/1k/2k`) pilot.
    - **Recommended Action:** Benchmark `VariableDtSpikingSSM` (`Dirac` + `TBPTT W=64`) on `SSC` ($L \ge 1000$), `LRA` (`sCIFAR`, `ListOps`), and next-token prediction on `CharLevelLanguageDataset` / `WikiText-2` perplexity.
 
-6. **Methodological Gaps in Local Learning (`WP4`) & Speed-Scale Lock-In (`WP3`)**
-   - **Evidence:** [eprop.py](file:///d:/neuromorphic-representation-learning/src/neuromorphic_learning/training/eprop.py) (1-layer LIF RNN, `35k–109k` params), [predictive_coding.py](file:///d:/neuromorphic-representation-learning/src/neuromorphic_learning/training/predictive_coding.py) (`TemporalSpikingPCN` uses `F.relu`, non-spiking), and [wp3-dynamics-quantization-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-3/wp3-dynamics-quantization-report.md) (zero-shot `0.5×`/`2.0×` playback drops accuracy to `35%–50%`).
-   - **Consequences:** WP4 did not isolate learning-rule loss from architecture-capacity loss (diagonal complex SSM vs. 1-layer RNN/ReLU PCN); continuous-time SSMs exhibit timescale lock-in under zero-shot playback rate shifts without rate normalization or speed augmentation.
-   - **Recommended Action:** Evaluate causal `e-prop` directly on matched-topology diagonal complex SSM states and benchmark rate-normalized $\Delta t_k$ or speed-augmented training for `0.5×`/`2.0×` robustness.
+6. **Methodological Gaps in Local Learning (`WP4`) & Speed-Scale Trade-off (`WP3` / Resolved in `WP3.2`)**
+   - **Evidence:** [eprop.py](file:///d:/neuromorphic-representation-learning/src/neuromorphic_learning/training/eprop.py) (1-layer LIF RNN, `35k–109k` params), [predictive_coding.py](file:///d:/neuromorphic-representation-learning/src/neuromorphic_learning/training/predictive_coding.py) (`TemporalSpikingPCN` uses `F.relu`, non-spiking); `WP2.3` confirmed the `10.91 pp` matched-architecture `e-prop` vs. `SG-BPTT` gap, and `WP3.2` ([wp3_2_completion_report.md](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wp3-2-speed-invariance/reports/wp3_2_completion_report.md)) resolved the zero-shot speed-scale collapse (`33.6–37.4%` -> `77.7–82.0%` across `0.50×–2.00×`), while quantifying a `5.05–6.85 pp` `1.00×` accuracy trade-off when normalizing/augmenting away absolute timescale.
+   - **Consequences:** `SG-BPTT` + `TBPTT (W=64)` remain the primary learning rules; speed-invariant deployments must balance robustness against `~5–7 pp` in-distribution accuracy loss on absolute-timing tasks like SHD.
 
 ### Medium Priority
 

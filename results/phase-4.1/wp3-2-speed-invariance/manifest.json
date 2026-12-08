@@ -1,0 +1,62 @@
+{
+  "work_package": "WP3.2",
+  "description": "Speed Invariance (S0-S3 x T0/T1 x 5 speeds x 3 seeds = 120 evaluation conditions)",
+  "repository": "neuromorphic-representation-learning",
+  "git_commit": "1ea1e9fda32007b80603581e94de6dc73914a156",
+  "generated_at_utc": "2026-12-08T20:48:15.365386+00:00",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.11.9",
+    "torch_version": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU"
+  },
+  "dataset": {
+    "name": "shd",
+    "split": "7340_train / 816_val (seed=42) / 2264_test (speaker_held_out)",
+    "manifest_path": "data/manifests/shd_raw_manifest.json",
+    "manifest_sha256": "008da80cfb779d6a38980701b7c887ac550d0ecb2b817f93d04dbd63bbc63328"
+  },
+  "architecture": "VariableDtSpikingSSM (discretization='dirac', d_model=128, state_dim=64, num_layers=2)",
+  "tokenizer": "SigmaDeltaTokenizer (K=64, threshold=114.1016, step_us=500.0)",
+  "augmentation": "alpha ~ LogUniform(0.5, 2.0) applied per sample per epoch to training split only",
+  "dt_normalization": "per_sample_median: eff_dt_us / median(positive valid eff_dt_us for sample)",
+  "tokenizer_policies": {
+    "T0": "Fixed step_us=500.0, threshold=114.1016",
+    "T1": "Warp-adapted step_us'=alpha*500.0, dimensionless threshold=114.1016 unchanged"
+  },
+  "playback_speeds": [
+    0.5,
+    0.75,
+    1.0,
+    1.5,
+    2.0
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "std_convention": "sample_std_ddof_1",
+  "all_s0_baselines_valid": true,
+  "all_120_conditions_valid": true,
+  "queue_summary": {
+    "total_train_jobs": 18,
+    "total_eval_conditions": 120,
+    "completed_eval_conditions": 120
+  },
+  "artifacts": {
+    "protocol": "results/phase-4.1/wp3-2-speed-invariance/experimental_protocol.md",
+    "baseline_audit": "results/phase-4.1/wp3-2-speed-invariance/baseline_audit.json",
+    "execution_queue": "results/phase-4.1/wp3-2-speed-invariance/execution_queue_wp3_2.json",
+    "results_csv": "results/phase-4.1/wp3-2-speed-invariance/speed_invariance_results.csv",
+    "summary_json": "results/phase-4.1/wp3-2-speed-invariance/speed_invariance_summary.json",
+    "completion_report": "results/phase-4.1/wp3-2-speed-invariance/reports/wp3_2_completion_report.md",
+    "plots": [
+      "results/phase-4.1/wp3-2-speed-invariance/plots/accuracy_vs_speed.png",
+      "results/phase-4.1/wp3-2-speed-invariance/plots/accuracy_degradation_vs_speed.png",
+      "results/phase-4.1/wp3-2-speed-invariance/plots/tokenizer_policy_comparison.png"
+    ]
+  }
+}

@@ -80,6 +80,7 @@ def extract_inter_token_intervals(
         "shuffled_delta_t",
         "uniform_reference",
         "time_scaled",
+        "per_sample_median",
     )
     if delta_t_mode not in valid_modes:
         raise ValueError(f"Unsupported delta_t_mode: '{delta_t_mode}'. Expected one of {valid_modes}.")
@@ -144,7 +145,19 @@ def extract_inter_token_intervals(
         eff_dt_us = torch.where(valid_mask, eff_dt_us, torch.zeros_like(eff_dt_us))
 
     delta_t_sec = (eff_dt_us * 1e-6).to(torch.float32)
-    delta_t_norm = (delta_t_sec / float(reference_dt_sec)).to(torch.float32)
+    if delta_t_mode == "per_sample_median":
+        med_vals = torch.full((batch_size, 1), ref_us, dtype=torch.float64, device=device)
+        for b in range(batch_size):
+            pos_dt = eff_dt_us[b][valid_mask[b] & (eff_dt_us[b] > 0.0)]
+            if pos_dt.numel() > 0:
+                med_vals[b, 0] = pos_dt.median().clamp(min=float(dt_min_us))
+        delta_t_norm = torch.where(
+            valid_mask,
+            (eff_dt_us / med_vals).to(torch.float32),
+            torch.zeros((batch_size, seq_len), dtype=torch.float32, device=device),
+        )
+    else:
+        delta_t_norm = (delta_t_sec / float(reference_dt_sec)).to(torch.float32)
 
     return DeltaTInfo(
         delta_t_us=eff_dt_us,

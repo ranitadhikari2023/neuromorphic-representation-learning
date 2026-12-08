@@ -68,3 +68,11 @@ Phase 3 resolved the central architectural limitation of Phase 2 (`SpikingSSMBas
 1. **Primary Architecture for Silicon Deployment:** `VariableDtSpikingSSM` using **Dirac impulse discretization** and **8-bit graded spike payloads**, mapped onto `SigmaDelta (K=64)` tokens (`~221 KiB` total model SRAM; `~12.9k` frontend AC + `~5.8M` backbone MAC/AC ops depending on binary vs graded payload mode).
 2. **State & Decay Precision Contract:** Allocate `≥ 16-bit` fixed-point mantissa (`INT16` on SpiNNaker2 / `24-bit` compartments on Loihi 2) for recurrent complex states $\mathrm{Re}(x_k), \mathrm{Im}(x_k)$ and exponential LUT tables $\exp(A \Delta t_k)$, paired with **`INT8` synaptic weights** trained via STE QAT.
 3. **$\exp(\cdot)$ Co-Design Note:** Continuous-time decay requires `P × L` (`128` per step for `P=64, L=2`) exponential evaluations per token arrival; piecewise-linear or radix-2 lookup tables indexed by quantized $\log(1+\Delta t_k)$ will eliminate transcendental ALU overhead on SpiNNaker2 and Loihi 2 microcode.
+
+---
+
+## 5. Phase 4.1 WP3.2 Addendum — Speed Invariance & Updated H2 Caveat (2026-12-08)
+
+*Historical Phase 3 tables above remain frozen. Phase 4.1 `WP3.2` ([wp3_2_completion_report.md](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wp3-2-speed-invariance/reports/wp3_2_completion_report.md)) evaluated `VariableDtSpikingSSM (Dirac)` + `SigmaDelta (K=64)` across `4 settings × 2 tokenizer policies × 5 speeds (0.50×–2.00×) × 3 seeds` (`120` conditions on full `N=2,264` SHD test):*
+
+- **Updated H2 Caveat:** Zero-shot `S0` (`87.59% ± 2.29%` at `1.00×`) collapses to `35.09%` (`0.50×`) and `37.38%` (`2.00×`) under fixed tokenization (`T0`) and `33.63%` / `37.41%` under adapted tokenization (`T1`), proving timescale lock-in originates in continuous-time SSM eigenvalues rather than tokenizer bin width. Speed robustness is **recoverable** via `LogUniform(0.5, 2.0)` augmentation (`S1-T0`: `77.66%–82.54%`), `per_sample_median` $\Delta t$ normalization (`S2-T1`: exact `80.74%–80.77%` invariance), or their combination (`S3-T0`: `80.15%–81.96%`), at a `5.05–6.85 pp` `1.00×` accuracy cost (confirming H1 that absolute timescale carries discriminative signal on SHD).

@@ -1,0 +1,13 @@
+{
+  "experiment_id": "wp3_2_eval_S1_T1_v1.50_s43",
+  "setting": "S1",
+  "tokenizer_policy": "T1",
+  "branch_id": "S1_T1",
+  "speed": 1.5,
+  "seed": 43,
+  "mean_tokens": 67.29240282685512,
+  "checkpoint_path": "results/phase-4.1/wp3-2-speed-invariance/per_seed_results/S1_T1/seed_43/checkpoints/best_model.pt",
+  "accuracy": 0.7999116607773852,
+  "f1_macro": 0.7950157906486199,
+  "num_samples": 2264
+}
