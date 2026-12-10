@@ -1,6 +1,6 @@
 # Project Phase Status Matrix
 
-**Repository:** `ranitadhikari2023/neuromorphic-representation-learning` | **Authoritative Reference:** [README.md](file:///d:/neuromorphic-representation-learning/README.md) | **Wave 0 Sync Date:** 2026-12-06
+**Repository:** `ranitadhikari2023/neuromorphic-representation-learning` | **Authoritative Reference:** [README.md](file:///d:/neuromorphic-representation-learning/README.md) | **Wave 4 Sync Date:** 2026-12-11
 
 ---
 
@@ -37,3 +37,36 @@
 | **Phase 4 Synthesis (`P4-HV6`)** | Master summary & co-design guidelines | [phase-4-hardware-validation-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/phase-4-hardware-validation-report.md) (`results/phase-4/aggregated/phase4_master_summary.json`), [algorithm-hardware-codesign-guidelines.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/algorithm-hardware-codesign-guidelines.md) | `14/14` `tests/phase4` pass; `ruff` & `mypy` clean | **Verified in Software & Pre-Silicon Boundary / External SDKs, Cross-Modal & Silicon Blocked** | **HIGH** | Guidelines backed by Tier 2–3 SW/analytical evidence only |
 | **Phase 4.1 Wave 3 (`WP3.1–WP3.4`)** | Secondary seeds (`WP3.1`), speed invariance (`WP3.2`), real long-seq (`WP3.3`), LayerNorm/GLU alternatives (`WP3.4`) | [run_wp3_1_secondary_seeds.py](file:///d:/neuromorphic-representation-learning/scripts/phase4_1/run_wp3_1_secondary_seeds.py), [run_wp3_2_speed_invariance.py](file:///d:/neuromorphic-representation-learning/scripts/phase4_1/run_wp3_2_speed_invariance.py), [run_wp3_3_real_long_sequence.py](file:///d:/neuromorphic-representation-learning/scripts/phase4_1/run_wp3_3_real_long_sequence.py), [run_wp3_4_layernorm_glu.py](file:///d:/neuromorphic-representation-learning/scripts/phase4_1/run_wp3_4_layernorm_glu.py) | `WP3.1` 14 runs; `WP3.2` 120 evals; `WP3.3` `sMNIST` `95.42%` & SHD `K=512` `99.57%` ret; `WP3.4` 15 QAT runs (`A1` `87.09%`, `A4` `85.25%` Pareto-efficient) | **Completed (Wave 3 Closed)** | **HIGH** | None (Wave 4 cross-modal executed separately) |
 | **Phase 4.1 Wave 4 (`WP4.0–WP4.9`)** | Cross-modal data validation (`N-MNIST`, `DVS128 Gesture`, `SSC`), 3-seed `ARCH-01`, `SP2`/`L2` fixed-point emulation | [nmnist_raw_events.py](file:///d:/neuromorphic-representation-learning/src/neuromorphic_learning/data/datasets/phase3/nmnist_raw_events.py), [run_wave4_cross_modal.py](file:///d:/neuromorphic-representation-learning/scripts/phase4_1/run_wave4_cross_modal.py), [wave-4-final-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-final-report.md) | `N-MNIST`: `98.13% ± 0.09%` (`99.99%–100.00%` ret.); `DVS128`: `76.01% ± 1.53%` (`99.34%` ret.); `SSC`: `77.95% ± 0.42%` (`99.92%–99.95%` ret.) | **Completed (Wave 4 Cross-Modal Software & FXP Verified / Silicon Blocked)** | **HIGH** | DVS128 `max_tokens=128` saturation; physical silicon Levels 4–6 unverified |
+
+---
+
+## 3. Phase 4.1 Wave 4 — Cross-Modal Data Validation: COMPLETE
+
+**Overall Research Status:** Waves 0–4 are **COMPLETE** across software simulation and bit-accurate fixed-point emulation (Hardware Levels 1–3 **ESTABLISHED**); external SDK simulation and physical silicon deployment (Hardware Levels 4–6) remain **UNVERIFIED**.
+
+### Wave 4 Gate Completion Summary (`ARCH-01: VariableDtSpikingSSM Dirac + graded_8bit + QAT`, Seeds `42, 43, 44`)
+
+| Gate | Modality / Scope | Status | Key Verified Evidence & Artifacts |
+|---|---|---|---|
+| **Gate A** | Repository & Dataset Readiness (`WP4.0`–`WP4.1`) | **COMPLETE** | [wave-4-initial-audit.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-initial-audit.md); dataset manifests & checksums verified for `N-MNIST`, `DVS128 Gesture` (Zenodo `10.5281/zenodo.8060604`), and `SSC`. |
+| **Gate B** | `N-MNIST` (`N=10,000` test, `SigmaDelta K=32`) | **COMPLETE** | `98.13% ± 0.09%` FP32 (`98.22% / 98.05% / 98.11%`); `SP2`: `98.12% ± 0.10%` (`99.99% ± 0.03%` ret.); `L2`: `98.13% ± 0.09%` (`100.00% ± 0.02%` ret.); Peak VRAM `247.95 MB`. |
+| **Gate C** | `DVS128 Gesture` (`1,077` train+val / `264` test, `SpatialPatchEventTokenizer 4x4x2->64`) | **COMPLETE** | `76.01% ± 1.53%` FP32 (`76.89% / 76.89% / 74.24%`); `SP2` & `L2`: `75.51% ± 1.09%` (`99.34% ± 0.57%` ret.); Peak VRAM `145.93 MB`. *Limitation:* `threshold=24.0` saturates `max_tokens=128` (`128.00` mean tokens). |
+| **Gate D** | `SSC` (`N=20,382` test, `SigmaDelta K=64`) | **COMPLETE** | `77.95% ± 0.42%` FP32 (`78.39% / 77.90% / 77.56%`); `SP2`: `77.92% ± 0.45%` (`99.92%` ret.); `L2`: `77.93% ± 0.44%` (`99.95%` ret.); Peak VRAM `287.10 MB`. |
+| **Gate E** | Cross-Modal Synthesis & Regression (`WP4.7`–`WP4.9`) | **COMPLETE** | [cross_modal_comparison.csv](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wave-4/cross_modal_comparison.csv), [execution_queue.json](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wave-4/execution_queue.json), [wave-4-cross-modal-results.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-cross-modal-results.md), [wave-4-final-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-final-report.md). |
+
+### CI & Regression Protection
+
+- `ruff check src tests scripts`: **PASS**
+- `mypy src`: **PASS** (`84` source files, 0 issues)
+- `pytest -q`: **160 passed** (including [test_wave4_cross_modal.py](file:///d:/neuromorphic-representation-learning/tests/phase4_1/test_wave4_cross_modal.py) and [test_project_phase_status.py](file:///d:/neuromorphic-representation-learning/tests/test_project_phase_status.py))
+
+### Hardware-Readiness Classification
+
+| Level | Evidence Category | Wave 4 Status |
+|---|---|---|
+| **Level 1** | Software validation | **ESTABLISHED** |
+| **Level 2** | Cross-modal validation | **ESTABLISHED** |
+| **Level 3** | Fixed-point software emulation | **ESTABLISHED** |
+| **Level 4** | Compiled implementation validation | **UNVERIFIED** |
+| **Level 5** | Neuromorphic simulator validation | **UNVERIFIED** |
+| **Level 6** | Physical silicon validation | **UNVERIFIED** |

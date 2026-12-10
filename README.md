@@ -213,11 +213,23 @@ Measured on Windows 11 host (`i7-12650H` 16 threads, `NVIDIA GeForce RTX 3050 Ti
 
 Sources: [hv08_latency_report.json](results/phase-4/aggregated/hv08_latency_report.json), [hv09_energy_report.json](results/phase-4/aggregated/hv09_energy_report.json), [cpu_gpu_reference_report.json](results/phase-4/baselines/cpu_gpu_reference_report.json).
 
+### 7.8 Cross-Modal Validation (`Phase 4.1 Wave 4`, `ARCH-01`, 3 Seeds: `42, 43, 44`)
+
+Extending beyond `SHD` using `ARCH-01` (`VariableDtSpikingSSM`, `Dirac + graded_8bit + QAT`) with modality-appropriate tokenizers (`SigmaDeltaTokenizer` `K=32` on `N-MNIST` `2,312` ch; `SpatialPatchEventTokenizer` `4x4x2 -> 64` patches on `DVS128 Gesture`; `SigmaDeltaTokenizer` `K=64` on `SSC` `700` ch):
+
+| Modality | FP32 accuracy | SpiNNaker2 retention (`INT8w/INT16s`) | Loihi 2 retention (`INT8w/24-bit`) |
+|---|---:|---:|---:|
+| **N-MNIST** (`N=10,000`) | `98.13 ± 0.09%` | `99.99%` | `100.00%` |
+| **DVS128 Gesture** (`N=264`) | `76.01 ± 1.53%` | `99.34%` | `99.34%` |
+| **SSC** (`N=20,382`) | `77.95 ± 0.42%` | `99.92%` | `99.95%` |
+
+*(Note: Fixed-point measurements represent software emulation (`log1p_lut@256`), not physical hardware measurements. On `DVS128 Gesture`, `threshold=24.0` saturates `max_tokens=128` on all test samples; see [cross_modal_comparison.csv](results/phase-4.1/wave-4/cross_modal_comparison.csv) and [wave-4-cross-modal-results.md](docs/phase-4.1/wave-4-cross-modal-results.md).)*
+
 ---
 
 ## 8. Hardware Readiness
 
-> **Pre-Silicon Boundary:** Software fixed-point validation (`FixedPointVariableDtSpikingSSM`) and analytical hardware mapping have been performed across full SHD test data (`N=2,264`), but **external SDK cycle-accurate simulation (`lava`, `py-spinnaker2`, `brian2`) and actual physical silicon deployment and measurements remain uncompleted**.
+> **Pre-Silicon Boundary:** Software validation (Level 1), cross-modal validation (Level 2), and fixed-point software emulation (Level 3) are **ESTABLISHED** across `SHD`, `N-MNIST`, `DVS128 Gesture`, and `SSC`, whereas compiled implementation validation (Level 4), neuromorphic simulator validation (Level 5), and physical silicon validation (Level 6) remain **UNVERIFIED**.
 
 ### SpiNNaker2
 - **Analytical Core & SRAM Mapping:** `ARCH-01` maps to `11 / 153` ARM Cortex-M4F cores (`7.19%` chip cores: `4` encoder MAC tiles, `4` SSM cores, `2` LayerNorm+Conv1d+GLU mixer cores, `1` readout core), peaking at `56,064 B` (`50.69%` of 108 KiB usable DTCM) with the hardware `Exp` unit (`455.13 KiB` total) or `70,720 B` (`63.95%`) with a `256`-entry `log1p_lut` (`579.13 KiB` total), with zero LPDDR4 spill. The compact `HV-02` probe (`7,108` params) fits a single core (`16.30 KiB` data SRAM).
@@ -408,9 +420,9 @@ Because `tests/phase3/` and `tests/phase4/` are organized without `__init__.py`,
 | **2** | **Institutional Hardware Access** | Obtain PI confirmation and submit INRC (Intel Loihi 2) and SpiNNcloud/Manchester (SpiNNaker2) access requests ([hardware-access-checklist.md](docs/hardware/hardware-access-checklist.md)). | PI sign-off |
 | **3** | **Tiny Probe Compilation & Execution (`HV-02`)** | Compile and run the `7,108`-parameter probe in `py-spinnaker2`/`brian2` and `lava-nc`, followed by single-chip physical execution. | Milestones 1–2 |
 | **4** | **Full Silicon Deployment & Telemetry (`HV-04`–`HV-09`)** | Deploy `ARCH-01` and `ARCH-02` onto physical SpiNNaker2 and Loihi 2; implement streaming AER `SigmaDelta` ingress and measure real $q_{\text{RTF}}$, $E_{\text{syn}}$, and board/chip power. | Milestone 3 |
-| **5** | **Cross-Modal Event Validation (`WP5` / `HV-12`)** | Stage `SSC` (`~104k` samples, $L \ge 1000$) and `DVS128 Gesture` on an institutional GPU ($\ge 16\text{ GiB}$ VRAM) and run [execution_queue.json](results/phase-3/manifests/execution_queue.json). | GPU + raw archives |
+| **5** | **Cross-Modal Event Validation (`Wave 4`)** | **COMPLETE (Levels 1–3):** 3-seed `ARCH-01` + fixed-point emulation on `N-MNIST`, `DVS128 Gesture`, and `SSC` ([wave-4-final-report.md](docs/phase-4.1/wave-4-final-report.md)). Follow-up: sweep DVS128 `max_tokens` beyond `128`. | Completed in SW / FXP |
 | **6** | **Long-Range & Language Sequence Scaling** | Evaluate `VariableDtSpikingSSM` + `TBPTT (W=64)` on `LRA` (`sCIFAR`, `ListOps`), `CharLevelLanguageDataset` / `WikiText-2`, and `LayerNorm`-free / speed-normalized ablations. | Milestone 5 |
-| **7** | **Research Publication Synthesis** | Combine SHD, cross-modal `SSC`/`DVS128`, and physical SpiNNaker2/Loihi 2 telemetry into final research manuscripts. | Milestones 4–6 |
+| **7** | **Research Publication Synthesis** | Combine SHD, `N-MNIST`, `DVS128`, `SSC`, and physical SpiNNaker2/Loihi 2 telemetry into final research manuscripts. | Milestones 4, 6 |
 
 ---
 
@@ -433,7 +445,9 @@ Because `tests/phase3/` and `tests/phase4/` are organized without `__init__.py`,
   - [Phase 4 Early Hardware Probe Report (`HV-02`)](docs/phase-4/early-hardware-probe-report.md)
   - [Phase 4 Protocol Clarifications](docs/phase-4/phase-4-protocol-clarifications.md)
   - [Algorithm–Hardware Co-Design Guidelines](docs/phase-4/algorithm-hardware-codesign-guidelines.md)
+  - [Phase 4.1 Wave 4 Initial Audit](docs/phase-4.1/wave-4-initial-audit.md), [Cross-Modal Results](docs/phase-4.1/wave-4-cross-modal-results.md), & [Wave 4 Final Report](docs/phase-4.1/wave-4-final-report.md)
 - **Project Status & Next Steps:**
+  - [End-to-End Project Analysis](END_TO_END_PROJECT_ANALYSIS.md)
   - [Project Phase Status Matrix](PROJECT_PHASE_STATUS.md)
   - [Research Gaps and Next Steps](RESEARCH_GAP_AND_NEXT_STEPS.md)
 

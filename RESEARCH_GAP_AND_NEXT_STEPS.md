@@ -1,8 +1,48 @@
 # Research Gaps and Recommended Next Steps
 
-**Repository:** `ranitadhikari2023/neuromorphic-representation-learning` | **Authoritative Reference:** [README.md](file:///d:/neuromorphic-representation-learning/README.md) | **Wave 0 Sync Date:** 2026-12-06
+**Repository:** `ranitadhikari2023/neuromorphic-representation-learning` | **Authoritative Reference:** [README.md](file:///d:/neuromorphic-representation-learning/README.md) | **Wave 4 Sync Date:** 2026-12-11
 
-> **Epistemic Scope:** Phases 0–3 are completed on Spiking Heidelberg Digits (`SHD`, plus the Phase 1 `sMNIST` `6k/1k/2k` pilot), and Phase 4 is verified through Tier 1–3 software fixed-point emulation, analytical multi-core mapping, and host CPU/GPU telemetry. Phase 4.1 Wave 0 (`WP0.1` Python `3.11.9` environment/pytest repair, `WP0.2` Linux CI with Ruff/mypy/pytest, `WP0.3` status doc sync) is complete; Phase 4.1 Waves 1–4, external SDK simulation, cross-modal training, and physical silicon execution remain **pending or blocked**.
+> **Epistemic Scope:** Phases 0–3 are completed on Spiking Heidelberg Digits (`SHD`, plus `sMNIST`), Phase 4 is verified through Tier 1–3 software fixed-point emulation, analytical multi-core mapping, and host CPU/GPU telemetry, and **Phase 4.1 Waves 0–4 are COMPLETE**—including 3-seed cross-modal validation and fixed-point emulation on `N-MNIST` (`98.13% ± 0.09%`), `DVS128 Gesture` (`76.01% ± 1.53%`), and `SSC` (`77.95% ± 0.42%`). **Levels 1–3 (Software, Cross-Modal, Fixed-Point Emulation) are ESTABLISHED; Levels 4–6 (Compiled Implementation, Neuromorphic Simulator, Physical Silicon) remain UNVERIFIED.**
+
+---
+
+## 0. Research Gap Classification & Hypothesis Reassessment (Post-Wave 4)
+
+### Completed with Wave 4 Evidence
+- Cross-modal software validation on three additional event modalities (`N-MNIST`, `DVS128 Gesture`, `SSC`).
+- Three-seed (`42, 43, 44`) `ARCH-01` (`VariableDtSpikingSSM`, `Dirac + graded_8bit + QAT`) evaluation across `N-MNIST`, `DVS128 Gesture`, and `SSC`.
+- Fixed-point software-emulation evaluation (`SpiNNaker2 INT8w/INT16s` and `Loihi 2 INT8w/24-bit`, `log1p_lut@256`) across all three modalities.
+- Cross-modal accuracy-retention comparison (`99.34%–100.00%` retention across all 9 runs; see [cross_modal_comparison.csv](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wave-4/cross_modal_comparison.csv)).
+- Modality-specific data pipeline and tokenizer integration (`NMNISTRawEventDataset`, `DVSGestureRawEventDataset` + `SpatialPatchEventTokenizer`, `SSCRawEventDataset` CSR fix).
+
+### Partially Resolved / Requiring Further Investigation
+- Generality of event-to-token representations across modalities (`SigmaDeltaTokenizer` vs. `SpatialPatchEventTokenizer` require modality-specific configuration rather than a single universal tokenizer).
+- Modality-dependent token generation and sequence-length behavior (`31.97` tokens on `N-MNIST`, `62.76` on `SSC`, `128.00` capped on `DVS128 Gesture`).
+- Temporal information preservation under token caps and **DVS128 Gesture token saturation** (`threshold=24.0` saturates `max_tokens=128` on all samples).
+- Generalization beyond the currently tested datasets (`LRA` `sCIFAR`/`ListOps`, `CharLevelLanguageDataset` / `WikiText-2`).
+- Robustness under different temporal scales and event rates (`WP3.2` speed invariance evaluated on SHD only) and cross-modal model–tokenizer co-design.
+
+### Still Hardware-Dependent (Unverified Levels 4–6)
+- Actual `SpiNNaker2` compilation and deployment validation; actual `Loihi 2` SDK and execution validation.
+- Neuromorphic simulator validation (`py-spinnaker2`, `lava-nc`, `brian2`) where supported.
+- Device-side recurrent-state correctness, physical inference latency ($q_{\text{RTF}}$), physical power and energy ($E_{\text{syn}}$), SRAM/routing/core-allocation validation, and host-versus-device energy separation.
+
+### Hardware-Readiness Classification
+
+| Level | Evidence Category | Wave 4 Status |
+|---|---|---|
+| **Level 1** | Software validation | **ESTABLISHED** |
+| **Level 2** | Cross-modal validation | **ESTABLISHED** |
+| **Level 3** | Fixed-point software emulation | **ESTABLISHED** |
+| **Level 4** | Compiled implementation validation | **UNVERIFIED** |
+| **Level 5** | Neuromorphic simulator validation | **UNVERIFIED** |
+| **Level 6** | Physical silicon validation | **UNVERIFIED** |
+
+### Hypothesis Reassessment (`H1–H5`)
+- **H1 (Temporal Representation Fidelity) & H2 (Event-Driven Sparsity Pareto):** Supported on `SHD` and cross-modally on `N-MNIST` (`98.13%` at `31.97` tokens), `DVS128 Gesture` (`76.01%`), and `SSC` (`77.95%`), subject to modality-specific tokenization and the DVS128 `max_tokens=128` cap.
+- **H3 (Spiking SSMs for Long-Range Sequences):** Strengthened on `sMNIST T=784` (`95.42%`), `SHD K=512` (`99.57%` FXP retention), and `SSC` (`77.95% ± 0.42%`); `LRA`/language remain pending.
+- **H4 (Free-Energy Local Learning):** Refuted for supervised parity (`SG-BPTT`/`TBPTT` remain primary); unchanged by Wave 4.
+- **H5 (Hardware-Aware Co-Design):** Software fixed-point retention (`>= 95%` target) exceeded on all 4 event modalities (`99.34%–100.20%`); physical silicon $E_{\text{syn}}$ and $q_{\text{RTF}}$ remain unverified.
 
 ---
 
@@ -20,10 +60,10 @@
    - **Consequences:** Analytical core counts (`11` SpiNNaker2 ARM cores / `7` Loihi 2 NeuroCores), axon-table/microcode instruction limits, and Lakemont/ARM offload costs remain uncompiled analytical estimates rather than cycle-accurate simulator telemetry.
    - **Recommended Action:** On host outside sandbox, verify WSL2 + Docker Desktop, pull `spinnaker2/py-spinnaker2`, provision isolated `lava-nc`/`lava-dl` Linux environment per [requirements-hw.txt](file:///d:/neuromorphic-representation-learning/requirements-hw.txt), and compile/simulate the `HV-02` probe end-to-end.
 
-3. **Cross-Modal Generalization (`N-MNIST`, `DVS128 Gesture`, `SSC` Resolved in Wave 4; `LRA`/Language Pending)**
-   - **Evidence:** [wave-4-cross-modal-results.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-cross-modal-results.md) & [wave-4-final-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-final-report.md) (local artifacts `results/phase-4.1/wave-4/cross_modal_comparison.csv`). Wave 4 acquired and verified all three target datasets (`N-MNIST`, `DVS128 Gesture`, `SSC`) and completed 3-seed `ARCH-01` training plus `SpiNNaker2 INT8w/INT16s` and `Loihi 2 INT8w/24-bit` fixed-point emulation: `N-MNIST` (`98.13% ± 0.09%`, `99.99%–100.00%` retention), `DVS128 Gesture` (`76.01% ± 1.53%`, `99.34%` retention), and `SSC` (`77.95% ± 0.42%`, `99.92%–99.95%` retention).
-   - **Consequences:** Cross-modal software and fixed-point evidence (Levels 1–3) is now established across 4 event datasets (`SHD`, `N-MNIST`, `DVS128 Gesture`, `SSC`); `LRA` (`sCIFAR`, `ListOps`), language modeling, and physical silicon (Levels 4–6) remain pending.
-   - **Recommended Action:** Sweep DVS128 `SpatialPatchEventTokenizer` `threshold`/`max_tokens` to avoid 128-token saturation, execute `LRA`/`Char-LM` benchmarks, and validate on physical SpiNNaker2/Loihi 2 hardware once access is granted.
+3. **Cross-Modal Generalization (`N-MNIST`, `DVS128 Gesture`, `SSC` Complete in Wave 4; DVS128 Token-Cap & `LRA`/Language Pending)**
+   - **Evidence:** [wave-4-cross-modal-results.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-cross-modal-results.md) & [wave-4-final-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-final-report.md) (local artifacts `results/phase-4.1/wave-4/cross_modal_comparison.csv`). Wave 4 acquired and verified all three target datasets (`N-MNIST`, `DVS128 Gesture`, `SSC`) and completed 3-seed `ARCH-01` training plus `SpiNNaker2 INT8w/INT16s` and `Loihi 2 INT8w/24-bit` fixed-point emulation: `N-MNIST` (`98.13% ± 0.09%`, `99.99% ± 0.03%` SP2 / `100.00% ± 0.02%` L2 retention), `DVS128 Gesture` (`76.01% ± 1.53%`, `99.34% ± 0.57%` retention), and `SSC` (`77.95% ± 0.42%`, `99.92%` SP2 / `99.95%` L2 retention).
+   - **Consequences:** Cross-modal software and fixed-point emulation evidence (Levels 1–3) is established across 4 event datasets (`SHD`, `N-MNIST`, `DVS128 Gesture`, `SSC`). However, on `DVS128 Gesture`, `SpatialPatchEventTokenizer` at `threshold=24.0` saturates `max_tokens=128` (`128.00` mean tokens) on all samples, and `LRA`/`Char-LM` remain untrained.
+   - **Recommended Action:** Sweep `DVS128 Gesture` `SpatialPatchEventTokenizer` `threshold`/`max_tokens` to eliminate 128-token truncation, and execute `LRA`/`Char-LM` benchmarks.
 
 ### High Priority
 
@@ -45,7 +85,7 @@
 
 7. **Dynamic `GradedQuantizer` `amax`, Unverified `ARCH-04`/`ARCH-05`, and Single-Seed `HV-09` (Addressed in Phase 4.1 Waves 1 & 3)**
    - **Evidence:** [phase-2-completion-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-2/phase-2-completion-report.md) & [wp3_1_completion_report.md](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wp3-1-phase2-secondary-seeds/reports/wp3_1_completion_report.md) (`WP3.1` completed 3-seed coverage `[42, 43, 44]` across all 7 deferred Phase 2 cells: `ALIF K={16,32,100,128}`, `Graded ALIF 8-bit K=64`, and `BRF K={32,100}`, confirming consistent `ALIF K<=32` collapse at `59.75% ± 1.85%` and `71.13% ± 2.02%`); [graded.py](file:///d:/neuromorphic-representation-learning/src/neuromorphic_learning/tokenization/graded.py), [numerical-fidelity-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/numerical-fidelity-report.md), and [phase-4-hardware-validation-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/phase-4-hardware-validation-report.md) (`WP1.1`–`WP1.3` addressed static-scale `GradedQuantizer`, `ARCH-04`/`ARCH-05`, and 3-seed `HV-09`).
-   - **Remaining Action (Phase 4.1 Wave 4):** Wave 3 (`WP3.1`–`WP3.4`) is complete; only Wave 4 cross-modal (`SSC`/`DVS128`) items remain. `graded_alif_16bit_ssm` and single-seed Phase 2 ablations remain `seed=42` only.
+   - **Remaining Action:** Phase 4.1 Waves 0–4 are complete (`N-MNIST`, `DVS128 Gesture`, and `SSC` validated across 3 seeds in Wave 4). `graded_alif_16bit_ssm` and single-seed Phase 2 ablations remain `seed=42` only.
 
 ### Long-Term Research Opportunities
 
@@ -55,10 +95,9 @@
 
 ## 2. Dependency-Aware Next Milestone Roadmap
 
-1. **Milestone 1 (Phase 4.1 Pre-Silicon Code & Protocol Hygiene — Pending Waves 1–4):** Wave 0 tooling, CI, and status-doc synchronization are complete; next waves cover static-scale `GradedQuantizer`, `ARCH-04`/`ARCH-05` Stage B/D comparisons, multi-seed `HV-09` telemetry, tokenization optimization, C kernel verification, and matched-architecture Gate G3 follow-up (do **not** re-run completed Phase 1–3 baselines).
-2. **Milestone 2 (SDK & Hardware Access — Critical Path):** Verify Docker/WSL2 on host outside sandbox; install `spinnaker2/py-spinnaker2` + `lava-nc`/`lava-dl` per [requirements-hw.txt](file:///d:/neuromorphic-representation-learning/requirements-hw.txt); obtain PI sign-off and submit INRC + SpiNNcloud applications.
-3. **Milestone 3 (Tier 3 Simulator & Minimal Physical Probe — `HV-02`):** Compile and execute the `7,108`-param tiny probe in `py-spinnaker2`/`Brian2` and `lava-nc`, followed by a single-chip physical `HV-02` run measuring exact compile/microcode/Lakemont/ARM behavior.
-4. **Milestone 4 (Full Physical Deployment & Silicon Telemetry — `HV-04`–`HV-09`):** Deploy `ARCH-01` (`graded_8bit`) and `ARCH-02` (`binary`) on physical SpiNNaker2 and Loihi 2 with streaming AER `SigmaDelta` ingress; measure real $q_{\text{RTF}}$, $E_{\text{syn}}$, NoC traffic, and full board/chip power.
-5. **Milestone 5 (Cross-Modal Generalization — `WP5` / `HV-12`):** Stage `SSC` and `DVS128 Gesture` on institutional GPU (`>= 16 GiB` VRAM) and execute the queued `execution_queue.json` benchmarks + fixed-point validation.
-6. **Milestone 6 (Sequence Scaling & Language Extension):** Run `CharLevelLanguageDataset` / `WikiText-2` and `LRA` (`sCIFAR`, `ListOps`) benchmarks with `VariableDtSpikingSSM` + `TBPTT (W=64)` and `LayerNorm`-free / speed-normalized ablations.
-7. **Milestone 7 (Publication Synthesis):** Integrate SHD, cross-modal `SSC`/`DVS128`, and physical SpiNNaker2/Loihi 2 silicon telemetry into final manuscript.
+1. **Priority 1 — Hardware and Simulator Access (Critical Path):** Obtain PI sign-off and submit Intel Loihi 2 (INRC) and SpiNNaker2 (institutional / SpiNNcloud) access requests per [hardware-access-checklist.md](file:///d:/neuromorphic-representation-learning/docs/hardware/hardware-access-checklist.md); verify Docker/WSL2 outside sandbox and provision official `spinnaker2/py-spinnaker2` and `lava-nc`/`lava-dl` environments per [requirements-hw.txt](file:///d:/neuromorphic-representation-learning/requirements-hw.txt).
+2. **Priority 2 — Compiled Implementation Validation (Level 4):** Validate the existing generated C/microcode kernels in target toolchains against software references, recording compilation outputs and SRAM/axon-table limits (compilation alone does not establish physical deployment).
+3. **Priority 3 — Neuromorphic Simulator Validation (Level 5):** Run the `7,108`-parameter `HV-02` tiny probe in `py-spinnaker2`/`brian2` and `lava-nc`, validating recurrent-state behavior and numerical differences separately from physical silicon.
+4. **Priority 4 — Physical Silicon Validation (Level 6):** Deploy `HV-02` and `ARCH-01`/`ARCH-02` on physical SpiNNaker2 and Loihi 2 once access is granted; measure device-side latency ($q_{\text{RTF}}$), physical power telemetry, energy per inference ($E_{\text{syn}}$), and memory/routing allocation.
+5. **Follow-Up Software Scaling (`DVS128` Token Cap, `LRA`, `Char-LM`):** Sweep DVS128 `SpatialPatchEventTokenizer` `threshold`/`max_tokens` beyond `128` to eliminate saturation, and evaluate `VariableDtSpikingSSM` + `TBPTT (W=64)` on `LRA` (`sCIFAR`, `ListOps`) and `CharLevelLanguageDataset` / `WikiText-2`.
+6. **Publication Synthesis:** Integrate `SHD`, Wave 4 cross-modal (`N-MNIST`, `DVS128 Gesture`, `SSC`), and physical SpiNNaker2/Loihi 2 silicon telemetry into final manuscripts.
