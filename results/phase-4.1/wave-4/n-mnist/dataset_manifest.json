@@ -1,0 +1,123 @@
+{
+  "dataset": "N-MNIST",
+  "version": "tonic-1.7.0",
+  "source": "Orchard et al. (2015) / Tonic.datasets.NMNIST",
+  "download_date_utc": "2026-12-10T18:06:50.712964+00:00",
+  "extraction_location": "data/raw/NMNIST",
+  "csr_cache_location": "data/processed/nmnist_raw_events_csr",
+  "checksums_sha256": {
+    "test.zip": "6ecfd5d85dbb49a631961d8dc3101871c5be53e645004ee34064f6557d169f09",
+    "train.zip": "1a54ee392a5e5082a0bef52911cd9211f63b950a4905ccd8890553804d3335f9"
+  },
+  "checksums_md5": {
+    "test.zip": "69ca8762b2fe404d9b9bad1103e97832",
+    "train.zip": "20959b8e626244a1b502305a9e6e2031"
+  },
+  "splits": {
+    "train": 54001,
+    "val": 5999,
+    "test": 10000
+  },
+  "integrity": {
+    "dataset": "nmnist",
+    "verified_at_utc": "2026-12-10T18:06:50.712964+00:00",
+    "splits": {
+      "train": {
+        "num_samples": 54001,
+        "empty_samples": 0,
+        "invalid_timestamp_samples": 0,
+        "invalid_channel_samples": 0,
+        "invalid_polarity_samples": 0,
+        "class_distribution": {
+          "0": 5331,
+          "1": 6068,
+          "2": 5362,
+          "3": 5518,
+          "4": 5258,
+          "5": 4879,
+          "6": 5326,
+          "7": 5639,
+          "8": 5266,
+          "9": 5354
+        },
+        "event_count_stats": {
+          "min": 171,
+          "median": 1506.0,
+          "mean": 1494.0943501046277,
+          "p95": 2308.0,
+          "max": 3278
+        },
+        "duration_us_stats": {
+          "min": 89413.0,
+          "median": 99715.0,
+          "mean": 99515.42152923094,
+          "max": 99999.0
+        }
+      },
+      "val": {
+        "num_samples": 5999,
+        "empty_samples": 0,
+        "invalid_timestamp_samples": 0,
+        "invalid_channel_samples": 0,
+        "invalid_polarity_samples": 0,
+        "class_distribution": {
+          "0": 592,
+          "1": 674,
+          "2": 596,
+          "3": 613,
+          "4": 584,
+          "5": 542,
+          "6": 592,
+          "7": 626,
+          "8": 585,
+          "9": 595
+        },
+        "event_count_stats": {
+          "min": 211,
+          "median": 1510.0,
+          "mean": 1489.7694615769294,
+          "p95": 2288.0,
+          "max": 3127
+        },
+        "duration_us_stats": {
+          "min": 92104.0,
+          "median": 99721.0,
+          "mean": 99516.38356392732,
+          "max": 99999.0
+        }
+      },
+      "test": {
+        "num_samples": 10000,
+        "empty_samples": 0,
+        "invalid_timestamp_samples": 0,
+        "invalid_channel_samples": 0,
+        "invalid_polarity_samples": 0,
+        "class_distribution": {
+          "0": 980,
+          "1": 1135,
+          "2": 1032,
+          "3": 1010,
+          "4": 982,
+          "5": 892,
+          "6": 958,
+          "7": 1028,
+          "8": 974,
+          "9": 1009
+        },
+        "event_count_stats": {
+          "min": 207,
+          "median": 1489.0,
+          "mean": 1465.4602,
+          "p95": 2249.0,
+          "max": 2990
+        },
+        "duration_us_stats": {
+          "min": 90453.0,
+          "median": 99708.0,
+          "mean": 99445.9605,
+          "max": 99999.0
+        }
+      }
+    }
+  }
+}

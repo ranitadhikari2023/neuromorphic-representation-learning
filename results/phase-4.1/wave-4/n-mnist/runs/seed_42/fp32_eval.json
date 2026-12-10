@@ -1,0 +1,17 @@
+{
+  "dataset": "nmnist",
+  "seed": 42,
+  "parameter_count": 430602,
+  "best_epoch": 12,
+  "best_val_accuracy": 0.9829971661943657,
+  "test_accuracy": 0.9822,
+  "test_f1_macro": 0.9820277302309117,
+  "num_test_samples": 10000,
+  "test_token_length_mean": 31.9667,
+  "test_token_length_std": 9.87418812409405,
+  "test_token_length_max": 57,
+  "duration_sec": 559.52,
+  "peak_vram_mb": 246.92,
+  "checkpoint_path": "results/phase-4.1/wave-4/n-mnist/runs/seed_42/checkpoints/best_model.pt",
+  "checkpoint_sha256": "4b76e08ab6e6bcbc75ce8f38fd5fb2da1ee33232303830f0a9e71e7bae2dedc5"
+}

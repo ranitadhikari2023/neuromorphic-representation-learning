@@ -1,0 +1,12 @@
+{
+  "target_token_budget": 64.0,
+  "calibrated_threshold": 125.5,
+  "actual_mean_tokens": 61.61566977256788,
+  "median_tokens": 60.0,
+  "std_tokens": 18.695889651886603,
+  "p95_tokens": 95.0,
+  "min_tokens": 3,
+  "max_tokens": 142,
+  "relative_error": 0.037255159803626925,
+  "calibration_split": "validation_only"
+}

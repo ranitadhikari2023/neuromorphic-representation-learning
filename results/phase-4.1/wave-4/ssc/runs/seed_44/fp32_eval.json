@@ -1,0 +1,17 @@
+{
+  "dataset": "ssc",
+  "seed": 44,
+  "parameter_count": 227491,
+  "best_epoch": 10,
+  "best_val_accuracy": 0.7913034766055506,
+  "test_accuracy": 0.7755863016387008,
+  "test_f1_macro": 0.7678606583506348,
+  "num_test_samples": 20382,
+  "test_token_length_mean": 62.761014620743794,
+  "test_token_length_std": 18.396907953936417,
+  "test_token_length_max": 152,
+  "duration_sec": 1186.05,
+  "peak_vram_mb": 286.69,
+  "checkpoint_path": "results/phase-4.1/wave-4/ssc/runs/seed_44/checkpoints/best_model.pt",
+  "checkpoint_sha256": "0a019b065bea672653e977508d02f872a6deb612bc8ede904c5bfa24be683ae6"
+}

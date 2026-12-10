@@ -1,0 +1,18 @@
+{
+  "experiment_id": "wave4_ssc_s43",
+  "dataset": "ssc",
+  "seed": 43,
+  "git_commit": "dfedaa20176345676e5658ac3d96acbdb5467dbb",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "torch": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU"
+  },
+  "dataset_manifest_sha256": "9bad86b6e70fa532f6fee8cb24863971e407d9f2cb0793095d740bda9769eeb1",
+  "command": "scripts/phase4_1/run_wave4_cross_modal.py --stage ssc --seeds 42 43 44 --ssc-epochs 10 --lr 1e-3",
+  "completed_at_utc": "2026-12-10T19:57:00.503811+00:00",
+  "checkpoint_sha256": "464b32eb4136efc273e264d5f284433711013fc1ce361e62fd9348ac15ab0aeb"
+}

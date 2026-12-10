@@ -1,0 +1,126 @@
+{
+  "dataset": "DVS128 Gesture",
+  "version": "tonic-1.7.0",
+  "source": "Amir et al. (2017) / Tonic.datasets.DVSGesture",
+  "download_date_utc": "2026-12-10T18:59:43.153954+00:00",
+  "extraction_location": "data/raw/DVSGesture",
+  "csr_cache_location": "data/processed/dvs_gesture_raw_events_csr",
+  "checksums_sha256": {
+    "ibmGestureTest.tar.gz": "c6bfdf5812c33289047e5321b69e12fce1c824c4fd1da081c873143b7db44f57",
+    "ibmGestureTrain.tar.gz": "7ca8fba75f8bef5f89ab22282c157b93e65826e488bfe4aa2c6040f833e5bbb7"
+  },
+  "checksums_md5": {
+    "ibmGestureTest.tar.gz": "56070e45dadaa85fff82e0fbfbc06de5",
+    "ibmGestureTrain.tar.gz": "3a8f0d4120a166bac7591f77409cb105"
+  },
+  "splits": {
+    "train": 967,
+    "val": 110,
+    "test": 264
+  },
+  "integrity": {
+    "dataset": "dvs_gesture",
+    "verified_at_utc": "2026-12-10T18:59:43.153954+00:00",
+    "splits": {
+      "train": {
+        "num_samples": 967,
+        "empty_samples": 0,
+        "invalid_timestamp_samples": 0,
+        "invalid_channel_samples": 0,
+        "invalid_polarity_samples": 0,
+        "class_distribution": {
+          "0": 87,
+          "1": 88,
+          "2": 88,
+          "3": 88,
+          "4": 88,
+          "5": 88,
+          "6": 88,
+          "7": 88,
+          "8": 88,
+          "9": 88,
+          "10": 88
+        },
+        "event_count_stats": {
+          "min": 35267,
+          "median": 309732.0,
+          "mean": 363976.6442605998,
+          "p95": 807632.2999999996,
+          "max": 1594557
+        },
+        "duration_us_stats": {
+          "min": 1749843.0,
+          "median": 6363051.0,
+          "mean": 6465917.095139607,
+          "max": 18456873.0
+        }
+      },
+      "val": {
+        "num_samples": 110,
+        "empty_samples": 0,
+        "invalid_timestamp_samples": 0,
+        "invalid_channel_samples": 0,
+        "invalid_polarity_samples": 0,
+        "class_distribution": {
+          "0": 10,
+          "1": 10,
+          "2": 10,
+          "3": 10,
+          "4": 10,
+          "5": 10,
+          "6": 10,
+          "7": 10,
+          "8": 10,
+          "9": 10,
+          "10": 10
+        },
+        "event_count_stats": {
+          "min": 74661,
+          "median": 304020.0,
+          "mean": 343675.7727272727,
+          "p95": 770619.45,
+          "max": 913246
+        },
+        "duration_us_stats": {
+          "min": 2500266.0,
+          "median": 6283296.5,
+          "mean": 6361380.718181818,
+          "max": 11390885.0
+        }
+      },
+      "test": {
+        "num_samples": 264,
+        "empty_samples": 0,
+        "invalid_timestamp_samples": 0,
+        "invalid_channel_samples": 0,
+        "invalid_polarity_samples": 0,
+        "class_distribution": {
+          "0": 24,
+          "1": 24,
+          "2": 24,
+          "3": 24,
+          "4": 24,
+          "5": 24,
+          "6": 24,
+          "7": 24,
+          "8": 24,
+          "9": 24,
+          "10": 24
+        },
+        "event_count_stats": {
+          "min": 73010,
+          "median": 350063.0,
+          "mean": 415536.875,
+          "p95": 917377.45,
+          "max": 1459889
+        },
+        "duration_us_stats": {
+          "min": 1798364.0,
+          "median": 6762277.5,
+          "mean": 6793454.761363637,
+          "max": 15591329.0
+        }
+      }
+    }
+  }
+}

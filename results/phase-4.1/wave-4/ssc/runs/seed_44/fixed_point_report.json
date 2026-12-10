@@ -1,0 +1,28 @@
+{
+  "dataset": "ssc",
+  "seed": 44,
+  "num_test_samples": 20382,
+  "fp32_accuracy": 0.775782553233245,
+  "platforms": {
+    "spinnaker2_int16": {
+      "fp32_accuracy": 0.775782553233245,
+      "fixed_point_accuracy": 0.7761259935236974,
+      "abs_diff_pp": 0.0343,
+      "relative_retention_pct": 100.0443,
+      "saturation_events": 120,
+      "max_a_bar_abs": 1.0,
+      "contraction_satisfied": true,
+      "duration_sec": 203.2
+    },
+    "loihi2_24bit": {
+      "fp32_accuracy": 0.775782553233245,
+      "fixed_point_accuracy": 0.7764203709155136,
+      "abs_diff_pp": 0.0638,
+      "relative_retention_pct": 100.0822,
+      "saturation_events": 174,
+      "max_a_bar_abs": 1.0,
+      "contraction_satisfied": true,
+      "duration_sec": 194.51
+    }
+  }
+}

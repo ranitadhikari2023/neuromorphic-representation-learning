@@ -1,0 +1,28 @@
+{
+  "dataset": "nmnist",
+  "seed": 43,
+  "num_test_samples": 10000,
+  "fp32_accuracy": 0.9805,
+  "platforms": {
+    "spinnaker2_int16": {
+      "fp32_accuracy": 0.9805,
+      "fixed_point_accuracy": 0.9802,
+      "abs_diff_pp": -0.03,
+      "relative_retention_pct": 99.9694,
+      "saturation_events": 120,
+      "max_a_bar_abs": 0.9999939814080722,
+      "contraction_satisfied": true,
+      "duration_sec": 89.2
+    },
+    "loihi2_24bit": {
+      "fp32_accuracy": 0.9805,
+      "fixed_point_accuracy": 0.9805,
+      "abs_diff_pp": 0.0,
+      "relative_retention_pct": 100.0,
+      "saturation_events": 142,
+      "max_a_bar_abs": 0.9999939814080722,
+      "contraction_satisfied": true,
+      "duration_sec": 75.81
+    }
+  }
+}

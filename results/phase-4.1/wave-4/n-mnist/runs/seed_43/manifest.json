@@ -1,0 +1,18 @@
+{
+  "experiment_id": "wave4_nmnist_s43",
+  "dataset": "nmnist",
+  "seed": 43,
+  "git_commit": "dfedaa20176345676e5658ac3d96acbdb5467dbb",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "torch": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU"
+  },
+  "dataset_manifest_sha256": "191cdd705608237a8868efa3ab3e3448a04181f5dbda5859163a681e2922460c",
+  "command": "scripts/phase4_1/run_wave4_cross_modal.py --stage nmnist --seeds 42 43 44 --epochs 12 --batch-size 64",
+  "completed_at_utc": "2026-12-10T18:39:36.772579+00:00",
+  "checkpoint_sha256": "3ad9d60035208980d53ddf4411e19ba3edfd0ef2ecfd95e6686917b03f1d1d54"
+}

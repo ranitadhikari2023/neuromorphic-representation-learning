@@ -1,0 +1,368 @@
+{
+  "phase": "phase-4.1-wave-4",
+  "generated_at_utc": "2026-12-10T20:40:37.511009+00:00",
+  "git_commit": "dfedaa20176345676e5658ac3d96acbdb5467dbb",
+  "total_jobs": 21,
+  "jobs": [
+    {
+      "experiment_id": "wave4_nmnist_data_integrity",
+      "dataset": "nmnist",
+      "architecture": "N/A",
+      "tokenizer": "SigmaDeltaTokenizer(2312->2312, K=32, graded8b)",
+      "seed": null,
+      "config_path": "N/A",
+      "output_directory": "results/phase-4.1/wave-4/n-mnist",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage nmnist",
+      "dependencies": [],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/n-mnist/dataset_manifest.json"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_nmnist_train_s42",
+      "dataset": "nmnist",
+      "architecture": "VariableDtSpikingSSM (ARCH-01: Dirac + graded_8bit + QAT)",
+      "tokenizer": "SigmaDeltaTokenizer(2312->2312, K=32, graded8b)",
+      "seed": 42,
+      "config_path": "results/phase-4.1/wave-4/n-mnist/runs/seed_42/config.json",
+      "output_directory": "results/phase-4.1/wave-4/n-mnist/runs/seed_42",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage nmnist --seeds 42",
+      "dependencies": [
+        "wave4_nmnist_data_integrity"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/n-mnist/runs/seed_42/fp32_eval.json",
+        "results/phase-4.1/wave-4/n-mnist/runs/seed_42/checkpoints/best_model.pt"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_nmnist_fxp_s42",
+      "dataset": "nmnist",
+      "architecture": "FixedPointVariableDtSpikingSSM (SP2 INT16 & L2 24-bit)",
+      "tokenizer": "SigmaDeltaTokenizer(2312->2312, K=32, graded8b)",
+      "seed": 42,
+      "config_path": "results/phase-4.1/wave-4/n-mnist/runs/seed_42/config.json",
+      "output_directory": "results/phase-4.1/wave-4/n-mnist/runs/seed_42",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage nmnist --seeds 42",
+      "dependencies": [
+        "wave4_nmnist_train_s42"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/n-mnist/runs/seed_42/fixed_point_report.json"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_nmnist_train_s43",
+      "dataset": "nmnist",
+      "architecture": "VariableDtSpikingSSM (ARCH-01: Dirac + graded_8bit + QAT)",
+      "tokenizer": "SigmaDeltaTokenizer(2312->2312, K=32, graded8b)",
+      "seed": 43,
+      "config_path": "results/phase-4.1/wave-4/n-mnist/runs/seed_43/config.json",
+      "output_directory": "results/phase-4.1/wave-4/n-mnist/runs/seed_43",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage nmnist --seeds 43",
+      "dependencies": [
+        "wave4_nmnist_data_integrity"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/n-mnist/runs/seed_43/fp32_eval.json",
+        "results/phase-4.1/wave-4/n-mnist/runs/seed_43/checkpoints/best_model.pt"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_nmnist_fxp_s43",
+      "dataset": "nmnist",
+      "architecture": "FixedPointVariableDtSpikingSSM (SP2 INT16 & L2 24-bit)",
+      "tokenizer": "SigmaDeltaTokenizer(2312->2312, K=32, graded8b)",
+      "seed": 43,
+      "config_path": "results/phase-4.1/wave-4/n-mnist/runs/seed_43/config.json",
+      "output_directory": "results/phase-4.1/wave-4/n-mnist/runs/seed_43",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage nmnist --seeds 43",
+      "dependencies": [
+        "wave4_nmnist_train_s43"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/n-mnist/runs/seed_43/fixed_point_report.json"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_nmnist_train_s44",
+      "dataset": "nmnist",
+      "architecture": "VariableDtSpikingSSM (ARCH-01: Dirac + graded_8bit + QAT)",
+      "tokenizer": "SigmaDeltaTokenizer(2312->2312, K=32, graded8b)",
+      "seed": 44,
+      "config_path": "results/phase-4.1/wave-4/n-mnist/runs/seed_44/config.json",
+      "output_directory": "results/phase-4.1/wave-4/n-mnist/runs/seed_44",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage nmnist --seeds 44",
+      "dependencies": [
+        "wave4_nmnist_data_integrity"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/n-mnist/runs/seed_44/fp32_eval.json",
+        "results/phase-4.1/wave-4/n-mnist/runs/seed_44/checkpoints/best_model.pt"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_nmnist_fxp_s44",
+      "dataset": "nmnist",
+      "architecture": "FixedPointVariableDtSpikingSSM (SP2 INT16 & L2 24-bit)",
+      "tokenizer": "SigmaDeltaTokenizer(2312->2312, K=32, graded8b)",
+      "seed": 44,
+      "config_path": "results/phase-4.1/wave-4/n-mnist/runs/seed_44/config.json",
+      "output_directory": "results/phase-4.1/wave-4/n-mnist/runs/seed_44",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage nmnist --seeds 44",
+      "dependencies": [
+        "wave4_nmnist_train_s44"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/n-mnist/runs/seed_44/fixed_point_report.json"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_dvs128_gesture_data_integrity",
+      "dataset": "dvs128_gesture",
+      "architecture": "N/A",
+      "tokenizer": "SpatialPatchEventTokenizer(4x4x2->64, K=128, graded8b)",
+      "seed": null,
+      "config_path": "N/A",
+      "output_directory": "results/phase-4.1/wave-4/dvs128-gesture",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage dvsgesture",
+      "dependencies": [],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/dvs128-gesture/dataset_manifest.json"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_dvs128_gesture_train_s42",
+      "dataset": "dvs128_gesture",
+      "architecture": "VariableDtSpikingSSM (ARCH-01: Dirac + graded_8bit + QAT)",
+      "tokenizer": "SpatialPatchEventTokenizer(4x4x2->64, K=128, graded8b)",
+      "seed": 42,
+      "config_path": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_42/config.json",
+      "output_directory": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_42",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage dvsgesture --seeds 42",
+      "dependencies": [
+        "wave4_dvs128_gesture_data_integrity"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_42/fp32_eval.json",
+        "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_42/checkpoints/best_model.pt"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_dvs128_gesture_fxp_s42",
+      "dataset": "dvs128_gesture",
+      "architecture": "FixedPointVariableDtSpikingSSM (SP2 INT16 & L2 24-bit)",
+      "tokenizer": "SpatialPatchEventTokenizer(4x4x2->64, K=128, graded8b)",
+      "seed": 42,
+      "config_path": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_42/config.json",
+      "output_directory": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_42",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage dvsgesture --seeds 42",
+      "dependencies": [
+        "wave4_dvs128_gesture_train_s42"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_42/fixed_point_report.json"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_dvs128_gesture_train_s43",
+      "dataset": "dvs128_gesture",
+      "architecture": "VariableDtSpikingSSM (ARCH-01: Dirac + graded_8bit + QAT)",
+      "tokenizer": "SpatialPatchEventTokenizer(4x4x2->64, K=128, graded8b)",
+      "seed": 43,
+      "config_path": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_43/config.json",
+      "output_directory": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_43",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage dvsgesture --seeds 43",
+      "dependencies": [
+        "wave4_dvs128_gesture_data_integrity"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_43/fp32_eval.json",
+        "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_43/checkpoints/best_model.pt"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_dvs128_gesture_fxp_s43",
+      "dataset": "dvs128_gesture",
+      "architecture": "FixedPointVariableDtSpikingSSM (SP2 INT16 & L2 24-bit)",
+      "tokenizer": "SpatialPatchEventTokenizer(4x4x2->64, K=128, graded8b)",
+      "seed": 43,
+      "config_path": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_43/config.json",
+      "output_directory": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_43",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage dvsgesture --seeds 43",
+      "dependencies": [
+        "wave4_dvs128_gesture_train_s43"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_43/fixed_point_report.json"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_dvs128_gesture_train_s44",
+      "dataset": "dvs128_gesture",
+      "architecture": "VariableDtSpikingSSM (ARCH-01: Dirac + graded_8bit + QAT)",
+      "tokenizer": "SpatialPatchEventTokenizer(4x4x2->64, K=128, graded8b)",
+      "seed": 44,
+      "config_path": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_44/config.json",
+      "output_directory": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_44",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage dvsgesture --seeds 44",
+      "dependencies": [
+        "wave4_dvs128_gesture_data_integrity"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_44/fp32_eval.json",
+        "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_44/checkpoints/best_model.pt"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_dvs128_gesture_fxp_s44",
+      "dataset": "dvs128_gesture",
+      "architecture": "FixedPointVariableDtSpikingSSM (SP2 INT16 & L2 24-bit)",
+      "tokenizer": "SpatialPatchEventTokenizer(4x4x2->64, K=128, graded8b)",
+      "seed": 44,
+      "config_path": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_44/config.json",
+      "output_directory": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_44",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage dvsgesture --seeds 44",
+      "dependencies": [
+        "wave4_dvs128_gesture_train_s44"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_44/fixed_point_report.json"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_ssc_data_integrity",
+      "dataset": "ssc",
+      "architecture": "N/A",
+      "tokenizer": "SigmaDeltaTokenizer(700->700, K=64, graded8b)",
+      "seed": null,
+      "config_path": "N/A",
+      "output_directory": "results/phase-4.1/wave-4/ssc",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage ssc",
+      "dependencies": [],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/ssc/dataset_manifest.json"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_ssc_train_s42",
+      "dataset": "ssc",
+      "architecture": "VariableDtSpikingSSM (ARCH-01: Dirac + graded_8bit + QAT)",
+      "tokenizer": "SigmaDeltaTokenizer(700->700, K=64, graded8b)",
+      "seed": 42,
+      "config_path": "results/phase-4.1/wave-4/ssc/runs/seed_42/config.json",
+      "output_directory": "results/phase-4.1/wave-4/ssc/runs/seed_42",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage ssc --seeds 42",
+      "dependencies": [
+        "wave4_ssc_data_integrity"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/ssc/runs/seed_42/fp32_eval.json",
+        "results/phase-4.1/wave-4/ssc/runs/seed_42/checkpoints/best_model.pt"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_ssc_fxp_s42",
+      "dataset": "ssc",
+      "architecture": "FixedPointVariableDtSpikingSSM (SP2 INT16 & L2 24-bit)",
+      "tokenizer": "SigmaDeltaTokenizer(700->700, K=64, graded8b)",
+      "seed": 42,
+      "config_path": "results/phase-4.1/wave-4/ssc/runs/seed_42/config.json",
+      "output_directory": "results/phase-4.1/wave-4/ssc/runs/seed_42",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage ssc --seeds 42",
+      "dependencies": [
+        "wave4_ssc_train_s42"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/ssc/runs/seed_42/fixed_point_report.json"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_ssc_train_s43",
+      "dataset": "ssc",
+      "architecture": "VariableDtSpikingSSM (ARCH-01: Dirac + graded_8bit + QAT)",
+      "tokenizer": "SigmaDeltaTokenizer(700->700, K=64, graded8b)",
+      "seed": 43,
+      "config_path": "results/phase-4.1/wave-4/ssc/runs/seed_43/config.json",
+      "output_directory": "results/phase-4.1/wave-4/ssc/runs/seed_43",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage ssc --seeds 43",
+      "dependencies": [
+        "wave4_ssc_data_integrity"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/ssc/runs/seed_43/fp32_eval.json",
+        "results/phase-4.1/wave-4/ssc/runs/seed_43/checkpoints/best_model.pt"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_ssc_fxp_s43",
+      "dataset": "ssc",
+      "architecture": "FixedPointVariableDtSpikingSSM (SP2 INT16 & L2 24-bit)",
+      "tokenizer": "SigmaDeltaTokenizer(700->700, K=64, graded8b)",
+      "seed": 43,
+      "config_path": "results/phase-4.1/wave-4/ssc/runs/seed_43/config.json",
+      "output_directory": "results/phase-4.1/wave-4/ssc/runs/seed_43",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage ssc --seeds 43",
+      "dependencies": [
+        "wave4_ssc_train_s43"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/ssc/runs/seed_43/fixed_point_report.json"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_ssc_train_s44",
+      "dataset": "ssc",
+      "architecture": "VariableDtSpikingSSM (ARCH-01: Dirac + graded_8bit + QAT)",
+      "tokenizer": "SigmaDeltaTokenizer(700->700, K=64, graded8b)",
+      "seed": 44,
+      "config_path": "results/phase-4.1/wave-4/ssc/runs/seed_44/config.json",
+      "output_directory": "results/phase-4.1/wave-4/ssc/runs/seed_44",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage ssc --seeds 44",
+      "dependencies": [
+        "wave4_ssc_data_integrity"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/ssc/runs/seed_44/fp32_eval.json",
+        "results/phase-4.1/wave-4/ssc/runs/seed_44/checkpoints/best_model.pt"
+      ],
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wave4_ssc_fxp_s44",
+      "dataset": "ssc",
+      "architecture": "FixedPointVariableDtSpikingSSM (SP2 INT16 & L2 24-bit)",
+      "tokenizer": "SigmaDeltaTokenizer(700->700, K=64, graded8b)",
+      "seed": 44,
+      "config_path": "results/phase-4.1/wave-4/ssc/runs/seed_44/config.json",
+      "output_directory": "results/phase-4.1/wave-4/ssc/runs/seed_44",
+      "execution_command": ".\\.venv\\Scripts\\python.exe scripts\\phase4_1\\run_wave4_cross_modal.py --stage ssc --seeds 44",
+      "dependencies": [
+        "wave4_ssc_train_s44"
+      ],
+      "expected_artifacts": [
+        "results/phase-4.1/wave-4/ssc/runs/seed_44/fixed_point_report.json"
+      ],
+      "status": "COMPLETED"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "model": {
+    "architecture": "variable_dt_spiking_ssm",
+    "input_dim": 700,
+    "d_model": 128,
+    "num_classes": 35,
+    "state_dim": 64,
+    "num_layers": 2,
+    "dropout": 0.1,
+    "pooling": "mean",
+    "discretization": "dirac",
+    "spiking_mode": "parallel_no_reset",
+    "output_mode": "graded_8bit",
+    "recurrence_mode": "parallel",
+    "initial_dt_mode": "onset",
+    "delta_t_mode": "true_delta_t",
+    "reference_dt_sec": 0.01,
+    "learnable_vth": true,
+    "qat_enabled": true,
+    "qat_weight_bits": 8,
+    "qat_state_bits": 16
+  },
+  "tokenizer": {
+    "name": "sigma_delta",
+    "input_channels": 700,
+    "token_dim": 700,
+    "threshold": 125.5,
+    "norm_type": "l1",
+    "step_us": 500.0,
+    "reset_mode": "soft_reset",
+    "binary_output": false,
+    "graded_bits": 8,
+    "max_tokens": 256
+  },
+  "epochs": 10,
+  "batch_size": 32,
+  "lr": 0.001
+}

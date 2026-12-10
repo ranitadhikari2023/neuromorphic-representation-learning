@@ -1,0 +1,28 @@
+{
+  "dataset": "dvs128_gesture",
+  "seed": 43,
+  "num_test_samples": 264,
+  "fp32_accuracy": 0.7689393939393939,
+  "platforms": {
+    "spinnaker2_int16": {
+      "fp32_accuracy": 0.7689393939393939,
+      "fixed_point_accuracy": 0.7613636363636364,
+      "abs_diff_pp": -0.7576,
+      "relative_retention_pct": 99.0148,
+      "saturation_events": 0,
+      "max_a_bar_abs": 0.9801165661525599,
+      "contraction_satisfied": true,
+      "duration_sec": 2.33
+    },
+    "loihi2_24bit": {
+      "fp32_accuracy": 0.7689393939393939,
+      "fixed_point_accuracy": 0.7613636363636364,
+      "abs_diff_pp": -0.7576,
+      "relative_retention_pct": 99.0148,
+      "saturation_events": 0,
+      "max_a_bar_abs": 0.9801165661525599,
+      "contraction_satisfied": true,
+      "duration_sec": 2.19
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "dataset": "dvs128_gesture",
+  "seed": 42,
+  "parameter_count": 142987,
+  "best_epoch": 18,
+  "best_val_accuracy": 0.8454545454545455,
+  "test_accuracy": 0.7689393939393939,
+  "test_f1_macro": 0.7699859874697353,
+  "num_test_samples": 264,
+  "test_token_length_mean": 128.0,
+  "test_token_length_std": 0.0,
+  "test_token_length_max": 128,
+  "duration_sec": 96.25,
+  "peak_vram_mb": 145.38,
+  "checkpoint_path": "results/phase-4.1/wave-4/dvs128-gesture/runs/seed_42/checkpoints/best_model.pt",
+  "checkpoint_sha256": "adcb248a9b4c4c5e252b46c2248cda77649761bf9d02d8e0f845346d9f5cb67a"
+}
