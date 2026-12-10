@@ -1,0 +1,32 @@
+{
+  "work_package": "WP3.4",
+  "generated_at_utc": "2026-12-10T15:42:01.301989+00:00",
+  "git_commit": "2b3b63299d56468ba8fbe6daf8778843e85a2efd",
+  "target_architecture": "ARCH-01 VariableDtSpikingSSM (dirac, H=128, P=64, L=2, QAT INT8w/INT16s)",
+  "historical_arch01_seeds": [
+    {
+      "seed": 42,
+      "best_val_accuracy": 0.9522058823529411,
+      "test_accuracy": 0.8745583038869258
+    },
+    {
+      "seed": 43,
+      "best_val_accuracy": 0.9669117647058824,
+      "test_accuracy": 0.8560070671378092
+    },
+    {
+      "seed": 44,
+      "best_val_accuracy": 0.9718137254901961,
+      "test_accuracy": 0.8917844522968198
+    }
+  ],
+  "historical_static_affine_folded_result": {
+    "layernorm_mode": "static_affine_folded",
+    "glu_sigmoid_mode": "lut_256",
+    "accuracy": 0.2747349823321555,
+    "delta_acc_vs_fp32_pp": -59.8939929328622,
+    "retention_pct": 31.445904954499493,
+    "prediction_agreement_pct": 25.04416961130742
+  },
+  "historical_27_47_note": "The 27.47% accuracy in Phase 4 HV-07 resulted from post-training replacement of LayerNorm with static_affine_folded without QAT-aware training adaptation. It is preserved as historical evidence and is not representative of QAT-trained norm-free or folded-BatchNorm models."
+}

@@ -1,0 +1,293 @@
+{
+  "work_package": "WP3.4",
+  "generated_at_utc": "2026-12-10T15:42:01.341113+00:00",
+  "git_commit": "2b3b63299d56468ba8fbe6daf8778843e85a2efd",
+  "total_jobs": 15,
+  "jobs": [
+    {
+      "experiment_id": "wp3_4_B0_s42",
+      "variant_id": "B0",
+      "variant_name": "Original QAT Reference",
+      "norm_mode": "layernorm",
+      "glu_mode": "glu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 42,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/qat_reference/checkpoints/B0_s42_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/qat_reference/per_seed_results/seed_42.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/qat_reference/logs/wp3_4_B0_s42.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_B0_s43",
+      "variant_id": "B0",
+      "variant_name": "Original QAT Reference",
+      "norm_mode": "layernorm",
+      "glu_mode": "glu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 43,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/qat_reference/checkpoints/B0_s43_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/qat_reference/per_seed_results/seed_43.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/qat_reference/logs/wp3_4_B0_s43.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_B0_s44",
+      "variant_id": "B0",
+      "variant_name": "Original QAT Reference",
+      "norm_mode": "layernorm",
+      "glu_mode": "glu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 44,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/qat_reference/checkpoints/B0_s44_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/qat_reference/per_seed_results/seed_44.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/qat_reference/logs/wp3_4_B0_s44.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A1_s42",
+      "variant_id": "A1",
+      "variant_name": "Norm-Free Learned Scaling",
+      "norm_mode": "learned_scale",
+      "glu_mode": "glu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 42,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/norm_free_scaling/checkpoints/A1_s42_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/norm_free_scaling/per_seed_results/seed_42.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/norm_free_scaling/logs/wp3_4_A1_s42.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A1_s43",
+      "variant_id": "A1",
+      "variant_name": "Norm-Free Learned Scaling",
+      "norm_mode": "learned_scale",
+      "glu_mode": "glu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 43,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/norm_free_scaling/checkpoints/A1_s43_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/norm_free_scaling/per_seed_results/seed_43.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/norm_free_scaling/logs/wp3_4_A1_s43.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A1_s44",
+      "variant_id": "A1",
+      "variant_name": "Norm-Free Learned Scaling",
+      "norm_mode": "learned_scale",
+      "glu_mode": "glu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 44,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/norm_free_scaling/checkpoints/A1_s44_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/norm_free_scaling/per_seed_results/seed_44.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/norm_free_scaling/logs/wp3_4_A1_s44.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A2_s42",
+      "variant_id": "A2",
+      "variant_name": "QAT Folded BatchNorm",
+      "norm_mode": "folded_batchnorm",
+      "glu_mode": "glu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 42,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/folded_batchnorm/checkpoints/A2_s42_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/folded_batchnorm/per_seed_results/seed_42.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/folded_batchnorm/logs/wp3_4_A2_s42.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A2_s43",
+      "variant_id": "A2",
+      "variant_name": "QAT Folded BatchNorm",
+      "norm_mode": "folded_batchnorm",
+      "glu_mode": "glu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 43,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/folded_batchnorm/checkpoints/A2_s43_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/folded_batchnorm/per_seed_results/seed_43.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/folded_batchnorm/logs/wp3_4_A2_s43.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A2_s44",
+      "variant_id": "A2",
+      "variant_name": "QAT Folded BatchNorm",
+      "norm_mode": "folded_batchnorm",
+      "glu_mode": "glu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 44,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/folded_batchnorm/checkpoints/A2_s44_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/folded_batchnorm/per_seed_results/seed_44.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/folded_batchnorm/logs/wp3_4_A2_s44.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A3_s42",
+      "variant_id": "A3",
+      "variant_name": "Hard-Sigmoid",
+      "norm_mode": "layernorm",
+      "glu_mode": "hard_sigmoid",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 42,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/hard_sigmoid/checkpoints/A3_s42_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/hard_sigmoid/per_seed_results/seed_42.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/hard_sigmoid/logs/wp3_4_A3_s42.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A3_s43",
+      "variant_id": "A3",
+      "variant_name": "Hard-Sigmoid",
+      "norm_mode": "layernorm",
+      "glu_mode": "hard_sigmoid",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 43,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/hard_sigmoid/checkpoints/A3_s43_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/hard_sigmoid/per_seed_results/seed_43.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/hard_sigmoid/logs/wp3_4_A3_s43.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A3_s44",
+      "variant_id": "A3",
+      "variant_name": "Hard-Sigmoid",
+      "norm_mode": "layernorm",
+      "glu_mode": "hard_sigmoid",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 44,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/hard_sigmoid/checkpoints/A3_s44_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/hard_sigmoid/per_seed_results/seed_44.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/hard_sigmoid/logs/wp3_4_A3_s44.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A4_s42",
+      "variant_id": "A4",
+      "variant_name": "ReLU",
+      "norm_mode": "layernorm",
+      "glu_mode": "relu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 42,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/relu/checkpoints/A4_s42_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/relu/per_seed_results/seed_42.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/relu/logs/wp3_4_A4_s42.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A4_s43",
+      "variant_id": "A4",
+      "variant_name": "ReLU",
+      "norm_mode": "layernorm",
+      "glu_mode": "relu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 43,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/relu/checkpoints/A4_s43_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/relu/per_seed_results/seed_43.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/relu/logs/wp3_4_A4_s43.log",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_4_A4_s44",
+      "variant_id": "A4",
+      "variant_name": "ReLU",
+      "norm_mode": "layernorm",
+      "glu_mode": "relu",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "seed": 44,
+      "qat_config": {
+        "qat_enabled": true,
+        "weight_bits": 8,
+        "state_bits": 16
+      },
+      "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/relu/checkpoints/A4_s44_best.pt",
+      "result_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/relu/per_seed_results/seed_44.json",
+      "log_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/relu/logs/wp3_4_A4_s44.log",
+      "status": "COMPLETED"
+    }
+  ]
+}

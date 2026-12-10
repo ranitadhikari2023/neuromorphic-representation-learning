@@ -1,0 +1,16 @@
+{
+  "variant_id": "B0",
+  "variant_name": "Original QAT Reference",
+  "norm_mode": "layernorm",
+  "glu_mode": "glu",
+  "seed": 44,
+  "parameter_count": 225556,
+  "best_epoch": 11,
+  "best_val_accuracy": 0.9448529411764706,
+  "test_accuracy": 0.8264134275618374,
+  "test_f1_macro": 0.8201942111976678,
+  "duration_sec": 117.6,
+  "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/qat_reference/checkpoints/B0_s44_best.pt",
+  "checkpoint_sha256": "1d0eb832356e8fe7614f6d300c4c1d454ad6d40be4d3d785945a7bd095cc5aab",
+  "folding_verification": null
+}

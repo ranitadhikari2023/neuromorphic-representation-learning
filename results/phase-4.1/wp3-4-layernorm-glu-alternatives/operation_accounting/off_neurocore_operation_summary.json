@@ -1,0 +1,27 @@
+{
+  "B0": {
+    "off_neurocore_ops_per_token": 2564,
+    "norm_rsqrt_calls_per_token": 2,
+    "gating_exp_calls_per_token": 256
+  },
+  "A1": {
+    "off_neurocore_ops_per_token": 1792,
+    "norm_rsqrt_calls_per_token": 0,
+    "gating_exp_calls_per_token": 256
+  },
+  "A2": {
+    "off_neurocore_ops_per_token": 1792,
+    "norm_rsqrt_calls_per_token": 0,
+    "gating_exp_calls_per_token": 256
+  },
+  "A3": {
+    "off_neurocore_ops_per_token": 2308,
+    "norm_rsqrt_calls_per_token": 2,
+    "gating_exp_calls_per_token": 0
+  },
+  "A4": {
+    "off_neurocore_ops_per_token": 1540,
+    "norm_rsqrt_calls_per_token": 2,
+    "gating_exp_calls_per_token": 0
+  }
+}

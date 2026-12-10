@@ -1,0 +1,16 @@
+{
+  "variant_id": "A1",
+  "variant_name": "Norm-Free Learned Scaling",
+  "norm_mode": "learned_scale",
+  "glu_mode": "glu",
+  "seed": 43,
+  "parameter_count": 225556,
+  "best_epoch": 7,
+  "best_val_accuracy": 0.9325980392156863,
+  "test_accuracy": 0.8860424028268551,
+  "test_f1_macro": 0.8831773444355744,
+  "duration_sec": 116.14,
+  "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/norm_free_scaling/checkpoints/A1_s43_best.pt",
+  "checkpoint_sha256": "239aea977e950089b0dd3e1a2528f5591bf37cc0eec92203393607a8760071de",
+  "folding_verification": null
+}

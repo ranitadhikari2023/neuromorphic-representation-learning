@@ -1,0 +1,21 @@
+{
+  "variant_id": "A2",
+  "variant_name": "QAT Folded BatchNorm",
+  "norm_mode": "folded_batchnorm",
+  "glu_mode": "glu",
+  "seed": 42,
+  "parameter_count": 225556,
+  "best_epoch": 9,
+  "best_val_accuracy": 0.9227941176470589,
+  "test_accuracy": 0.8184628975265018,
+  "test_f1_macro": 0.815537784028999,
+  "duration_sec": 131.79,
+  "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/folded_batchnorm/checkpoints/A2_s42_best.pt",
+  "checkpoint_sha256": "b445f12d7080b68e56ad939c8c8b8d6fa38da70fad8af3c8ae12ae2ebad8d160",
+  "folding_verification": {
+    "unfurled_test_accuracy": 0.8184628975265018,
+    "folded_test_accuracy": 0.8184628975265018,
+    "max_logit_abs_diff": 0.0,
+    "parity_pass": true
+  }
+}

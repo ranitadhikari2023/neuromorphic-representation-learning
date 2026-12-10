@@ -49,6 +49,75 @@ def ste_complex_fake_quant(tensor: torch.Tensor, num_bits: int) -> torch.Tensor:
     return torch.complex(re, im)
 
 
+class LearnedAffineScale(nn.Module):
+    """Norm-free elementwise learned affine scaling ``gamma * x + beta`` (WP3.4 Alternative A1)."""
+
+    def __init__(self, d_model: int, qat_enabled: bool = False, qat_weight_bits: int = 8) -> None:
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(d_model))
+        self.bias = nn.Parameter(torch.zeros(d_model))
+        self.qat_enabled = bool(qat_enabled)
+        self.qat_weight_bits = int(qat_weight_bits)
+
+    def forward(self, x: torch.Tensor, valid_mask: torch.Tensor | None = None) -> torch.Tensor:
+        del valid_mask
+        w = ste_symmetric_fake_quant(self.weight, self.qat_weight_bits) if self.qat_enabled else self.weight
+        b = ste_symmetric_fake_quant(self.bias, self.qat_weight_bits) if self.qat_enabled else self.bias
+        return x * w.view(1, 1, -1) + b.view(1, 1, -1)
+
+
+class MaskedBatchNorm1d(nn.Module):
+    """BatchNorm1d computed strictly over valid non-padding tokens with inference folding (WP3.4 Alternative A2)."""
+
+    def __init__(
+        self,
+        d_model: int,
+        eps: float = 1e-5,
+        momentum: float = 0.1,
+        qat_enabled: bool = False,
+        qat_weight_bits: int = 8,
+    ) -> None:
+        super().__init__()
+        self.bn = nn.BatchNorm1d(d_model, eps=eps, momentum=momentum, affine=True, track_running_stats=True)
+        self.qat_enabled = bool(qat_enabled)
+        self.qat_weight_bits = int(qat_weight_bits)
+
+    def forward(self, x: torch.Tensor, valid_mask: torch.Tensor | None = None) -> torch.Tensor:
+        if self.training and valid_mask is not None:
+            flat_x = x[valid_mask]
+            if flat_x.numel() > 0:
+                # Update BatchNorm running stats strictly from valid training tokens
+                _ = self.bn(flat_x)
+        scale, shift = self.get_folded_affine()
+        if self.training and valid_mask is not None:
+            # During training, normalize using batch stats computed on valid tokens
+            flat_x = x[valid_mask]
+            if flat_x.shape[0] > 1:
+                mean = flat_x.mean(dim=0)
+                var = flat_x.var(dim=0, unbiased=False)
+                inv_std = torch.rsqrt(var + self.bn.eps)
+                w = self.bn.weight
+                b = self.bn.bias
+                s_tr = w * inv_std
+                sh_tr = b - s_tr * mean
+                if self.qat_enabled:
+                    s_tr = ste_symmetric_fake_quant(s_tr, self.qat_weight_bits)
+                    sh_tr = ste_symmetric_fake_quant(sh_tr, self.qat_weight_bits)
+                return x * s_tr.view(1, 1, -1) + sh_tr.view(1, 1, -1)
+        if self.qat_enabled:
+            scale = ste_symmetric_fake_quant(scale, self.qat_weight_bits)
+            shift = ste_symmetric_fake_quant(shift, self.qat_weight_bits)
+        return x * scale.view(1, 1, -1) + shift.view(1, 1, -1)
+
+    def get_folded_affine(self) -> tuple[torch.Tensor, torch.Tensor]:
+        """Return folded ``(scale, shift)`` such that ``BN(x) == scale * x + shift``."""
+        assert self.bn.running_var is not None and self.bn.running_mean is not None
+        inv_std = torch.rsqrt(self.bn.running_var + self.bn.eps)
+        scale = self.bn.weight * inv_std
+        shift = self.bn.bias - scale * self.bn.running_mean
+        return scale, shift
+
+
 class VariableDtSpikingSSMBlock(nn.Module):
     """Spiking diagonal MIMO SSM block conditioned on variable inter-token intervals."""
 
@@ -67,8 +136,11 @@ class VariableDtSpikingSSMBlock(nn.Module):
         qat_enabled: bool = False,
         qat_weight_bits: int = 8,
         qat_state_bits: int = 16,
+        glu_mode: str = "glu",
     ) -> None:
         super().__init__()
+        if glu_mode not in ("glu", "hard_sigmoid", "relu"):
+            raise ValueError(f"Unsupported glu_mode '{glu_mode}'. Expected 'glu', 'hard_sigmoid', or 'relu'.")
         self.h = int(d_model)
         self.d_state = int(state_dim)
         self.discretization = str(discretization)
@@ -78,6 +150,7 @@ class VariableDtSpikingSSMBlock(nn.Module):
         self.qat_enabled = bool(qat_enabled)
         self.qat_weight_bits = int(qat_weight_bits)
         self.qat_state_bits = int(qat_state_bits)
+        self.glu_mode = str(glu_mode)
 
         lambda_init, v_mat = make_hippo_legs_nplr_eig(state_dim)
         self.log_lambda_neg_real = nn.Parameter(
@@ -105,10 +178,20 @@ class VariableDtSpikingSSMBlock(nn.Module):
             learnable_vth=learnable_vth,
         )
         self.drop = nn.Dropout1d(dropout) if dropout > 0.0 else nn.Identity()
-        self.output_linear = nn.Sequential(
-            nn.Conv1d(d_model, 2 * d_model, kernel_size=1),
-            nn.GLU(dim=-2),
-        )
+        if self.glu_mode == "relu":
+            self.output_linear: nn.Sequential = nn.Sequential(
+                nn.Conv1d(d_model, d_model, kernel_size=1),
+                nn.ReLU(),
+            )
+        elif self.glu_mode == "hard_sigmoid":
+            self.output_linear = nn.Sequential(
+                nn.Conv1d(d_model, 2 * d_model, kernel_size=1),
+            )
+        else:
+            self.output_linear = nn.Sequential(
+                nn.Conv1d(d_model, 2 * d_model, kernel_size=1),
+                nn.GLU(dim=-2),
+            )
 
     def forward(
         self,
@@ -169,18 +252,24 @@ class VariableDtSpikingSSMBlock(nn.Module):
             override_spiking_mode=spiking_mode_override,
         )
 
-        # Post-spike Conv1d + GLU channel mixing (operates on (B, H, K))
+        # Post-spike Conv1d + channel mixing (operates on (B, H, K))
         spk_ch = spikes.transpose(-1, -2)
+        conv = self.output_linear[0]
+        assert isinstance(conv, nn.Conv1d)
         if self.qat_enabled:
-            # Quantize Conv1d weights during QAT forward pass via functional conv1d
-            conv = self.output_linear[0]
-            assert isinstance(conv, nn.Conv1d)
             w_q = ste_symmetric_fake_quant(conv.weight, self.qat_weight_bits)
             b_q = ste_symmetric_fake_quant(conv.bias, self.qat_weight_bits) if conv.bias is not None else None
             mixed = nn.functional.conv1d(self.drop(spk_ch), w_q, b_q, stride=conv.stride, padding=conv.padding)
-            out_ch = nn.functional.glu(mixed, dim=-2)
         else:
-            out_ch = self.output_linear(self.drop(spk_ch))
+            mixed = conv(self.drop(spk_ch))
+
+        if self.glu_mode == "relu":
+            out_ch = nn.functional.relu(mixed)
+        elif self.glu_mode == "hard_sigmoid":
+            a_part, g_part = mixed.chunk(2, dim=-2)
+            out_ch = a_part * nn.functional.hardsigmoid(g_part)
+        else:
+            out_ch = nn.functional.glu(mixed, dim=-2)
 
         out = out_ch.transpose(-1, -2) * dt_info.valid_mask.unsqueeze(-1).to(u.dtype)
         return out, spikes, {
@@ -217,8 +306,12 @@ class VariableDtSpikingSSM(BaseSequenceModel):
         qat_enabled: bool = False,
         qat_weight_bits: int = 8,
         qat_state_bits: int = 16,
+        norm_mode: str = "layernorm",
+        glu_mode: str = "glu",
     ) -> None:
         super().__init__()
+        if norm_mode not in ("layernorm", "learned_scale", "folded_batchnorm"):
+            raise ValueError(f"Unsupported norm_mode '{norm_mode}'.")
         self.d_model = int(d_model)
         self.state_dim = int(state_dim)
         self.num_layers = int(num_layers)
@@ -234,6 +327,8 @@ class VariableDtSpikingSSM(BaseSequenceModel):
         self.qat_enabled = bool(qat_enabled)
         self.qat_weight_bits = int(qat_weight_bits)
         self.qat_state_bits = int(qat_state_bits)
+        self.norm_mode = str(norm_mode)
+        self.glu_mode = str(glu_mode)
 
         self.encoder: nn.Module = nn.Linear(input_dim, d_model)
         self.blocks = nn.ModuleList(
@@ -250,11 +345,21 @@ class VariableDtSpikingSSM(BaseSequenceModel):
                     qat_enabled=qat_enabled,
                     qat_weight_bits=qat_weight_bits,
                     qat_state_bits=qat_state_bits,
+                    glu_mode=glu_mode,
                 )
                 for _ in range(num_layers)
             ]
         )
-        self.norms = nn.ModuleList([nn.LayerNorm(d_model) for _ in range(num_layers)])
+        if self.norm_mode == "learned_scale":
+            self.norms = nn.ModuleList(
+                [LearnedAffineScale(d_model, qat_enabled=qat_enabled, qat_weight_bits=qat_weight_bits) for _ in range(num_layers)]
+            )
+        elif self.norm_mode == "folded_batchnorm":
+            self.norms = nn.ModuleList(
+                [MaskedBatchNorm1d(d_model, qat_enabled=qat_enabled, qat_weight_bits=qat_weight_bits) for _ in range(num_layers)]
+            )
+        else:
+            self.norms = nn.ModuleList([nn.LayerNorm(d_model) for _ in range(num_layers)])
         self.dropouts = nn.ModuleList(
             [nn.Dropout(dropout) if dropout > 0.0 else nn.Identity() for _ in range(num_layers)]
         )
@@ -312,7 +417,10 @@ class VariableDtSpikingSSM(BaseSequenceModel):
 
         spike_records: dict[str, torch.Tensor] = {}
         for idx, (block, norm, drop) in enumerate(zip(self.blocks, self.norms, self.dropouts, strict=False)):
-            z = norm(h) * dt_info.valid_mask.unsqueeze(-1).to(h.dtype)
+            if isinstance(norm, (LearnedAffineScale, MaskedBatchNorm1d)):
+                z = norm(h, valid_mask=dt_info.valid_mask) * dt_info.valid_mask.unsqueeze(-1).to(h.dtype)
+            else:
+                z = norm(h) * dt_info.valid_mask.unsqueeze(-1).to(h.dtype)
             z_out, spk, _ = block(
                 z,
                 dt_info,
@@ -406,3 +514,24 @@ class VariableDtSpikingSSM(BaseSequenceModel):
             },
         }
         return ModelOutput(logits=logits, spike_records=spike_records, aux_stats=aux_stats)
+
+    def fold_batchnorm_for_inference(self) -> VariableDtSpikingSSM:
+        """Return an eval-mode copy with ``MaskedBatchNorm1d`` folded into static affine parameters."""
+        import copy
+
+        folded = copy.deepcopy(self)
+        folded.eval()
+        with torch.no_grad():
+            for idx, norm in enumerate(folded.norms):
+                if isinstance(norm, MaskedBatchNorm1d):
+                    scale, shift = norm.get_folded_affine()
+                    affine = LearnedAffineScale(
+                        folded.d_model,
+                        qat_enabled=norm.qat_enabled,
+                        qat_weight_bits=norm.qat_weight_bits,
+                    ).to(scale.device)
+                    affine.weight.copy_(scale)
+                    affine.bias.copy_(shift)
+                    affine.eval()
+                    folded.norms[idx] = affine
+        return folded

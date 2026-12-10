@@ -1,0 +1,6 @@
+variant_id,variant_name,unit,norm_mode,glu_mode,neurocore_ops_per_token,off_neurocore_norm_ops_per_token,off_neurocore_gating_ops_per_token,off_neurocore_ops_per_token,total_ops_per_token,norm_rsqrt_calls_per_token,gating_exp_calls_per_token,mixer_conv_ops_per_token,training_only_ops_excluded
+B0,Original QAT Reference,ops_per_token,layernorm,glu,222464,1284,1280,2564,225028,2,256,65536,True
+A1,Norm-Free Learned Scaling,ops_per_token,learned_scale,glu,222464,512,1280,1792,224256,0,256,65536,True
+A2,QAT Folded BatchNorm,ops_per_token,folded_batchnorm,glu,222464,512,1280,1792,224256,0,256,65536,True
+A3,Hard-Sigmoid,ops_per_token,layernorm,hard_sigmoid,222464,1284,1024,2308,224772,2,0,65536,True
+A4,ReLU,ops_per_token,layernorm,relu,189696,1284,256,1540,191236,2,0,32768,True

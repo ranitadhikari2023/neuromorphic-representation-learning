@@ -82,3 +82,6 @@ Evaluated on `ARCH-01` (`N = 2,264` SHD test, `spinnaker2_int8w_int16s`):
 | `fixed_point_int32` | `lut_256` | **87.54%** | +0.18 | **100.20%** | 98.14% | **Full on-chip ARM fixed-point** |
 | `fixed_point_int32` | `pwl_16seg` | **87.54%** | +0.18 | **100.20%** | 98.14% | **Full on-chip zero-LUT sigmoid** |
 | `static_affine_folded` | `lut_256` | **27.47%** | **-59.89** | **31.45%** | 25.04% | Fails without retraining |
+
+> [!NOTE]
+> **Phase 4.1 WP3.4 Addendum:** The `27.47%` result above reflects post-training static-affine folding without QAT adaptation. Under QAT-aware training in WP3.4 (`results/phase-4.1/wp3-4-layernorm-glu-alternatives/`), QAT folded BatchNorm (`A2`) achieved `84.08% ± 2.05%` across 3 seeds (`+0.19 pp` vs `B0` QAT reference `83.89% ± 1.22%`) with exact `0.0` max logit difference between unfurled and folded inference models. See `docs/phase-4.1/wp3-4-layernorm-glu-alternatives.md`.

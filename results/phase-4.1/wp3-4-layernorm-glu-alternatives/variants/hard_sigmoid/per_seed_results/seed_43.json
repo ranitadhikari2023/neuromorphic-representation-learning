@@ -1,0 +1,16 @@
+{
+  "variant_id": "A3",
+  "variant_name": "Hard-Sigmoid",
+  "norm_mode": "layernorm",
+  "glu_mode": "hard_sigmoid",
+  "seed": 43,
+  "parameter_count": 225556,
+  "best_epoch": 10,
+  "best_val_accuracy": 0.9325980392156863,
+  "test_accuracy": 0.8789752650176679,
+  "test_f1_macro": 0.8749907441541238,
+  "duration_sec": 112.87,
+  "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/hard_sigmoid/checkpoints/A3_s43_best.pt",
+  "checkpoint_sha256": "370ea6ff8d1ca5363ef30d8da120c7a0537b8b5e7df9d8199c3985397c0ce652",
+  "folding_verification": null
+}

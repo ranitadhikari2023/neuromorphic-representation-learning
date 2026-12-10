@@ -1,0 +1,3 @@
+variant_id,variant_name,norm_mode,glu_mode,seed_42,seed_43,seed_44,mean_acc,std_acc_sample,valid_n,delta_pp_vs_b0,within_1pp_adoption_threshold,off_neurocore_ops_per_token,neurocore_ops_per_token,total_ops_per_token,parameters,pareto_efficient
+A1,Norm-Free Learned Scaling,learned_scale,glu,0.8710247349823321,0.8860424028268551,0.855565371024735,0.8708775029446407,0.015239049341135182,3,3.1949352179034163,True,1792,222464,224256,225556,True
+A4,ReLU,layernorm,relu,0.8423144876325088,0.8683745583038869,0.8467314487632509,0.8524734982332155,0.013946690286083845,3,1.3545347467608937,True,1540,189696,191236,192532,True

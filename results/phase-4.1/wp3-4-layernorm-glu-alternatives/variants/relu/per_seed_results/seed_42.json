@@ -1,0 +1,16 @@
+{
+  "variant_id": "A4",
+  "variant_name": "ReLU",
+  "norm_mode": "layernorm",
+  "glu_mode": "relu",
+  "seed": 42,
+  "parameter_count": 192532,
+  "best_epoch": 11,
+  "best_val_accuracy": 0.946078431372549,
+  "test_accuracy": 0.8423144876325088,
+  "test_f1_macro": 0.8396879203058478,
+  "duration_sec": 116.8,
+  "checkpoint_path": "results/phase-4.1/wp3-4-layernorm-glu-alternatives/variants/relu/checkpoints/A4_s42_best.pt",
+  "checkpoint_sha256": "99d5d392b3af523887fc0c8886bb019032b9f5f68748610f714c536448f08a0b",
+  "folding_verification": null
+}
