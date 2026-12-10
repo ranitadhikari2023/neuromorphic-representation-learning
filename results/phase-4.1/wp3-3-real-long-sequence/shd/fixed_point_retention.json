@@ -1,0 +1,92 @@
+{
+  "k128_loihi2_24bit_cohort_ge_128": {
+    "n_seeds": 3,
+    "num_samples": 1356,
+    "fp32_acc_mean": 0.7325467059980335,
+    "fxp_acc_mean": 0.7327925270403147,
+    "retention_pct_mean": 100.02308031843985,
+    "agreement_pct_mean": 97.88593903638152,
+    "saturation_events_total": 2
+  },
+  "k128_loihi2_24bit_full_test": {
+    "n_seeds": 3,
+    "num_samples": 2264,
+    "fp32_acc_mean": 0.8025618374558303,
+    "fxp_acc_mean": 0.801678445229682,
+    "retention_pct_mean": 99.88754425203318,
+    "agreement_pct_mean": 98.43934040047115,
+    "saturation_events_total": 2
+  },
+  "k128_spinnaker2_int16_cohort_ge_128": {
+    "n_seeds": 3,
+    "num_samples": 1356,
+    "fp32_acc_mean": 0.7325467059980335,
+    "fxp_acc_mean": 0.7323008849557522,
+    "retention_pct_mean": 99.9582625667759,
+    "agreement_pct_mean": 97.73844641101277,
+    "saturation_events_total": 1
+  },
+  "k128_spinnaker2_int16_full_test": {
+    "n_seeds": 3,
+    "num_samples": 2264,
+    "fp32_acc_mean": 0.8025618374558303,
+    "fxp_acc_mean": 0.8010895170789164,
+    "retention_pct_mean": 99.81475148707706,
+    "agreement_pct_mean": 98.32155477031802,
+    "saturation_events_total": 1
+  },
+  "k512_loihi2_24bit_cohort_ge_128": {
+    "n_seeds": 3,
+    "num_samples": 2264,
+    "fp32_acc_mean": 0.8358362779740872,
+    "fxp_acc_mean": 0.8321554770318021,
+    "retention_pct_mean": 99.55528000176825,
+    "agreement_pct_mean": 98.36572438162545,
+    "saturation_events_total": 8
+  },
+  "k512_loihi2_24bit_cohort_ge_512": {
+    "n_seeds": 3,
+    "num_samples": 1394,
+    "fp32_acc_mean": 0.7938785270205644,
+    "fxp_acc_mean": 0.7881396461023433,
+    "retention_pct_mean": 99.2715435848545,
+    "agreement_pct_mean": 98.20659971305595,
+    "saturation_events_total": 8
+  },
+  "k512_loihi2_24bit_full_test": {
+    "n_seeds": 3,
+    "num_samples": 2264,
+    "fp32_acc_mean": 0.8358362779740872,
+    "fxp_acc_mean": 0.8321554770318021,
+    "retention_pct_mean": 99.55528000176825,
+    "agreement_pct_mean": 98.36572438162545,
+    "saturation_events_total": 8
+  },
+  "k512_spinnaker2_int16_cohort_ge_128": {
+    "n_seeds": 3,
+    "num_samples": 2264,
+    "fp32_acc_mean": 0.8358362779740872,
+    "fxp_acc_mean": 0.8323027090694936,
+    "retention_pct_mean": 99.57497062134762,
+    "agreement_pct_mean": 98.36572438162545,
+    "saturation_events_total": 4
+  },
+  "k512_spinnaker2_int16_cohort_ge_512": {
+    "n_seeds": 3,
+    "num_samples": 1394,
+    "fp32_acc_mean": 0.7938785270205644,
+    "fxp_acc_mean": 0.7886178861788617,
+    "retention_pct_mean": 99.33719063987446,
+    "agreement_pct_mean": 98.20659971305595,
+    "saturation_events_total": 4
+  },
+  "k512_spinnaker2_int16_full_test": {
+    "n_seeds": 3,
+    "num_samples": 2264,
+    "fp32_acc_mean": 0.8358362779740872,
+    "fxp_acc_mean": 0.8323027090694936,
+    "retention_pct_mean": 99.57497062134762,
+    "agreement_pct_mean": 98.36572438162545,
+    "saturation_events_total": 4
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "work_package": "WP3.3",
+  "generated_at_utc": "2026-12-10T07:05:48.421335+00:00",
+  "git_commit": "275eef93a219e5075655d1bfd158331fb5470eb9",
+  "phase3_k128_all_valid": true,
+  "phase3_k128_seeds": [
+    {
+      "seed": 42,
+      "valid": true,
+      "checkpoint_path": "results/phase-3/raw/wp2_shd/sigma_delta_k128/variable_dt_spiking_ssm/seed_42/checkpoints/best_model.pt",
+      "checkpoint_sha256": "4d8fa31370b6f5c3ae4310f76bf3c41dc4f955b482b591245e31c390a8595570",
+      "best_val_accuracy": 0.9473039215686274,
+      "test_accuracy": 0.8131625441696113
+    },
+    {
+      "seed": 43,
+      "valid": true,
+      "checkpoint_path": "results/phase-3/raw/wp2_shd/sigma_delta_k128/variable_dt_spiking_ssm/seed_43/checkpoints/best_model.pt",
+      "checkpoint_sha256": "4cea7ebdabdbdb45637bb59b6db132a82dc429a0b2f844a0fc9987fd082e76b5",
+      "best_val_accuracy": 0.9485294117647058,
+      "test_accuracy": 0.7893109540636042
+    },
+    {
+      "seed": 44,
+      "valid": true,
+      "checkpoint_path": "results/phase-3/raw/wp2_shd/sigma_delta_k128/variable_dt_spiking_ssm/seed_44/checkpoints/best_model.pt",
+      "checkpoint_sha256": "a71e3419ddeb3d7901795f01724b90d9d973e9dfc4cf8cc356710e78e5f31813",
+      "best_val_accuracy": 0.9399509803921569,
+      "test_accuracy": 0.8052120141342756
+    }
+  ],
+  "historical_synthetic_k512_report_present": true,
+  "historical_synthetic_k512_note": "Relabeled as 'Numerical Drift Test (Synthetic)' (16 synthetic sequences). Preserved intact as regression test; NOT real-data task evidence."
+}

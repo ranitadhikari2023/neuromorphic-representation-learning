@@ -32,9 +32,9 @@
    - **Consequences:** Host-side Python/PyTorch `SigmaDelta` unrolling (`500 us` steps) negates downstream SSM speed; Lakemont offload for `LayerNorm`/`GLU` at every token step could dominate physical Loihi 2 latency and energy.
    - **Recommended Action:** Implement streaming C/AER-ingress `SigmaDelta` kernel for SpiNNaker2/Loihi 2 ingress cores and benchmark Lakemont/ARM offload cost vs. training a `LayerNorm`-free / spike-gated `VariableDtSpikingSSM` variant.
 
-5. **Unproven Sequence-Length Scaling ($L \ge 1{,}000$ Real Data) & Zero Language-Modelling Evidence**
-   - **Evidence:** [language.py](file:///d:/neuromorphic-representation-learning/src/neuromorphic_learning/data/datasets/language.py) (`CharLevelLanguageDataset` stub only) & [phase-4-hardware-validation-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/phase-4-hardware-validation-report.md) (local artifact `results/phase-4/aggregated/hv10_hv12_stress_report.json`: `K=512` `HV-10` stress tested numerical drift on `16` synthetic sequences only).
-   - **Consequences:** Long-range and language sequence capability remains unproven beyond SHD (`K <= 128`) and the Phase 1 `sMNIST` (`T=784`, `6k/1k/2k`) pilot.
+5. **Sequence-Length Scaling ($L \ge 512$ Resolved on SHD & Full `sMNIST` in `WP3.3`; $L \ge 1{,}000$ `SSC`/Language Pending)**
+   - **Evidence:** [language.py](file:///d:/neuromorphic-representation-learning/src/neuromorphic_learning/data/datasets/language.py) (`CharLevelLanguageDataset` stub only) & [wp3_3_completion_report.md](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wp3-3-real-long-sequence/reports/wp3_3_completion_report.md) (`WP3.3` replaced the `16`-sample synthetic `K=512` Numerical Drift Test with full `60k/10k` `sMNIST T=784` [`95.42% ± 1.18%`] and real SHD `K=512` [`83.58%` FP32, `99.57%` fixed-point retention; `99.34%` retention on `1,394` samples with $L \ge 512$]).
+   - **Consequences:** Real-data long-sequence accuracy and fixed-point stability are now verified through `T=784` (`sMNIST`) and `L >= 512` (`SHD`), while $L \ge 1{,}000$ cross-modal `SSC` and language modeling remain pending.
    - **Recommended Action:** Benchmark `VariableDtSpikingSSM` (`Dirac` + `TBPTT W=64`) on `SSC` ($L \ge 1000$), `LRA` (`sCIFAR`, `ListOps`), and next-token prediction on `CharLevelLanguageDataset` / `WikiText-2` perplexity.
 
 6. **Methodological Gaps in Local Learning (`WP4`) & Speed-Scale Trade-off (`WP3` / Resolved in `WP3.2`)**

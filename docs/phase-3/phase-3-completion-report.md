@@ -76,3 +76,12 @@ Phase 3 resolved the central architectural limitation of Phase 2 (`SpikingSSMBas
 *Historical Phase 3 tables above remain frozen. Phase 4.1 `WP3.2` ([wp3_2_completion_report.md](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wp3-2-speed-invariance/reports/wp3_2_completion_report.md)) evaluated `VariableDtSpikingSSM (Dirac)` + `SigmaDelta (K=64)` across `4 settings × 2 tokenizer policies × 5 speeds (0.50×–2.00×) × 3 seeds` (`120` conditions on full `N=2,264` SHD test):*
 
 - **Updated H2 Caveat:** Zero-shot `S0` (`87.59% ± 2.29%` at `1.00×`) collapses to `35.09%` (`0.50×`) and `37.38%` (`2.00×`) under fixed tokenization (`T0`) and `33.63%` / `37.41%` under adapted tokenization (`T1`), proving timescale lock-in originates in continuous-time SSM eigenvalues rather than tokenizer bin width. Speed robustness is **recoverable** via `LogUniform(0.5, 2.0)` augmentation (`S1-T0`: `77.66%–82.54%`), `per_sample_median` $\Delta t$ normalization (`S2-T1`: exact `80.74%–80.77%` invariance), or their combination (`S3-T0`: `80.15%–81.96%`), at a `5.05–6.85 pp` `1.00×` accuracy cost (confirming H1 that absolute timescale carries discriminative signal on SHD).
+
+---
+
+## 6. Phase 4.1 WP3.3 Addendum — Real Long-Sequence Evidence (2026-12-10)
+
+*Phase 4.1 `WP3.3` ([wp3_3_completion_report.md](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wp3-3-real-long-sequence/reports/wp3_3_completion_report.md)) established real-data long-sequence task accuracy and software fixed-point retention across 3 seeds:*
+
+- **Full Sequential MNIST (`60k/10k`, `T=784`):** `VariableDtSpikingSSM (Dirac)` achieved **`95.42% ± 1.18%`** (`96.60%`, `94.25%`, `95.40%`).
+- **Real SHD `K=512` (`theta=8.7734`, `max_tokens=1024`, `N=2,264` test):** `mean = 565.52` tokens/sample (`1,394 / 2,264` = `61.57%` with $L \ge 512$), **`83.58%`** FP32 full test (**`79.39%`** on $L \ge 512$), and **`99.57%` / `99.56%`** (`spinnaker2_int16` / `loihi2_24bit`) fixed-point retention (**`99.34%` / `99.27%`** on $L \ge 512$).

@@ -1,0 +1,9 @@
+{
+  "seed": 43,
+  "k_value": 512,
+  "best_epoch": 12,
+  "best_val_accuracy": 0.9436274509803921,
+  "duration_sec": 620.37,
+  "checkpoint_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/checkpoints/shd_k512_dirac_s43_best.pt",
+  "checkpoint_sha256": "06c0c1ed7dd8799bb3f5316b6094c052fc0c684d6b79fa246db32bfe730d9257"
+}

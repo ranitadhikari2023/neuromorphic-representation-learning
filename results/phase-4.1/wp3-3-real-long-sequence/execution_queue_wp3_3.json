@@ -1,0 +1,134 @@
+{
+  "work_package": "WP3.3",
+  "generated_at_utc": "2026-12-10T07:05:48.458262+00:00",
+  "git_commit": "275eef93a219e5075655d1bfd158331fb5470eb9",
+  "total_jobs": 13,
+  "jobs": [
+    {
+      "experiment_id": "wp3_3_smnist_t784_s42",
+      "dataset": "sequential_mnist",
+      "split": "54001_train / 5999_val (60000 pool) / 10000_test",
+      "sequence_length": 784,
+      "k_value": 784,
+      "seed": 42,
+      "checkpoint_path": "results/phase-4.1/wp3-3-real-long-sequence/sequential_mnist/checkpoints/smnist_t784_s42_best.pt",
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/sequential_mnist/seed_42_eval.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_smnist_t784_s43",
+      "dataset": "sequential_mnist",
+      "split": "54001_train / 5999_val (60000 pool) / 10000_test",
+      "sequence_length": 784,
+      "k_value": 784,
+      "seed": 43,
+      "checkpoint_path": "results/phase-4.1/wp3-3-real-long-sequence/sequential_mnist/checkpoints/smnist_t784_s43_best.pt",
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/sequential_mnist/seed_43_eval.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_smnist_t784_s44",
+      "dataset": "sequential_mnist",
+      "split": "54001_train / 5999_val (60000 pool) / 10000_test",
+      "sequence_length": 784,
+      "k_value": 784,
+      "seed": 44,
+      "checkpoint_path": "results/phase-4.1/wp3-3-real-long-sequence/sequential_mnist/checkpoints/smnist_t784_s44_best.pt",
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/sequential_mnist/seed_44_eval.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_shd_k512_calibrate",
+      "dataset": "shd",
+      "split": "816_val_only",
+      "k_value": 512,
+      "seed": 42,
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/tokenizer_calibration.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_shd_k512_train_s42",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "k_value": 512,
+      "seed": 42,
+      "checkpoint_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/checkpoints/shd_k512_dirac_s42_best.pt",
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/shd_k512_train_s42.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_shd_k512_train_s43",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "k_value": 512,
+      "seed": 43,
+      "checkpoint_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/checkpoints/shd_k512_dirac_s43_best.pt",
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/shd_k512_train_s43.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_shd_k512_train_s44",
+      "dataset": "shd",
+      "split": "7340_train / 816_val / 2264_test",
+      "k_value": 512,
+      "seed": 44,
+      "checkpoint_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/checkpoints/shd_k512_dirac_s44_best.pt",
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/shd_k512_train_s44.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_shd_k128_s42_fp_and_fxp_eval",
+      "dataset": "shd",
+      "split": "2264_official_test",
+      "k_value": 128,
+      "seed": 42,
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/per_sample_results/shd_k128_s42_fp_fxp.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_shd_k128_s43_fp_and_fxp_eval",
+      "dataset": "shd",
+      "split": "2264_official_test",
+      "k_value": 128,
+      "seed": 43,
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/per_sample_results/shd_k128_s43_fp_fxp.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_shd_k128_s44_fp_and_fxp_eval",
+      "dataset": "shd",
+      "split": "2264_official_test",
+      "k_value": 128,
+      "seed": 44,
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/per_sample_results/shd_k128_s44_fp_fxp.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_shd_k512_s42_fp_and_fxp_eval",
+      "dataset": "shd",
+      "split": "2264_official_test",
+      "k_value": 512,
+      "seed": 42,
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/per_sample_results/shd_k512_s42_fp_fxp.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_shd_k512_s43_fp_and_fxp_eval",
+      "dataset": "shd",
+      "split": "2264_official_test",
+      "k_value": 512,
+      "seed": 43,
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/per_sample_results/shd_k512_s43_fp_fxp.json",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "wp3_3_shd_k512_s44_fp_and_fxp_eval",
+      "dataset": "shd",
+      "split": "2264_official_test",
+      "k_value": 512,
+      "seed": 44,
+      "result_path": "results/phase-4.1/wp3-3-real-long-sequence/shd/per_sample_results/shd_k512_s44_fp_fxp.json",
+      "status": "COMPLETED"
+    }
+  ]
+}

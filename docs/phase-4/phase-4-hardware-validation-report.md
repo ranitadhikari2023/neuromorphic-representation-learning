@@ -82,7 +82,7 @@ Recorded in [hv09_energy_report.json](file:///d:/neuromorphic-representation-lea
 
 Recorded in [hv10_hv12_stress_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/aggregated/hv10_hv12_stress_report.json):
 - **`HV-10` SHD `K=128` Stress (`N = 2,264` real test samples):** FP32 baseline `81.32%`. `spinnaker2_int16` achieves `81.18%` (`-0.13 pp`, `99.84%` retention, `0` saturations, `max |A_bar| = 1.0`); `loihi2_24bit` achieves `81.40%` (`+0.09 pp`, `100.11%` retention, `0` saturations).
-- **`HV-10` Synthetic `K=512` Long-Horizon Stability (`N = 16` synthetic sequences — implementation contract stress test, NOT dataset accuracy):** Relative hidden-state L2 drift stays strictly bounded without exponential growth from `k=64` to `k=512` (`spinnaker2_int16`: `0.2123 -> 0.2119 -> 0.2099 -> 0.2108`; `loihi2_24bit`: `0.2123 -> 0.2119 -> 0.2099 -> 0.2108`), with logit cosine similarity `0.999996`, `0` saturations, and contraction satisfied.
+- **`HV-10` Numerical Drift Test (Synthetic) (`K=512`, `N = 16` synthetic sequences — numerical stability contract test, NOT real-data task accuracy):** Relative hidden-state L2 drift stays strictly bounded without exponential growth from `k=64` to `k=512` (`spinnaker2_int16`: `0.2123 -> 0.2119 -> 0.2099 -> 0.2108`; `loihi2_24bit`: `0.2123 -> 0.2119 -> 0.2099 -> 0.2108`), with logit cosine similarity `0.999996`, `0` saturations, and contraction satisfied.
 - **`HV-12` Cross-Modal (SSC / DVS128):** `BLOCKED_MISSING_ARCHIVE` (raw SSC and DVS128 archives and full checkpoints absent).
 
 ---

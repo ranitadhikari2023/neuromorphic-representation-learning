@@ -1,0 +1,43 @@
+{
+  "calibration_split": "validation_only (816 samples, zero test leakage)",
+  "norm_type": "l1",
+  "step_us": 500.0,
+  "reset_mode": "soft_reset",
+  "binary_output": true,
+  "k64_reference": {
+    "target_token_budget": 64.0,
+    "calibrated_threshold": 114.1015625,
+    "actual_mean_tokens": 64.20343137254902,
+    "median_tokens": 63.0,
+    "std_tokens": 20.170542197457358,
+    "p95_tokens": 101.0,
+    "min_tokens": 20,
+    "max_tokens": 121,
+    "relative_error": 0.003178615196078427,
+    "calibration_split": "validation_only"
+  },
+  "k128_reference": {
+    "target_token_budget": 128.0,
+    "calibrated_threshold": 51.7578125,
+    "actual_mean_tokens": 134.02941176470588,
+    "median_tokens": 131.0,
+    "std_tokens": 41.60719227097146,
+    "p95_tokens": 210.0,
+    "min_tokens": 44,
+    "max_tokens": 256,
+    "relative_error": 0.04710477941176472,
+    "calibration_split": "validation_only"
+  },
+  "k512_calibrated": {
+    "target_token_budget": 512.0,
+    "calibrated_threshold": 8.7734375,
+    "actual_mean_tokens": 532.6789215686274,
+    "median_tokens": 524.5,
+    "std_tokens": 161.6611602462704,
+    "p95_tokens": 817.5,
+    "min_tokens": 177,
+    "max_tokens": 1024,
+    "relative_error": 0.040388518688725394,
+    "calibration_split": "validation_only"
+  }
+}

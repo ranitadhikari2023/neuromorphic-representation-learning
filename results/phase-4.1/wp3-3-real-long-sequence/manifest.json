@@ -1,0 +1,164 @@
+{
+  "work_package": "WP3.3",
+  "description": "Real Long-Sequence Evidence: Full sMNIST (T=784) + SHD K=128/K=512 FP32 & Fixed-Point",
+  "repository": "neuromorphic-representation-learning",
+  "git_commit": "275eef93a219e5075655d1bfd158331fb5470eb9",
+  "generated_at_utc": "2026-12-10T01:46:21.434415+00:00",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python_version": "3.11.9",
+    "torch_version": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda_version": "12.4",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU"
+  },
+  "datasets": {
+    "sequential_mnist": {
+      "train_plus_val": 60000,
+      "test": 10000,
+      "sequence_length": 784
+    },
+    "shd": {
+      "train": 7340,
+      "val": 816,
+      "test": 2264,
+      "manifest_path": "data/manifests/shd_raw_manifest.json",
+      "manifest_sha256": "008da80cfb779d6a38980701b7c887ac550d0ecb2b817f93d04dbd63bbc63328"
+    }
+  },
+  "token_length_statistics": {
+    "k128_test": {
+      "num_samples": 2264,
+      "mean": 140.75132508833923,
+      "median": 138.0,
+      "std": 39.170920635481224,
+      "min": 45,
+      "max": 256,
+      "p25": 114.0,
+      "p75": 166.0,
+      "p90": 193.0,
+      "p95": 210.0,
+      "count_ge_128": 1356,
+      "pct_ge_128": 59.89399293286219,
+      "count_ge_512": 0,
+      "pct_ge_512": 0.0
+    },
+    "k512_test": {
+      "num_samples": 2264,
+      "mean": 565.5229681978799,
+      "median": 555.0,
+      "std": 165.77913209696143,
+      "min": 169,
+      "max": 1024,
+      "p25": 455.0,
+      "p75": 675.25,
+      "p90": 786.0,
+      "p95": 850.8499999999999,
+      "count_ge_128": 2264,
+      "pct_ge_128": 100.0,
+      "count_ge_512": 1394,
+      "pct_ge_512": 61.57243816254417
+    }
+  },
+  "fixed_point_retention_summary": {
+    "k128_loihi2_24bit_cohort_ge_128": {
+      "n_seeds": 3,
+      "num_samples": 1356,
+      "fp32_acc_mean": 0.7325467059980335,
+      "fxp_acc_mean": 0.7327925270403147,
+      "retention_pct_mean": 100.02308031843985,
+      "agreement_pct_mean": 97.88593903638152,
+      "saturation_events_total": 2
+    },
+    "k128_loihi2_24bit_full_test": {
+      "n_seeds": 3,
+      "num_samples": 2264,
+      "fp32_acc_mean": 0.8025618374558303,
+      "fxp_acc_mean": 0.801678445229682,
+      "retention_pct_mean": 99.88754425203318,
+      "agreement_pct_mean": 98.43934040047115,
+      "saturation_events_total": 2
+    },
+    "k128_spinnaker2_int16_cohort_ge_128": {
+      "n_seeds": 3,
+      "num_samples": 1356,
+      "fp32_acc_mean": 0.7325467059980335,
+      "fxp_acc_mean": 0.7323008849557522,
+      "retention_pct_mean": 99.9582625667759,
+      "agreement_pct_mean": 97.73844641101277,
+      "saturation_events_total": 1
+    },
+    "k128_spinnaker2_int16_full_test": {
+      "n_seeds": 3,
+      "num_samples": 2264,
+      "fp32_acc_mean": 0.8025618374558303,
+      "fxp_acc_mean": 0.8010895170789164,
+      "retention_pct_mean": 99.81475148707706,
+      "agreement_pct_mean": 98.32155477031802,
+      "saturation_events_total": 1
+    },
+    "k512_loihi2_24bit_cohort_ge_128": {
+      "n_seeds": 3,
+      "num_samples": 2264,
+      "fp32_acc_mean": 0.8358362779740872,
+      "fxp_acc_mean": 0.8321554770318021,
+      "retention_pct_mean": 99.55528000176825,
+      "agreement_pct_mean": 98.36572438162545,
+      "saturation_events_total": 8
+    },
+    "k512_loihi2_24bit_cohort_ge_512": {
+      "n_seeds": 3,
+      "num_samples": 1394,
+      "fp32_acc_mean": 0.7938785270205644,
+      "fxp_acc_mean": 0.7881396461023433,
+      "retention_pct_mean": 99.2715435848545,
+      "agreement_pct_mean": 98.20659971305595,
+      "saturation_events_total": 8
+    },
+    "k512_loihi2_24bit_full_test": {
+      "n_seeds": 3,
+      "num_samples": 2264,
+      "fp32_acc_mean": 0.8358362779740872,
+      "fxp_acc_mean": 0.8321554770318021,
+      "retention_pct_mean": 99.55528000176825,
+      "agreement_pct_mean": 98.36572438162545,
+      "saturation_events_total": 8
+    },
+    "k512_spinnaker2_int16_cohort_ge_128": {
+      "n_seeds": 3,
+      "num_samples": 2264,
+      "fp32_acc_mean": 0.8358362779740872,
+      "fxp_acc_mean": 0.8323027090694936,
+      "retention_pct_mean": 99.57497062134762,
+      "agreement_pct_mean": 98.36572438162545,
+      "saturation_events_total": 4
+    },
+    "k512_spinnaker2_int16_cohort_ge_512": {
+      "n_seeds": 3,
+      "num_samples": 1394,
+      "fp32_acc_mean": 0.7938785270205644,
+      "fxp_acc_mean": 0.7886178861788617,
+      "retention_pct_mean": 99.33719063987446,
+      "agreement_pct_mean": 98.20659971305595,
+      "saturation_events_total": 4
+    },
+    "k512_spinnaker2_int16_full_test": {
+      "n_seeds": 3,
+      "num_samples": 2264,
+      "fp32_acc_mean": 0.8358362779740872,
+      "fxp_acc_mean": 0.8323027090694936,
+      "retention_pct_mean": 99.57497062134762,
+      "agreement_pct_mean": 98.36572438162545,
+      "saturation_events_total": 4
+    }
+  },
+  "all_phase3_k128_valid": true,
+  "queue_summary": {
+    "total_jobs": 13,
+    "completed_jobs": 13
+  },
+  "known_limitations": [
+    "Fixed-point emulation is software-level validation (not physical Loihi 2 or SpiNNaker2 silicon).",
+    "K=128 reuses Phase 3 ZOH checkpoints; K=512 trains Dirac checkpoints."
+  ]
+}

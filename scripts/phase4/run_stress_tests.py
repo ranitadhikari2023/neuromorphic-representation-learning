@@ -1,4 +1,4 @@
-"""WP4.5 / HV-10 Long-Sequence Stress Test (SHD K=128 & Synthetic K=512) + HV-12 Archive Gate Check."""
+"""WP4.5 / HV-10 Long-Sequence Stress Test (SHD K=128 & Numerical Drift Test (Synthetic) K=512) + HV-12 Archive Gate Check."""
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ def main() -> int:
             "contraction_satisfied": bool(max_a <= 1.0 + 1e-6),
         }
 
-    # 2. Synthetic K=512 Long-Sequence Drift Stress Test (explicitly tagged synthetic)
+    # 2. Numerical Drift Test (Synthetic) at K=512 (explicitly tagged synthetic; NOT real-data task evidence)
     arch01_ckpt = Path("results/phase-4/predeployment/arch01_dirac_graded8b_qat/seed_42/checkpoints/best_model.pt")
     m512, _, _ = load_and_verify_checkpoint(arch01_ckpt, expected_budget=64, expected_graded_bits=8)
     m512.eval().cpu()
@@ -162,6 +162,7 @@ def main() -> int:
             den = max(float(np.linalg.norm(fp_states_512[:, :k_mark, :])), 1e-12)
             drift_by_k[f"k_{k_mark}_rel_l2"] = num / den
         k512_stress[pname] = {
+            "test_label": "Numerical Drift Test (Synthetic)",
             "is_synthetic_stress_test": True,
             "seq_len": k_syn,
             "num_samples": bs_syn,

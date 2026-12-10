@@ -1,0 +1,13 @@
+{
+  "dataset": "sequential_mnist",
+  "train_size": 54001,
+  "val_size": 5999,
+  "train_plus_val_size": 60000,
+  "test_size": 10000,
+  "sequence_length": 784,
+  "input_shape": [
+    784,
+    1
+  ],
+  "normalization": "z-score (mean=0.1307, std=0.3081)"
+}
