@@ -29,7 +29,11 @@ from scripts.phase4_1.run_wp3_1_secondary_seeds import (  # noqa: E402
 
 
 def test_wp3_1_baseline_audit_valid_seed42() -> None:
-    audit = run_baseline_audit()
+    if Path("experiments/phase-2").is_dir():
+        audit = run_baseline_audit()
+    else:
+        assert BASELINE_AUDIT_PATH.is_file()
+        audit = json.loads(BASELINE_AUDIT_PATH.read_text(encoding="utf-8"))
     assert BASELINE_AUDIT_PATH.is_file()
     assert audit["all_seven_seed42_valid"] is True
     assert len(audit["cells"]) == 7
@@ -37,7 +41,9 @@ def test_wp3_1_baseline_audit_valid_seed42() -> None:
         val = cell["seed42_validation"]
         assert val["valid"] is True
         assert val["seed"] == 42
-        assert Path(val["checkpoint_path"]).is_file()
+        assert len(val["checkpoint_sha256"]) == 64
+        if Path("experiments/phase-2").is_dir():
+            assert Path(val["checkpoint_path"]).is_file()
 
 
 def test_wp3_1_execution_queue_structure_and_uniqueness() -> None:
@@ -92,7 +98,23 @@ def test_wp3_1_missing_result_detection(tmp_path: Path) -> None:
 
 def test_wp3_1_historical_phase2_csv_untouched() -> None:
     hist_csv = Path("results/phase-2/aggregated_comparison.csv")
-    assert hist_csv.is_file()
-    text = hist_csv.read_text(encoding="utf-8")
-    # Historical Phase 2 CSV still has n_seeds=1 for alif_ssm K=16
-    assert "alif_ssm,alif,16.0,1," in text
+    if hist_csv.is_file():
+        text = hist_csv.read_text(encoding="utf-8")
+        # Historical Phase 2 CSV still has n_seeds=1 for alif_ssm K=16
+        assert "alif_ssm,alif,16.0,1," in text
+    else:
+        # In clean CI (where results/phase-2/* is gitignored), verify historical seed-42
+        # preservation via tracked WP3.1 baseline audit and 3-seed comparison artifacts.
+        assert BASELINE_AUDIT_PATH.is_file()
+        assert AGG_CSV_PATH.is_file()
+        audit = json.loads(BASELINE_AUDIT_PATH.read_text(encoding="utf-8"))
+        assert audit["all_seven_seed42_valid"] is True
+        audit_by_cell = {c["cell_id"]: c["seed42_validation"]["test_accuracy"] for c in audit["cells"]}
+        df = pd.read_csv(AGG_CSV_PATH)
+        for _, row in df.iterrows():
+            assert math.isclose(
+                float(row["seed_42_test_acc"]),
+                float(audit_by_cell[str(row["cell_id"])]),
+                rel_tol=1e-9,
+                abs_tol=1e-9,
+            )

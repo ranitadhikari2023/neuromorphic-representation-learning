@@ -25,6 +25,7 @@ from neuromorphic_learning.models.spiking_ssm.variable_dt_dynamics import (  # n
 from neuromorphic_learning.tokenization.sigma_delta import SigmaDeltaTokenizer  # noqa: E402
 from scripts.phase4_1.run_wp3_2_speed_invariance import (  # noqa: E402
     BASELINE_AUDIT_PATH,
+    PHASE3_S0_ROOT,
     QUEUE_PATH,
     build_execution_queue,
     run_baseline_audit,
@@ -154,10 +155,20 @@ def test_tokenizer_policy_t0_vs_t1_equivalence() -> None:
 
 
 def test_wp3_2_queue_and_s0_baseline_audit() -> None:
-    audit = run_baseline_audit()
+    import json
+
+    if PHASE3_S0_ROOT.is_dir():
+        audit = run_baseline_audit()
+    else:
+        assert BASELINE_AUDIT_PATH.is_file()
+        audit = json.loads(BASELINE_AUDIT_PATH.read_text(encoding="utf-8"))
     assert BASELINE_AUDIT_PATH.is_file()
     assert audit["all_s0_baselines_valid"] is True
     assert len(audit["seeds"]) == 3
+    for seed_entry in audit["seeds"]:
+        assert seed_entry["valid"] is True
+        assert len(seed_entry["checkpoint_sha256"]) == 64
+        assert float(seed_entry["test_accuracy"]) > 0.0
 
     queue = build_execution_queue()
     assert QUEUE_PATH.is_file()

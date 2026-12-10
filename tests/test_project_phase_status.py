@@ -100,7 +100,10 @@ class TestProjectPhaseStatusConsistency(unittest.TestCase):
         phase_invariants: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "Phase 0": (("completed",), ("silicon verified",)),
             "Phase 1": (("completed", "shd", "smnist pilot", "untrained"), ("all datasets validated",)),
-            "Phase 2": (("completed on shd", "deferred", "brf", "rejected"), ("cross-modal completed",)),
+            "Phase 2": (
+                ("completed on shd", "3-seed", "wp3.1", "brf", "rejected", "1-seed"),
+                ("cross-modal completed",),
+            ),
             "Phase 3": (
                 ("completed on shd", "g1", "g2 pass", "g3 fallback", "g4 blocked"),
                 ("gate g4 pass",),

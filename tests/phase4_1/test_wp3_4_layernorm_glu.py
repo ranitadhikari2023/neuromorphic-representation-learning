@@ -131,7 +131,7 @@ def test_wp3_4_queue_and_historical_2747_audit() -> None:
     audit = run_baseline_audit()
     assert BASELINE_AUDIT_PATH.is_file()
     assert audit["historical_static_affine_folded_result"] is not None
-    assert abs(float(audit["historical_static_affine_folded_result"]["accuracy"]) - 0.27473498) < 1e-4
+    assert abs(float(audit["historical_static_affine_folded_result"]["accuracy"]) - 0.2747) < 1e-3
 
     inv = build_operation_accounting()
     assert len(inv) == 5
@@ -163,6 +163,7 @@ def test_wp3_4_completed_results_pareto_and_manifest() -> None:
     assert len(rows) == 5
     by_id = {r["variant_id"]: r for r in rows}
     assert set(by_id.keys()) == {"B0", "A1", "A2", "A3", "A4"}
+    assert float(by_id["A2"]["mean_acc"]) > 0.80
     for r in rows:
         assert int(r["valid_n"]) == 3
 

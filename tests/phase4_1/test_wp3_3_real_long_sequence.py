@@ -5,15 +5,19 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import pytest
 import torch
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from neuromorphic_learning.data.base import stratified_train_val_indices  # noqa: E402
 from neuromorphic_learning.data.datasets.sequential_mnist import (  # noqa: E402
+    SequentialMNISTDataset,
     build_sequential_mnist_datamodule,
 )
 from neuromorphic_learning.evaluation.phase4.numerical_fidelity import (  # noqa: E402
@@ -21,6 +25,7 @@ from neuromorphic_learning.evaluation.phase4.numerical_fidelity import (  # noqa
 )
 from scripts.phase4_1.run_wp3_3_real_long_sequence import (  # noqa: E402
     BASELINE_AUDIT_PATH,
+    PHASE3_K128_ROOT,
     QUEUE_PATH,
     _cohort_metrics,
     _length_stats,
@@ -29,9 +34,49 @@ from scripts.phase4_1.run_wp3_3_real_long_sequence import (  # noqa: E402
 )
 
 
+def test_sequential_mnist_t784_representation_and_split_logic(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Dataset-independent verification of T=784 unrolling and stratified split without leakage."""
+    from torchvision import datasets as tv_datasets
+
+    class _DummyMNIST:
+        def __init__(self, root: str, train: bool = True, download: bool = False) -> None:
+            del root, train, download
+            self.data = torch.randint(0, 256, (20, 28, 28), dtype=torch.uint8)
+            self.targets = torch.arange(20, dtype=torch.long) % 10
+
+        def __len__(self) -> int:
+            return int(self.data.shape[0])
+
+    monkeypatch.setattr(tv_datasets, "MNIST", _DummyMNIST)
+    ds = SequentialMNISTDataset(root=tmp_path, train=True, download=False, permuted=False, window_size=None)
+    assert len(ds) == 20
+    x0, y0 = ds[0]
+    assert tuple(x0.shape) == (784, 1)
+    assert 0 <= int(y0) < 10
+
+    labels = np.arange(100, dtype=np.int64) % 10
+    tr_idx, va_idx = stratified_train_val_indices(labels, val_fraction=0.1, seed=42)
+    assert len(tr_idx) == 90
+    assert len(va_idx) == 10
+    assert set(tr_idx).isdisjoint(set(va_idx))
+
+
 def test_sequential_mnist_full_60k_10k_and_t784() -> None:
+    candidate_dirs = [
+        _REPO_ROOT / "data" / "raw" / "mnist" / "MNIST" / "raw",
+        _REPO_ROOT / "data" / "MNIST" / "raw",
+    ]
+    has_mnist = any(
+        (d / "train-images-idx3-ubyte").is_file() or (d / "train-images-idx3-ubyte.gz").is_file()
+        for d in candidate_dirs
+    )
+    if not has_mnist:
+        pytest.skip("Real MNIST dataset not available locally (gitignored in CI); skipping 60k/10k integration test")
+
     dm = build_sequential_mnist_datamodule(
-        data_root="data",
+        data_root=str(_REPO_ROOT / "data"),
         batch_size=64,
         eval_batch_size=128,
         val_fraction=0.1,
@@ -88,21 +133,39 @@ def test_fidelity_metrics_retention_calculation() -> None:
 
 
 def test_historical_synthetic_k512_test_relabelled_and_preserved() -> None:
-    stress_p = Path("results/phase-4/aggregated/hv10_hv12_stress_report.json")
-    assert stress_p.is_file()
-    data = json.loads(stress_p.read_text(encoding="utf-8"))
-    syn = data["hv10_synthetic_k512_stress"]
-    assert syn["spinnaker2_int16"]["is_synthetic_stress_test"] is True
-    assert syn["spinnaker2_int16"]["num_samples"] == 16
-
-    script_txt = Path("scripts/phase4/run_stress_tests.py").read_text(encoding="utf-8")
+    script_txt = (_REPO_ROOT / "scripts" / "phase4" / "run_stress_tests.py").read_text(encoding="utf-8")
     assert "Numerical Drift Test (Synthetic)" in script_txt
+
+    hw_report = (_REPO_ROOT / "docs" / "phase-4" / "phase-4-hardware-validation-report.md").read_text(
+        encoding="utf-8"
+    )
+    assert "Numerical Drift Test (Synthetic)" in hw_report
+    assert "N = 16" in hw_report
+    assert "0.2123" in hw_report
+    assert "0.999996" in hw_report
+    assert "0` saturations" in hw_report
+    assert "NOT real-data task accuracy" in hw_report
+
+    stress_p = _REPO_ROOT / "results" / "phase-4" / "aggregated" / "hv10_hv12_stress_report.json"
+    if stress_p.is_file():
+        data: dict[str, Any] = json.loads(stress_p.read_text(encoding="utf-8"))
+        syn = data["hv10_synthetic_k512_stress"]
+        assert syn["spinnaker2_int16"]["is_synthetic_stress_test"] is True
+        assert syn["spinnaker2_int16"]["num_samples"] == 16
 
 
 def test_wp3_3_queue_and_baseline_audit() -> None:
-    audit = run_baseline_audit()
+    if PHASE3_K128_ROOT.is_dir():
+        audit = run_baseline_audit()
+    else:
+        assert BASELINE_AUDIT_PATH.is_file()
+        audit = json.loads(BASELINE_AUDIT_PATH.read_text(encoding="utf-8"))
     assert BASELINE_AUDIT_PATH.is_file()
     assert audit["phase3_k128_all_valid"] is True
+    assert len(audit["phase3_k128_seeds"]) == 3
+    for entry in audit["phase3_k128_seeds"]:
+        assert entry["valid"] is True
+        assert len(entry["checkpoint_sha256"]) == 64
     queue = build_execution_queue()
     assert QUEUE_PATH.is_file()
     assert queue["total_jobs"] == 13
