@@ -66,6 +66,9 @@ class SSCRawEventDataset(BaseSequenceDataset):
         self._cached_raw_durations: torch.Tensor | None = None
         self._cached_labels: torch.Tensor | None = None
 
+        self._h5_handle: h5py.File | None = None
+        self._h5_pid: int | None = None
+
         self.cache_dir = Path(cache_dir) if cache_dir is not None else None
         cache_file = (
             self.cache_dir / f"ssc_{split}_raw.pt"
@@ -88,9 +91,6 @@ class SSCRawEventDataset(BaseSequenceDataset):
             if cache_file is not None:
                 self.cache_dir.mkdir(parents=True, exist_ok=True)  # type: ignore[union-attr]
                 self._build_raw_csr_cache(cache_file)
-
-        self._h5_handle: h5py.File | None = None
-        self._h5_pid: int | None = None
 
     def _get_h5(self) -> h5py.File:
         if self.h5_path is None:

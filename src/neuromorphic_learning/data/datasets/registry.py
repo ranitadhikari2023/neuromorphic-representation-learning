@@ -74,6 +74,23 @@ def build_datamodule(cfg: dict[str, Any]) -> SequenceDataModule:
             representation_mode=str(ds_cfg.get("representation_mode", "fixed_frame_toframe")),
         )
     if name == "nmnist":
+        rep_mode = str(ds_cfg.get("representation_mode", "fixed_frame_toframe"))
+        if rep_mode == "raw_events":
+            from neuromorphic_learning.data.datasets.phase3.nmnist_raw_events import (
+                build_nmnist_raw_datamodule,
+            )
+
+            return build_nmnist_raw_datamodule(
+                **common_kwargs,
+                val_fraction=float(ds_cfg.get("val_fraction", 0.1)),
+                first_saccade_only=bool(ds_cfg.get("first_saccade_only", True)),
+                stabilize=bool(ds_cfg.get("stabilize", False)),
+                representation_mode=rep_mode,
+                n_time_bins=ds_cfg.get("n_time_bins", 30),
+                time_window=ds_cfg.get("time_window"),
+                normalize=str(ds_cfg.get("normalize", "binary")),
+                use_disk_cache=bool(ds_cfg.get("use_disk_cache", True)),
+            )
         return build_nmnist_datamodule(
             **common_kwargs,
             val_fraction=float(ds_cfg.get("val_fraction", 0.1)),
