@@ -131,9 +131,9 @@ Every run preserves `config.json`, `manifest.json` (git SHA, environment, datase
 
 ## 15. Impact on Research Hypotheses
 
-- **H1 & H2:** Now supported cross-modally on `N-MNIST`, `DVS128 Gesture`, and `SSC` in addition to `SHD`.
+- **H1 & H2:** **Scope clarification (2026-12-22):** Wave 4 does **not** include a fixed-window binning (`ToFrame`) baseline for `N-MNIST`, `DVS128 Gesture`, or `SSC`; therefore the **H1** fixed-window binning comparison remains established on **`SHD` only** (`SigmaDelta K=100` `86.70% ± 0.98%` vs. `FixedFrameControl` `79.87% ± 1.22%`). Wave 4 establishes transfer of `ARCH-01` across `N-MNIST` (`98.13% ± 0.09%`, `31.97` tokens), `DVS128 Gesture` (`76.01% ± 1.53%`, **all samples capped at `max_tokens=128`**), and `SSC` (`77.95% ± 0.42%`, `62.76` tokens) with modality-specific event-driven tokenizers.
 - **H3:** Strengthened by 3-seed `SSC` validation (`77.95% ± 0.42%` across `20,382` test samples).
-- **H5:** Fixed-point `>= 95%` retention criterion exceeded on all 3 new modalities (`99.34%–100.00%` in software emulation); physical silicon $E_{\text{syn}}$ and $q_{\text{RTF}}$ remain unverified.
+- **H5:** Fixed-point `>= 95%` retention criterion exceeded on all 3 new modalities (`99.34% ± 0.57%` on `DVS128 Gesture`, `99.92%–99.95%` on `SSC`, `99.99%–100.00%` on `N-MNIST` in software emulation); physical silicon $E_{\text{syn}}$ and $q_{\text{RTF}}$ remain unverified.
 
 ---
 

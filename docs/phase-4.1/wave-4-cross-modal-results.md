@@ -1,9 +1,11 @@
 # Wave 4 Cross-Modal Evidence Analysis (WP4.7)
 
-**Date:** 2026-12-10  
+**Date:** 2026-12-10 *(Verified & annotated 2026-12-22)*  
 **Repository:** `neuromorphic-representation-learning`  
 **Phase / Milestone:** Phase 4.1 — Wave 4  
-**Authoritative Artifact:** [cross_modal_comparison.csv](../../results/phase-4.1/wave-4/cross_modal_comparison.csv)
+**Authoritative Artifact:** [cross_modal_comparison.csv](../../results/phase-4.1/wave-4/cross_modal_comparison.csv) | **Canonical Status:** [PROJECT_PHASE_STATUS.md](../../PROJECT_PHASE_STATUS.md)
+
+> **Scope Clarification (2026-12-22):** Wave 4 includes **no fixed-window binning (`ToFrame`) baseline** for `N-MNIST`, `DVS128 Gesture`, or `SSC`; the **H1** fixed-window binning comparison remains established on `SHD` only. Fixed-point retention on `DVS128 Gesture` is **`99.34% ± 0.57%`** (not `99.9%`), and **`76.01% ± 1.53%`** reflects `max_tokens=128` saturation (`128.00 ± 0.00` mean test tokens) truncating late-gesture events. Hardware Levels 4–6 remain unverified.
 
 ---
 

@@ -2,9 +2,11 @@
 
 **Project:** Neuromorphic Representation Learning  
 **Phase:** Phase 3 — Stream 2  
-**Date:** 2026-12-03  
+**Date:** 2026-12-03 *(Historical Phase 3 close snapshot; updated annotation 2026-12-22)*  
 **Primary Hypothesis:** H3 (**RQ-P3.2**)  
 **Gate:** **G4 — Cross-Modal Generalization**
+
+> **Superseded (Phase 4.1 Wave 4):** The historical Phase 3 statement below describing `SSC` and `DVS128 Gesture` archives as absent is **superseded**. Both archives (plus `N-MNIST`) are now verified locally (MD5 `OK`; manifests under `results/phase-4.1/wave-4/*/dataset_manifest.json`), and Phase 4.1 Wave 4 completed 3-seed `ARCH-01` training and fixed-point software emulation across `N-MNIST` (`98.13% ± 0.09%`), `DVS128 Gesture` (`76.01% ± 1.53%`, **capped at `max_tokens=128`**), and `SSC` (`77.95% ± 0.42%`). See [wave-4-final-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-final-report.md) and canonical status [PROJECT_PHASE_STATUS.md](file:///d:/neuromorphic-representation-learning/PROJECT_PHASE_STATUS.md). Hardware Levels 4–6 remain unverified.
 
 ---
 

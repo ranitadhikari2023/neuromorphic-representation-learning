@@ -1,6 +1,7 @@
 # Algorithm–Hardware Co-Design Guidelines (`RQ-HV5`, `RQ-HV6`)
 
 **Derived From:** Phase 4 Pre-Silicon Validation Evidence (`HV-01`–`HV-11`)  
+**Last Verified Date:** 2026-12-22 | **Canonical Status:** [PROJECT_PHASE_STATUS.md](file:///d:/neuromorphic-representation-learning/PROJECT_PHASE_STATUS.md)  
 **Target Platforms:** Intel Loihi 2 (event-driven NeuroCores + Lakemont x86) & SpiNNaker2 (ARM M4F cores + MAC array + Hardware `Exp` unit)  
 **Supporting Data:** [stage_b_fidelity_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/aggregated/stage_b_fidelity_report.json), [hv04_hv05_full_deployment_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/aggregated/hv04_hv05_full_deployment_report.json), [hv08_latency_report.json](file:///d:/neuromorphic-representation-learning/results/phase-4/aggregated/hv08_latency_report.json)
 
@@ -34,8 +35,8 @@
 7. **Co-Design Token Budget $K$ to the Latency-Accuracy-SRAM Pareto Frontier:**  
    Reducing budget from $K=100 \rightarrow 64 \rightarrow 16$ scales `CPU-1T` end-to-end $B=1$ latency from `35.21 ms -> 24.58 ms -> 9.62 ms` (`3.66x` speedup) and Tier 1 Horowitz energy from `30.49 uJ` (`K=64`) to `5.89 uJ` (`K=16`, `-80.7%`), at `-5.04 pp` SHD accuracy (`87.37%` -> `82.33%`). Choose `K=64` as default and `K=16` for ultra-low-latency / ultra-low-energy event detection.
 
-8. **Offload Frontend `SigmaDelta` Tokenization from Host CPU/GPU (`HV-08`):**  
-   Because `SigmaDelta` tokenization consumes `74%–91%` of single-sample (`B=1`) host end-to-end latency (`18.26 ms` of `24.58 ms` on `CPU-1T`; `70.13 ms` of `83.90 ms` on `CUDA` for `ARCH-01`), hardware deployments must execute delta-thresholding directly at the AER sensor interface or dedicated ingress core rather than batching on a host CPU.
+8. **Offload Frontend `SigmaDelta` Tokenization from Host CPU/GPU (`HV-08`, Updated Post-`WP2.1`):**  
+   In historical `HV-08` (step-unrolled `_forward_vectorized`, `B=1`), `SigmaDelta` tokenization consumed `74.3%` (`18.26/24.58 ms`, CPU-1T) and `83.6%` (`70.13/83.90 ms`, CUDA) for `ARCH-01`, `90.8%` median / `91.4%` mean (`85.97/94.72 ms`) for `ARCH-02` CUDA, and `60.9%–93.7%` across all `HV-08` `B=1` configs. **Superseded (Phase 4.1 `WP2.1`):** Event-driven CSR `SigmaDeltaTokenizer` ([wp2-1-host-tokenization-bottleneck.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wp2-1-host-tokenization-bottleneck.md)) reduced CPU-1T `B=1` share from `70.9%–81.9%` down to **`28.4%–40.1%`** (`3.9×–8.6×` speedup); CUDA still runs `_forward_vectorized`. For physical hardware deployments, delta-thresholding should still execute at the AER sensor interface or dedicated ingress core rather than on a host CPU/GPU.
 
 9. **Match Execution Device to Batch Regime ($B=1$ Single-Core vs. $B=64$ GPU):**  
    At $B=1$ streaming latency (`HV-08`, `HV-11`), single-thread `CPU-1T` (`4.70–5.92 ms` model forward, `q_RTF = 0.0064–0.0081`) consistently beats both 16-thread `CPU-MT` (`7.14–13.97 ms`) and `RTX 3050 Ti GPU` (`9.98–12.54 ms`) by eliminating OpenMP barrier and CUDA kernel-launch overheads. GPUs become optimal only for batched throughput ($B=64$: `3,231–8,049` model samples/s).

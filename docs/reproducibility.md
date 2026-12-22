@@ -1,17 +1,19 @@
 # Reproducibility and Experiment Management Policy
 
 **Project:** Neuromorphic Representation Learning  
-**Phase:** Phase 0 — Task 9  
+**Phase:** Phase 0 — Task 9 *(Python runtime updated post-Phase 4.1 Wave 0; canonical status in [PROJECT_PHASE_STATUS.md](file:///d:/neuromorphic-representation-learning/PROJECT_PHASE_STATUS.md))*  
+**Last Verified Date:** 2026-12-22 | **Baseline Commit:** `63245b2`  
 **Research Leads:** Dr Oliver Rhodes and Dr Luca Peres  
 
-> **Scope Note:** This document defines the standards and conventions governing future Phase 1+ experiments. No training pipelines or experimental runs are implemented in Phase 0.
+> **Scope Note:** This document defines the standards and conventions governing Phase 1+ experiments.
 
 ---
 
 ## 1. Python Runtime & Environment Policy
 
-- **Recommended Python:** `3.11.x` (supported by PyTorch 2.x CUDA wheels, `snnTorch`, `Tonic` [3.10–3.12], `MLflow`, `nir`, and `neurobench`).
-- **Local Fallback Python:** `3.10.0` (verified locally in `.venv` during Phase 0 offline setup).
+- **Supported Python Range:** `>=3.10,<3.13` ([pyproject.toml](file:///d:/neuromorphic-representation-learning/pyproject.toml)).
+- **Current Standard & Verified Runtime:** **`Python 3.11.9`** in `.venv` (rebuilt in Phase 4.1 WP0.1) and `python-version: "3.11"` in GitHub Actions CI (`.github/workflows/ci.yml`).
+- **Historical Phase 0–4 Fallback:** `Python 3.10.0` *(superseded in Phase 4.1 Wave 0 WP0.1; `.venv.py310.bak` retained as local backup)*.
 - **Disallowed System Interpreter:** System default `Python 3.14.4` must **not** be used due to wheel incompatibility across PyTorch CUDA and neuromorphic libraries.
 - **Isolation Rule:** All work must execute inside project-local `.venv/`. Global `pip install` mutations are prohibited.
 - **Storage Placement:** Keep `.venv/`, datasets (`NRL_DATA_DIR`), Tonic caches (`NRL_TONIC_CACHE_DIR`), and MLflow artifacts (`MLFLOW_TRACKING_URI`) on drive `D:\` (`184.74 GiB` free) rather than `C:\` (`20.47 GiB` free).
