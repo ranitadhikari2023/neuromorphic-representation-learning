@@ -7,7 +7,8 @@
 - **Research Leads:** Dr Oliver Rhodes and Dr Luca Peres
 - **Author:** Ranit Adhikari
 - **Repository:** `ranitadhikari2023/neuromorphic-representation-learning`
-- **Current Development Status:** Phases 0–3 completed on Spiking Heidelberg Digits (SHD) and Sequential MNIST pilot; Phase 4 completed through Tier 1–3 software fixed-point emulation, analytical multi-core mapping, and host CPU/GPU telemetry; Phase 4.1 Waves 0–4 completed, including 3-seed cross-modal training and fixed-point emulation on `N-MNIST` (`98.13%`), `DVS128 Gesture` (`76.01%`), and `SSC` (`77.95%`). External neuromorphic SDK simulations (`lava`, `py-spinnaker2`, `brian2`), physical silicon execution (Intel Loihi 2 and SpiNNaker2), and `LRA`/language remain blocked or pending.
+- **Canonical Status Source:** [PROJECT_PHASE_STATUS.md](PROJECT_PHASE_STATUS.md) *(Last verified: `2026-12-22`, baseline commit `63245b2`)*
+- **Current Development Status:** Phases 0–3 completed on Spiking Heidelberg Digits (SHD) and Sequential MNIST pilot; Phase 4 completed through Tier 1–3 software fixed-point emulation, analytical multi-core mapping, and host CPU/GPU telemetry; Phase 4.1 Waves 0–4 completed, including 3-seed cross-modal training and fixed-point emulation (`HV-12`, software-only scope) on `N-MNIST` (`98.13% ± 0.09%`), `DVS128 Gesture` (`76.01% ± 1.53%`, **capped at `max_tokens=128`**), and `SSC` (`77.95% ± 0.42%`). Hardware Readiness Levels 1–3 are **ESTABLISHED**; Levels 4–6 (SDK compilation, neuromorphic simulator execution, and physical silicon measurement on Intel Loihi 2 / SpiNNaker2) and `LRA`/language remain **UNVERIFIED** / pending.
 
 ---
 
@@ -50,11 +51,11 @@ Five falsifiable hypotheses (`H1–H5`) were formulated in Phase 0 ([testable-hy
 
 | ID | Hypothesis Summary | Current Empirical Status | Primary Evidence |
 |---|---|---|---|
-| **H1** | **Temporal Representation Fidelity:** Timing-preserving learned/event-driven tokenizers outperform fixed-window binning at matched token budgets and depend on fine spike timing. | **Supported on SHD & Cross-Modal (Wave 4)** | `SigmaDelta K=100` (`86.70% ± 0.98%`) > `FixedFrameControl` (`79.87% ± 1.22%`); `ALIF K=64` tokenizer probe `72.38%` vs `53.27%`; $\Delta t_k$ shuffle collapses `TimeConditionedS5` by `-46.35 pp`; Wave 4 `ARCH-01`: `N-MNIST` (`98.13%`), `DVS128` (`76.01%`), `SSC` (`77.95%`). |
-| **H2** | **Event-Driven Sparsity Pareto:** Innovation-triggered tokenization dominates fixed-rate tokenization across the accuracy–sparsity–SynOps frontier. | **Supported on SHD & N-MNIST/SSC** *(with $0.5\times/2.0\times$ speed-scale caveat)* | `SigmaDelta K=16` reaches `82.39% ± 1.47%` at `16.67` tokens/sample (`493.6x` event compression, `99.17%` token sparsity, `0` front-end MACs); Wave 4 `N-MNIST` reaches `98.13%` at `31.97` tokens/sample (`46.5x` compression). |
-| **H3** | **Spiking SSMs for Long-Range Sequences:** Diagonal Spiking SSMs outperform SRNNs and Spiking Transformers in scaling and accuracy-per-SynOp at $L \ge 10^3$. | **Supported on `sMNIST T=784`, `SHD K=512`, & `SSC`** | On `sMNIST T=784`, `SpikingSSMBaseline` (`90.30%`) / `VariableDtSpikingSSM` (`95.42%`) beat `GRUBaseline` (`36.93%`); `SHD K=512` `99.57%` FXP ret.; Wave 4 `SSC` (`N=20,382`) reaches `77.95% ± 0.42%`. |
-| **H4** | **Free-Energy Local Learning at Sequence Scale:** Local learning (`PCN`, `e-prop`) reduces memory/forgetting but trails `SG-BPTT` on stationary sequences without hybrid modulation. | **Refuted for Supervised Parity / Supported for Memory** | `e-prop` (`66.53%`) and `PCN` (`5.34–7.67%`) cut `K=512` peak VRAM (`4.92x–8.53x`) but miss Gate G3 accuracy parity and fail `Split-SHD` retention; fallback to `SG-BPTT` + `TBPTT`. |
-| **H5** | **Hardware-Aware Co-Design:** Fixed-point mixed precision, SRAM budgeting, and sparse/graded spikes retain $\ge 95\%$ FP32 accuracy while lowering physical $E_{\text{syn}}$ and achieving $q_{\text{RTF}} \le 1$. | **Verified in Software Emulation / Unvalidated on Silicon** | Bit-accurate `INT8w/INT16s` (SpiNNaker2) and `INT8w/24-bit` (Loihi 2) retain $\ge 99.90\%$ FP32 accuracy on full SHD (`N=2,264`) and fit single-chip SRAM analytically; silicon telemetry blocked. |
+| **H1** | **Temporal Representation Fidelity:** Timing-preserving learned/event-driven tokenizers outperform fixed-window binning at matched token budgets and depend on fine spike timing. | **Supported on SHD (Fixed-Window Binning); Cross-Modal Transfer Only (Wave 4)** | **SHD only:** `SigmaDelta K=100` (`86.70% ± 0.98%`) > `FixedFrameControl` (`79.87% ± 1.22%`); `ALIF K=64` tokenizer probe `72.38%` vs `53.27%`; $\Delta t_k$ shuffle collapses `TimeConditionedS5` by `-46.35 pp`. Wave 4 has **no fixed-window binning baseline** for `N-MNIST` (`98.13% ± 0.09%`), `DVS128` (`76.01% ± 1.53%`, `128`-token cap), or `SSC` (`77.95% ± 0.42%`). |
+| **H2** | **Event-Driven Sparsity Pareto:** Innovation-triggered tokenization dominates fixed-rate tokenization across the accuracy–sparsity–SynOps frontier. | **Supported on SHD; Transfer on N-MNIST/SSC** *(with $0.5\times/2.0\times$ speed-scale caveat)* | `SigmaDelta K=16` reaches `82.39% ± 1.47%` at `16.67` tokens/sample (`493.6x` event compression, `99.17%` token sparsity, `0` front-end MACs); Wave 4 `N-MNIST` reaches `98.13% ± 0.09%` at `31.97` tokens/sample (`46.5x` compression). |
+| **H3** | **Spiking SSMs for Long-Range Sequences:** Diagonal Spiking SSMs outperform SRNNs and Spiking Transformers in scaling and accuracy-per-SynOp at $L \ge 10^3$. | **Supported on `sMNIST T=784`, `SHD K=512`, & `SSC`** | On `sMNIST T=784`, `SpikingSSMBaseline` (`90.30%`) / `VariableDtSpikingSSM` (`95.42% ± 1.18%`) beat `GRUBaseline` (`36.93%`); `SHD K=512` `99.57%` FXP ret. (`99.34%` on `L>=512`); Wave 4 `SSC` (`N=20,382`) reaches `77.95% ± 0.42%`. |
+| **H4** | **Free-Energy Local Learning at Sequence Scale:** Local learning (`PCN`, `e-prop`) reduces memory/forgetting but trails `SG-BPTT` on stationary sequences without hybrid modulation. | **Refuted for Supervised Parity / Supported for Memory** | `e-prop` (`66.53%`) and `PCN` (`5.34–7.67%`) cut `K=512` peak VRAM (`4.92x–8.53x`) but miss Gate G3 accuracy parity (`WP2.3` matched-arch gap `10.91 pp`) and fail `Split-SHD` retention; fallback to `SG-BPTT` + `TBPTT`. |
+| **H5** | **Hardware-Aware Co-Design:** Fixed-point mixed precision, SRAM budgeting, and sparse/graded spikes retain $\ge 95\%$ FP32 accuracy while lowering physical $E_{\text{syn}}$ and achieving $q_{\text{RTF}} \le 1$. | **Verified in Software Emulation / Unvalidated on Silicon** | Bit-accurate `INT8w/INT16s` (SpiNNaker2) and `INT8w/24-bit` (Loihi 2) software emulation retain `99.92%–100.49%` on `SHD` (`N=2,264`), `99.99%–100.00%` on `N-MNIST`, `99.92%–99.95%` on `SSC`, and **`99.34% ± 0.57%` on `DVS128 Gesture`**; silicon telemetry unverified (Levels 4–6). |
 
 ---
 
@@ -123,11 +124,13 @@ All documented components reside in [src/neuromorphic_learning/](src/neuromorphi
 
 | Phase | Research Focus | Implemented Scope | Actual Status |
 |---|---|---|---|
-| **Phase 0** | Research foundations & environment | 40-entry `.bib`, literature reviews, gap matrix, problem statement, `H1–H5`, `.venv` (`Python 3.10.0`, CUDA `12.4`), hardware access checklists | **Completed** *(hardware applications not submitted; host `_zmq` DLL blocks JupyterLab)* |
-| **Phase 1** | Baselines & benchmarking | `SHD` & `sMNIST` pipelines, 5 baseline models, NeuroBench `2.4.0`, MLflow, 27 checkpoints (`SHD` 3-seed, `sMNIST` `6k/1k/2k` 3-seed) | **Completed** *(scoped to SHD + sMNIST pilot; `N-MNIST`/`DVS128`/`SSC`/`LRA`/`Char-LM` untrained)* |
-| **Phase 2** | Spatio-temporal tokenization | Raw SHD CSR cache, `SigmaDelta`, `ALIF`, `BRF`, `GradedSpike`, linear probes, jitter/shuffle across 42 SHD runs (`22` operating points) + 14 Phase 4.1 `WP3.1` secondary-seed runs | **Completed on SHD (3-seed coverage for all 7 primary/secondary cells via WP3.1)** *(`BRF` rejected; `graded_alif_16bit` & ablations remain 1-seed)* |
-| **Phase 3** | Variable-$\Delta t$ sequence modelling | `TimeConditionedS5`, `VariableDtSpikingSSM` (`Dirac`/`ZOH`), STE QAT, `TBPTT`/`e-prop`/`PCN` + `Split-SHD` (175 SHD runs), `SSC`/`DVS128` loaders | **Completed on SHD (Gates G1–G2 PASS, G3 Fallback)** *(`SSC`/`DVS128` Gate G4 blocked by missing archives)* |
-| **Phase 4** | Hardware readiness & co-design | `HV-01`–`HV-12` software pipeline: `ARCH-01` 3-seed QAT checkpoints, bit-accurate `INT8w/INT16s` & `24-bit` emulation, `log1p_lut`, analytical SP2/L2 partitioning, host CPU/GPU telemetry | **Verified in Software & Host Baselines / Blocked on External SDKs, Cross-Modal & Physical Silicon** |
+| **Phase 0** | Research foundations & environment | 40-entry `.bib`, literature reviews, gap matrix, problem statement, `H1–H5`, `.venv` (rebuilt to `Python 3.11.9`, CUDA `12.4` in Phase 4.1 WP0.1; Linux CI added in WP0.2), hardware access checklists | **Completed** *(hardware applications not submitted; host `_zmq` DLL blocks JupyterLab)* |
+| **Phase 1** | Baselines & benchmarking | `SHD` & `sMNIST` pipelines, 5 baseline models, NeuroBench `2.4.0`, MLflow, 27 checkpoints (`SHD` 3-seed, `sMNIST` `6k/1k/2k` 3-seed) | **Completed** *(scoped to SHD + sMNIST pilot; `N-MNIST`/`DVS128`/`SSC` later validated in Phase 4.1 Wave 4; `LRA`/`Char-LM` untrained)* |
+| **Phase 2** | Spatio-temporal tokenization | Raw SHD CSR cache, `SigmaDelta`, `ALIF`, `BRF`, `GradedSpike`, linear probes, jitter/shuffle across 42 SHD runs (`22` operating points) + 14 Phase 4.1 `WP3.1` secondary-seed runs | **Completed on SHD (3-seed coverage for 17/22 operating points via WP3.1)** *(`BRF` rejected; `graded_alif_16bit` & 4 ablations remain 1-seed)* |
+| **Phase 3** | Variable-$\Delta t$ sequence modelling | `TimeConditionedS5`, `VariableDtSpikingSSM` (`Dirac`/`ZOH`), STE QAT, `TBPTT`/`e-prop`/`PCN` + `Split-SHD` (175 SHD runs), `SSC`/`DVS128` loaders | **Completed on SHD (Gates G1–G2 PASS, G3 Fallback)** *(Phase 3 Gate G4 blocked at Phase 3 close — superseded in Phase 4.1 Wave 4: `SSC`/`DVS128` validated in SW/FXP)* |
+| **Phase 4** | Hardware readiness & co-design | `HV-01`–`HV-12` software pipeline: `ARCH-01` 3-seed QAT checkpoints, bit-accurate `INT8w/INT16s` & `24-bit` emulation, `log1p_lut`, analytical SP2/L2 partitioning, host CPU/GPU telemetry | **Verified in Software & Host Baselines / Blocked on External SDKs & Physical Silicon** *(cross-modal `HV-12` software/FXP superseded as complete in Phase 4.1 Wave 4)* |
+
+*(Synchronized with canonical status matrix [PROJECT_PHASE_STATUS.md](PROJECT_PHASE_STATUS.md); see that file for the full work-package breakdown, dataset manifest checksums, Phase 2 seed-coverage inventory, and hardware-readiness table.)*
 
 ---
 
@@ -157,8 +160,10 @@ All documented components reside in [src/neuromorphic_learning/](src/neuromorphi
 | `SigmaDelta` (`K=100`, binary) | 3 | 104.55 | **86.70% ± 0.98%** | **0** | 18.32 uJ *(est.)* | 86.28% / 52.21% | [phase-2/aggregated_comparison.csv](results/phase-2/aggregated_comparison.csv) |
 | `GradedSigmaDelta` (`K=64`, 8-bit) | 3 | 67.29 | 84.45% ± 1.14% | 0.98M | 15.74 uJ *(est.)* | 84.63% / 48.13% | [phase-2/aggregated_comparison.csv](results/phase-2/aggregated_comparison.csv) |
 | `ALIF` (`K=64`, binary) | 3 | 66.36 | 83.80% ± 0.22% | 0.13M | 12.50 uJ *(est.)* | **86.53% / 72.38%** | [phase-2/aggregated_comparison.csv](results/phase-2/aggregated_comparison.csv) |
-| `ALIF` (`K=100`, binary) | 1 *(seed 42)* | 104.69 | 86.75% | 0.13M | 18.93 uJ *(est.)* | 88.12% / 75.62% | [phase-2/aggregated_comparison.csv](results/phase-2/aggregated_comparison.csv) |
+| `ALIF` (`K=100`, binary) | 1 *(seed 42; 3-seed `WP3.1`: `86.25% ± 0.45%`)* | 104.69 | 86.75% | 0.13M | 18.93 uJ *(est.)* | 88.12% / 75.62% | [phase-2/aggregated_comparison.csv](results/phase-2/aggregated_comparison.csv), [wp3_1_completion_report.md](results/phase-4.1/wp3-1-phase2-secondary-seeds/reports/wp3_1_completion_report.md) |
 | `BRF` (`K=64`, binary — *rejected*) | 3 | 83.90 | 70.51% ± 2.32% | 0.27M | 16.28 uJ *(est.)* | 72.66% / 65.34% | [phase-2/aggregated_comparison.csv](results/phase-2/aggregated_comparison.csv) |
+
+*(Seed-coverage note: Phase 4.1 `WP3.1` upgraded 7 Phase 2 cells to 3 seeds [`42, 43, 44`], bringing `17/22` operating points to 3-seed coverage. Five cells remain `seed=42` only: `graded_alif_16bit_ssm`, `alif_identity_adapter_ssm`, `brf_frozen_omega_ablation_ssm`, `lif_ablation_ssm`, and `rf_hard_reset_ablation_ssm`; see [PROJECT_PHASE_STATUS.md](PROJECT_PHASE_STATUS.md).)*
 
 ### 7.3 Variable-Δt Sequence Modelling (Phase 3, SHD `N=2,264`, 3 Seeds)
 
@@ -190,7 +195,7 @@ All documented components reside in [src/neuromorphic_learning/](src/neuromorphi
 | `ARCH-02` (`Dirac + Binary`) | 87.59% ± 2.29% | 87.96% ± 2.27% (`+0.37 pp`) | 88.02% ± 2.30% (`+0.43 pp`) | 55,854 B | [hv04_hv05_full_deployment_report.json](results/phase-4/aggregated/hv04_hv05_full_deployment_report.json) |
 | `ARCH-02-ZOH-QAT` (`ZOH + Binary + QAT`) | 84.23% ± 0.50% | 84.28% ± 0.62% (`+0.04 pp`) | 84.23% ± 0.57% (`0.00 pp`) | 49,249 B | [hv04_hv05_full_deployment_report.json](results/phase-4/aggregated/hv04_hv05_full_deployment_report.json) |
 
-*Discrepancy Note (`ARCH-01` CUDA vs. CPU FP32):* Stage A (`device="cuda"`) records `87.40% ± 1.81%`, whereas `HV-04` (`device="cpu"`) records `87.38% ± 1.79%`. This `0.015 pp` difference comes from **1 sample out of 2,264** on `seed=44` (`2020/2264 = 89.22%` on CUDA vs. `2019/2264 = 89.18%` on CPU) caused by FP32 rounding and per-batch dynamic `amax` scaling in `GradedQuantizer`. In Stage B (`seed=42`, `N=2,264`), `int8_uniform_negative_control` (`8/8/8`) dropped `-8.88 pp` (`78.49%` vs `87.37%`), `log1p_lut@128/256` reached `88.34%`/`87.54%`, whereas `uniform_lut@256` (`24.91%`) and `radix2_shift` (`55.39%`) failed ([stage_b_fidelity_report.json](results/phase-4/aggregated/stage_b_fidelity_report.json)).
+*Discrepancy Note (`ARCH-01` CUDA vs. CPU FP32):* Stage A (`device="cuda"`) records `87.40% ± 1.81%`, whereas `HV-04` (`device="cpu"`) records `87.38% ± 1.79%`. This `0.015 pp` difference comes from **1 sample out of 2,264** on `seed=44` (`2020/2264 = 89.22%` on CUDA vs. `2019/2264 = 89.18%` on CPU) caused by FP32 rounding and per-batch dynamic `amax` scaling in `GradedQuantizer`. **Subsequent Phase 4.1 updates:** `WP1.1` introduced validation-calibrated static scales (`FP32-static`: **`87.34% ± 1.83%`**, identical CPU & CUDA, `0` mismatches; [wp1-1](docs/phase-4.1/wp1-1-static-graded-quantizer-eval.md)); `WP1.2` evaluated non-spiking `ARCH-04` (`86.84% ± 0.61%`) and `ARCH-05` (`87.01% ± 0.79%` SP2 / `87.04% ± 0.72%` L2; [wp1-2](docs/phase-4.1/wp1-2-arch04-arch05-deployment.md)). In Stage B (`seed=42`, `N=2,264`), `int8_uniform_negative_control` (`8/8/8`) dropped `-8.88 pp` (`78.49%` vs `87.37%`), `log1p_lut@128/256` reached `88.34%`/`87.54%`, whereas `uniform_lut@256` (`24.91%`) and `radix2_shift` (`55.39%`) failed ([stage_b_fidelity_report.json](results/phase-4/aggregated/stage_b_fidelity_report.json)).
 
 ### 7.6 Analytical Hardware Resource Estimation (`ARCH-01`, `HV-04`/`HV-05`)
 
@@ -211,19 +216,19 @@ Measured on Windows 11 host (`i7-12650H` 16 threads, `NVIDIA GeForce RTX 3050 Ti
 | `ARCH-02` (`K=64`, Binary) | `cpu(t=1)` / `cuda` | 19.47 / 85.97 | 3.48 / 6.16 | 23.39 / 94.72 | 0.0048 / 0.0084 | `cuda`: **5,912.3 / 452.8** | 22.98 uJ *(est.)* | 155.14 ± 8.45 mJ (`31.03 W` active) |
 | `SigmaDelta` (`K=16`, Binary) | `cpu(t=1)` / `cuda` | 7.06 / 23.32 | 2.50 / 6.04 | 9.62 / 30.83 | 0.0034 / 0.0083 | `cuda`: **8,049.2 / 1,124.4** | 5.89 uJ *(est.)* | 129.77 ± 4.73 mJ (`30.26 W` active) |
 
-Sources: [hv08_latency_report.json](results/phase-4/aggregated/hv08_latency_report.json), [hv09_energy_report.json](results/phase-4/aggregated/hv09_energy_report.json), [cpu_gpu_reference_report.json](results/phase-4/baselines/cpu_gpu_reference_report.json).
+Sources: [hv08_latency_report.json](results/phase-4/aggregated/hv08_latency_report.json), [hv09_energy_report.json](results/phase-4/aggregated/hv09_energy_report.json), [cpu_gpu_reference_report.json](results/phase-4/baselines/cpu_gpu_reference_report.json). *(Historical table above reflects single-seed Phase 4 runs. Subsequent Phase 4.1 updates: **`WP1.3`** collected 3-seed `HV-09` telemetry — `ARCH-01`: `30.90 ± 0.36 uJ` proxy / `66.07 ± 10.99 mJ` GPU gross; [wp1-3](docs/phase-4.1/wp1-3-hv09-three-seed-energy.md). **`WP2.1`** event-driven CSR `SigmaDeltaTokenizer` reduced CPU-1T `B=1` `T_tok` share from `70.9%–81.9%` down to **`28.4%–40.1%`** [`3.9x–8.6x` speedup]; [wp2-1](docs/phase-4.1/wp2-1-host-tokenization-bottleneck.md).)*
 
-### 7.8 Cross-Modal Validation (`Phase 4.1 Wave 4`, `ARCH-01`, 3 Seeds: `42, 43, 44`)
+### 7.8 Cross-Modal Validation (`Phase 4.1 Wave 4` / `HV-12` Software-Only, 3 Seeds: `42, 43, 44`)
 
 Extending beyond `SHD` using `ARCH-01` (`VariableDtSpikingSSM`, `Dirac + graded_8bit + QAT`) with modality-appropriate tokenizers (`SigmaDeltaTokenizer` `K=32` on `N-MNIST` `2,312` ch; `SpatialPatchEventTokenizer` `4x4x2 -> 64` patches on `DVS128 Gesture`; `SigmaDeltaTokenizer` `K=64` on `SSC` `700` ch):
 
-| Modality | FP32 accuracy | SpiNNaker2 retention (`INT8w/INT16s`) | Loihi 2 retention (`INT8w/24-bit`) |
-|---|---:|---:|---:|
-| **N-MNIST** (`N=10,000`) | `98.13 ± 0.09%` | `99.99%` | `100.00%` |
-| **DVS128 Gesture** (`N=264`) | `76.01 ± 1.53%` | `99.34%` | `99.34%` |
-| **SSC** (`N=20,382`) | `77.95 ± 0.42%` | `99.92%` | `99.95%` |
+| Modality | Mean Test Tokens | FP32 accuracy | SpiNNaker2 retention (`INT8w/INT16s`) | Loihi 2 retention (`INT8w/24-bit`) |
+|---|---:|---:|---:|---:|
+| **N-MNIST** (`N=10,000`) | `31.97` (`max=57`) | `98.13% ± 0.09%` | `99.99% ± 0.03%` | `100.00% ± 0.02%` |
+| **DVS128 Gesture** (`N=264`) | **`128.00 ± 0.00`** *(cap hit)* | `76.01% ± 1.53%` *(late-gesture events truncated by `max_tokens=128` cap)* | `99.34% ± 0.57%` | `99.34% ± 0.57%` |
+| **SSC** (`N=20,382`) | `62.76` (`max=152`) | `77.95% ± 0.42%` | `99.92% ± 0.18%` | `99.95% ± 0.18%` |
 
-*(Note: Fixed-point measurements represent software emulation (`log1p_lut@256`), not physical hardware measurements. On `DVS128 Gesture`, `threshold=24.0` saturates `max_tokens=128` on all test samples; see [cross_modal_comparison.csv](results/phase-4.1/wave-4/cross_modal_comparison.csv) and [wave-4-cross-modal-results.md](docs/phase-4.1/wave-4-cross-modal-results.md).)*
+*(**Scope note:** `HV-12` is **COMPLETE in software and fixed-point emulation only** [`log1p_lut@256`], not physical hardware execution. No fixed-window binning [`ToFrame`] baseline was run in Wave 4. On `DVS128 Gesture`, `threshold=24.0` saturates `max_tokens=128` on all test samples, truncating late-gesture events; see [cross_modal_comparison.csv](results/phase-4.1/wave-4/cross_modal_comparison.csv) and [wave-4-cross-modal-results.md](docs/phase-4.1/wave-4-cross-modal-results.md).)*
 
 ---
 
@@ -295,7 +300,7 @@ neuromorphic-representation-learning/
 
 ## 10. Installation and Environment Setup
 
-- **Python Requirement:** `>=3.10,<3.13` ([pyproject.toml](pyproject.toml)); Python `3.11` is recommended, and Python `3.10.0` is the verified local `.venv` runtime (`env_audit.json`: `torch 2.6.0+cu124`, `CUDA 12.4`, `snntorch 1.0.0`, `tonic 1.7.0`, `nir 1.0.8`, `nirtorch 2.6`, `neurobench 2.4.0`, `mlflow 3.18.0`). Avoid Python `3.14+` due to wheel incompatibility.
+- **Python Requirement:** `>=3.10,<3.13` ([pyproject.toml](pyproject.toml)); GitHub Actions CI (`.github/workflows/ci.yml`) targets **`python-version: "3.11"`**, and the verified local `.venv` runtime is **`Python 3.11.9`** *(rebuilt from historical Phase 0–4 `Python 3.10.0` in Phase 4.1 WP0.1; core stack: `torch 2.6.0+cu124`, `CUDA 12.4`, `snntorch 1.0.0`, `tonic 1.7.0`, `nir 1.0.8`, `nirtorch 2.6`, `neurobench 2.4.0`, `mlflow 3.18.0`)*. Avoid Python `3.14+` due to wheel incompatibility.
 - **Standard Software Setup (PowerShell on Windows):**
 
 ```powershell
@@ -377,38 +382,38 @@ pip install -e . --no-deps
 
 ## 12. Testing and Code Quality
 
-Because `tests/phase3/` and `tests/phase4/` are organized without `__init__.py`, run all three `unittest` scopes explicitly:
+Run the exact GitHub Actions CI validation commands (`.github/workflows/ci.yml`, `Python 3.11`):
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v
-.\.venv\Scripts\python.exe -m unittest discover -s tests/phase3 -p "test_*.py" -v
-.\.venv\Scripts\python.exe -m unittest discover -s tests/phase4 -p "test_*.py" -v
+$env:MLFLOW_ALLOW_FILE_STORE="true"
+$env:MLFLOW_DISABLE_AGENT_HINT="1"
 .\.venv\Scripts\python.exe -m ruff check src tests scripts
+.\.venv\Scripts\python.exe -m mypy src
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-- **Verified Test & Lint Results (run in `.venv`):**
-  - Root Phase 0–2 suite (`tests/`): **38/38 passed**
-  - Phase 3 suite (`tests/phase3/`): **19/19 passed**
-  - Phase 4 suite (`tests/phase4/`): **14/14 passed**
-  - Total: **71/71 passing `unittest` checks** and **`ruff check src tests scripts` clean (0 errors)**.
-- **Known Host Tooling Limitations:**
-  - `pytest 9.2.0` fails on `Python 3.10.0` (`AttributeError: 'NodeId' object has no attribute '_str_cache'`); `unittest` is the supported test runner on `.venv`.
-  - Windows Application Control on the development workstation blocks the `mypyc` C-extension DLL (`mypy`) and `_zmq` DLL (`jupyterlab`), so script-based execution and `ruff` are used instead.
-- **Reproducibility Controls:** Fixed seeds (`42, 43, 44`), deterministic CuDNN flags, SHA-256 dataset/checkpoint manifest verification, resolved YAML snapshots, and `requirements-lock.txt`.
+- **Current Validation Baseline (verified at `63245b2`, `2026-12-22`, `Python 3.11.9`):**
+  - `ruff check src tests scripts`: **PASS** (`All checks passed!`)
+  - `python -m mypy src`: **PASS** (`Success: no issues found in 84 source files`) *(exact CI mypy target)*
+  - `python -m pytest -q`: **PASS** (`160 passed`, `0` skipped, `0` failed; verified on host `Python 3.11.9`, see [PROJECT_PHASE_STATUS.md](PROJECT_PHASE_STATUS.md) Section 6)
+- **Historical Test Totals (Superseded):** Phase 4 close (`Python 3.10.0`) ran `71/71` `unittest` checks (`38` root + `19` Phase 3 + `14` Phase 4) due to a `pytest 9.2.0` / `Python 3.10.0` stdlib bug; Phase 4.1 Wave 3 (`dfedaa2`) reported `155 passed` (`83` mypy files). Both are superseded by the Phase 4.1 Wave 4 `Python 3.11.9` suite.
+- **Host Tooling Note:** On the Windows workstation, Windows Application Control blocks `_zmq` (`jupyterlab`); `ruff`, `mypy`, and `pytest` run cleanly on host `Python 3.11.9` (sandboxed runs may hit `WinError 4551` on `torch\lib\shm.dll`).
+- **Reproducibility Controls:** Fixed seeds (`42, 43, 44`), deterministic CuDNN flags, SHA-256/MD5 dataset and checkpoint manifest verification, resolved YAML snapshots, and `requirements-lock.txt`.
 
 ---
 
 ## 13. Research Limitations
 
-1. **SHD-Centric Empirical Validation:** All multi-seed tokenization, variable-$\Delta t$, and fixed-point experiments are evaluated on SHD (`700` cochlear channels). Raw `SSC` and `DVS128 Gesture` archives are absent locally, `N-MNIST` is untrained, and `sMNIST` was run only as a `6k/1k/2k` Phase 1 pilot.
-2. **Zero Physical Neuromorphic Silicon Measurements:** No models have been compiled or executed on physical **Intel Loihi 2** or **SpiNNaker2** hardware, nor in `lava` / `py-spinnaker2` / `brian2` simulators. All silicon power/energy claims remain unverified; Tier 1 `45 nm` Horowitz proxies omit SRAM/DRAM/NoC/leakage energy.
-3. **Host Tokenization Latency Bottleneck:** At $B=1$, Python/PyTorch `SigmaDelta` unrolling (`500 us` steps) accounts for `74%–91%` of end-to-end host latency (`18.26 ms` of `24.58 ms` on `CPU-1T`; `70.13 ms` of `83.90 ms` on CUDA for `ARCH-01`).
-4. **Non-Spiking Operators & NIR Gaps:** `LayerNorm(128)`, `Conv1d + GLU`, and continuous-time complex $\exp(A\Delta t_k)$ are unsupported by stock `nir 1.0.8` and require Lakemont x86 offload (Loihi 2) or custom ARM C microcode (SpiNNaker2).
-5. **Unproven Long-Sequence ($L \ge 1{,}000$) Real Data & Language Modelling:** `K=512` stress testing (`HV-10`) evaluated numerical drift on `16` synthetic sequences, not a real dataset benchmark; `CharLevelLanguageDataset` remains an untrained stub.
+1. **Cross-Modal Scope & DVS128 Token-Cap Saturation:** `SHD`, `N-MNIST`, `DVS128 Gesture`, and `SSC` are now verified locally (MD5 `OK`) and evaluated across 3 seeds in software and fixed-point emulation (Wave 4). However: (a) on `DVS128 Gesture`, `SpatialPatchEventTokenizer` at `threshold=24.0` hits `max_tokens=128` on **all** test samples (`128.00 ± 0.00` tokens), truncating late-gesture events; (b) Wave 4 includes **no fixed-window binning (`ToFrame`) baseline** for `N-MNIST`, `DVS128 Gesture`, or `SSC`; (c) `sMNIST` was run on full `60k/10k` in `WP3.3` (`95.42% ± 1.18%`), while `LRA` (`sCIFAR`/`ListOps`) and `Char-LM` remain untrained.
+2. **Zero Physical Neuromorphic Silicon Measurements (Levels 4–6 Unverified):** No models have been compiled or executed on physical **Intel Loihi 2** or **SpiNNaker2** hardware, nor in `lava` / `py-spinnaker2` / `brian2` simulators. All silicon power/energy claims remain unverified; Tier 1 `45 nm` Horowitz proxies omit SRAM/DRAM/NoC/leakage energy.
+3. **Host Tokenization Latency Bottleneck (CPU-1T Resolved in `WP2.1`; CUDA Pending):** In historical Phase 4 `HV-08` (`_forward_vectorized`, $B=1$), `SigmaDelta` tokenization accounted for `74.3%` (`18.26/24.58 ms`, CPU-1T) and `83.6%` (`70.13/83.90 ms`, CUDA) for `ARCH-01`, `90.8%` median / `91.4%` mean (`85.97/94.72 ms`) for `ARCH-02` CUDA, and `60.9%–93.7%` across all `HV-08` `B=1` configs. In Phase 4.1 `WP2.1`, event-driven CSR tokenization lowered CPU-1T `B=1` share to **`28.4%–40.1%`** (`3.9x–8.6x` speedup); CUDA inputs still use `_forward_vectorized`.
+4. **Non-Spiking Operators & NIR Gaps:** `LayerNorm(128)`, `Conv1d + GLU`, and continuous-time complex $\exp(A\Delta t_k)$ are unsupported by stock `nir 1.0.8` and require Lakemont x86 offload (Loihi 2) or custom ARM C microcode (SpiNNaker2). `WP3.4` evaluated norm-free `A1` (`87.09%`) and ReLU `A4` (`85.25%`) in software, pending hardware compilation.
+5. **Language Modelling & Real $L \ge 1{,}000$ Scaling:** Phase 4.1 `WP3.3` added real long-sequence benchmarks (`sMNIST T=784`: `95.42% ± 1.18%`; real `SHD K=512`: `99.57%` FXP retention, `99.34%` on `1,394` samples with $L \ge 512$), superseding reliance on the `16`-sample synthetic `HV-10` numerical drift test. `CharLevelLanguageDataset` and `LRA` remain untrained.
 6. **Methodological & Coverage Caveats:**
-   - Zero-shot $0.5\times / 2.0\times$ playback speed scaling drops continuous-time SSM accuracy to `35%–50%` (timescale lock-in without speed augmentation or rate normalization).
-   - Phase 3 WP4 `e-prop` (`1`-layer LIF RNN, `35k–109k` params) and `TemporalSpikingPCN` (`F.relu`, non-spiking) used different topologies from `VariableDtSpikingSSM`, confounding capacity vs. learning-rule effects.
-   - `ARCH-04` and `ARCH-05` (`TimeConditionedS5`) were omitted from Phase 4 Stage B/D fixed-point comparisons, `HV-09` GPU energy telemetry covered `seed=42` only, and FP32 `GradedQuantizer` dynamic per-batch `amax` causes a 1-sample CUDA-vs-CPU boundary difference on `ARCH-01` `seed=44`.
+   - Zero-shot $0.5\times / 2.0\times$ playback speed scaling drops baseline continuous-time SSM accuracy (`33.6%–37.4%`); `WP3.2` speed augmentation/normalization raised this to `77.7%–82.0%` at a `5.05–6.85 pp` `1.00×` trade-off.
+   - Historical Phase 3 WP4 `e-prop` (`1`-layer LIF RNN) and `TemporalSpikingPCN` (`F.relu`, non-spiking) used different topologies from `VariableDtSpikingSSM`; `WP2.3` subsequently confirmed a `10.91 pp` matched-architecture `e-prop` gap vs `SG-BPTT`.
+   - `WP1.1` resolved dynamic per-batch `amax` boundary drift (`FP32-static`: `87.34% ± 1.83%`, 0 CPU/CUDA mismatches), `WP1.2` added `ARCH-04`/`ARCH-05`, and `WP1.3` added 3-seed `HV-09` telemetry (historical Phase 4 single-seed/dynamic artifacts remain frozen).
+   - Fixed-point retention is **`99.34% ± 0.57%` on `DVS128 Gesture`** (lower than SHD's `99.92%–100.49%`), and should not be generalized as `99.9%` across all datasets.
 
 ---
 

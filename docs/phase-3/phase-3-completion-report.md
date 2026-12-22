@@ -2,9 +2,11 @@
 
 **Project:** Neuromorphic Representation Learning  
 **Phase:** Phase 3 (Stream 2 — Sequence Modelling & Learning Rules, Co-Design for Stream 3)  
-**Date:** 2026-12-03  
+**Date:** 2026-12-03 *(Historical Phase 3 close snapshot; annotation added 2026-12-22)*  
 **Total Executed Full-Dataset Phase 3 Runs:** **175** (`132` WP2/WP3 across `44` 3-seed groups + `31` WP4 supervised + `12` WP4 Split-SHD)  
 **Historical Preservation:** Zero modifications to Phase 0–2 checkpoints, code baselines, `results/phase-1/`, `results/phase-2/`, or legacy configs.
+
+> **Superseded (Phase 4.1 Wave 4):** Statements below describing `SSC` and `DVS128 Gesture` archives as absent reflect Phase 3 close (2026-12-03). Both archives (plus `N-MNIST`) are now verified locally and used in Phase 4.1 Wave 4 3-seed software and fixed-point emulation ([wave-4-final-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-final-report.md)). For current status, see [PROJECT_PHASE_STATUS.md](file:///d:/neuromorphic-representation-learning/PROJECT_PHASE_STATUS.md). Hardware Levels 4–6 remain unverified.
 
 ---
 

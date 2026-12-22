@@ -113,6 +113,8 @@ All experiments were executed sequentially on the single local `NVIDIA GeForce R
 
 *Compute note:* Each `ALIF` run required `~14–32 min` and each `BRF` run required `~20–83 min` (during laptop thermal throttling) on `RTX 3050 Ti`; multi-seed completion of the remaining secondary budget cells was documented transparently as deferred rather than fabricated or approximated.
 
+> **Superseded (Phase 4.1 Wave 4):** Phase 4.1 `WP3.1` ([wp3_1_completion_report.md](file:///d:/neuromorphic-representation-learning/results/phase-4.1/wp3-1-phase2-secondary-seeds/reports/wp3_1_completion_report.md)) subsequently completed seeds `43` and `44` for the 7 deferred cells (`alif_ssm` `K=16, 32, 100, 128`; `graded_alif_8bit_ssm` `K=64`; `brf_ssm` `K=32, 100`), bringing `17/22` operating points to 3-seed coverage. Five cells remain `seed=42` only: `graded_alif_16bit_ssm` (`K=64`), `alif_identity_adapter_ssm` (`K=64`), `brf_frozen_omega_ablation_ssm` (`K=64`), `lif_ablation_ssm` (`K=64`), and `rf_hard_reset_ablation_ssm` (`K=64`). See Section 19 below and [PROJECT_PHASE_STATUS.md](file:///d:/neuromorphic-representation-learning/PROJECT_PHASE_STATUS.md).
+
 ---
 
 ## 8. Accuracy and Task Performance Across Token Budgets
@@ -364,7 +366,7 @@ Evaluated via post-training and QAT-aware quantized evaluation (`quantization.py
 
 1. **Irregular Inter-Token Intervals ($\Delta t_k$) vs. LTI Backbone:** In Phase 2, `SpikingSSMBaseline` (`SS4DBlock`) was intentionally held fixed, so it treats variable-interval emitted tokens as discrete sequence steps ignoring $\Delta t_k$ (`D3` control). **Phase 3 Stream 2 Recommendation:** Condition S5 / Spiking-SSM continuous-time state transitions directly on `out.token_timestamps_us` ($\Delta t_k = t_k - t_{k-1}$) using **`SigmaDeltaTokenizer` (`K=16..100`)** and **`ALIFTokenizer` (`K=64..100`)**, and extend sweeps to `SSC` and `DVS128 Gesture`.
 2. **Low-Budget `ALIF` Capacity & Epoch Budget:** `ALIFTokenizer` at `K<=32` suffered from aggressive token penalties under `dt=3000 us` and `12` epochs; future Stream 2 experiments should decouple time-bin resolution or pretrain `ALIF` with warm-up budgets.
-3. **Unrun Secondary Seeds & Physical Silicon:** Secondary single-seed points (`ALIF K={16,32,100,128}` seeds `43–44`, `BRF K={16,32,100,128}` additional seeds, `graded_alif` seeds `43–44`) remain deferred due to sequential `4 GiB` GPU compute constraints, and physical energy measurements await Stream 3 `py-spinnaker2` / `Lava` deployment.
+3. **Unrun Secondary Seeds & Physical Silicon:** Secondary single-seed points (`ALIF K={16,32,100,128}` seeds `43–44`, `BRF K={16,32,100,128}` additional seeds, `graded_alif` seeds `43–44`) remain deferred due to sequential `4 GiB` GPU compute constraints, and physical energy measurements await Stream 3 `py-spinnaker2` / `Lava` deployment. *(**Superseded (Phase 4.1 Wave 4):** `WP3.1` completed seeds `43–44` for `ALIF K={16,32,100,128}`, `graded_alif_8bit_ssm K=64`, and `BRF K={32,100}`; `graded_alif_16bit_ssm` and the 4 single-seed controlled ablations remain `seed=42` only. Physical silicon remains unverified.)*
 
 ---
 
@@ -377,3 +379,6 @@ Evaluated via post-training and QAT-aware quantized evaluation (`quantization.py
 - **`ALIF` ($K=100, 128$):** `86.25% ± 0.45%` (`K=100`, `n=3`) and `86.78% ± 1.65%` (`K=128`, `n=3`).
 - **`Graded ALIF` (`8-bit`, $K=64$):** `84.32% ± 1.19%` (`n=3`: `85.51%`, `84.32%`, `83.13%`).
 - **`BRF` ($K=32, 100$):** `69.63% ± 1.02%` (`K=32`, `n=3`) and `74.79% ± 2.15%` (`K=100`, `n=3`).
+
+**Remaining Single-Seed (`seed=42`) Phase 2 Cells (5 of 22 Operating Points):**
+`graded_alif_16bit_ssm` (`K=64`, `86.00%`), `alif_identity_adapter_ssm` (`K=64`, `82.29%`), `brf_frozen_omega_ablation_ssm` (`K=64`, `71.91%`), `lif_ablation_ssm` (`K=64`, `74.07%`), and `rf_hard_reset_ablation_ssm` (`K=64`, `78.75%`). Canonical status: [PROJECT_PHASE_STATUS.md](file:///d:/neuromorphic-representation-learning/PROJECT_PHASE_STATUS.md).

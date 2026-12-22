@@ -6,6 +6,8 @@
 **Starting HEAD SHA:** `dfedaa2` (`fix(ci): restore Wave 3 reproducibility and test portability`)  
 **Scope:** Pre-execution audit for Phase 4.1 — Wave 4 (Cross-Modal Data Validation)
 
+> **Superseded (Phase 4.1 Wave 4):** This pre-execution audit snapshot (2026-12-10) captured the repository state *before* Wave 4 downloaded `N-MNIST`, `DVS128 Gesture`, and `SSC` and ran the 3-seed cross-modal benchmarks. All three datasets are now present locally (MD5 verified) and Wave 4 is **COMPLETE** in software and fixed-point emulation; see [wave-4-final-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-final-report.md) and [PROJECT_PHASE_STATUS.md](file:///d:/neuromorphic-representation-learning/PROJECT_PHASE_STATUS.md).
+
 ---
 
 ## 1. Current Repository State

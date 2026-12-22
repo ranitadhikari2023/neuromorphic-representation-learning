@@ -6,6 +6,8 @@
 **Detailed Fidelity Report:** [numerical-fidelity-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/numerical-fidelity-report.md)  
 **Early Probe Report:** [early-hardware-probe-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4/early-hardware-probe-report.md)
 
+> **Superseded (Phase 4.1 Wave 4):** This report preserves the original Phase 4 close snapshot (2026-12-04). Subsequent Phase 4.1 work superseded five historical items: (1) `WP1.1` established `FP32-static` (`87.34% ± 1.83%`, 0 CPU/CUDA mismatches); (2) `WP1.2` evaluated `ARCH-04`/`ARCH-05`; (3) `WP1.3` collected 3-seed `HV-09` GPU telemetry; (4) `WP2.1` reduced CPU-1T `B=1` tokenization share to `28.4%–40.1%` (historical `HV-08` `90.8%` med / `91.4%` mean came from `ARCH-02` CUDA, not `ARCH-01`); and (5) **Wave 4 completed cross-modal `HV-12` in software & fixed-point emulation only** (`N-MNIST`, `DVS128 Gesture`, `SSC`, seeds `42, 43, 44`; [wave-4-final-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-final-report.md)). Hardware Levels 4–6 remain unverified. Canonical status: [PROJECT_PHASE_STATUS.md](file:///d:/neuromorphic-representation-learning/PROJECT_PHASE_STATUS.md).
+
 ---
 
 ## 1. Boundary Declaration: Verified Software/Host Evidence vs. Blocked Hardware Evidence
@@ -60,7 +62,7 @@ Measured on Windows 11 host (`i7-12650H`, 16 logical threads; `RTX 3050 Ti Lapto
 | `K=100 (SigmaDelta Binary)` | `cpu(t=1)` | 29.97 | **4.75** | 10.53 | **35.21** | **0.0065** | 280.1 | 71.8 |
 | `K=100 (SigmaDelta Binary)` | `cuda` | 130.34 | 7.19 | 14.91 | 139.08 | 0.0098 | **3,779.9** | **306.3** |
 
-In `HV-11` (`T_tok` excluded for pure model forward): `ARCH-01` `CPU-1T` achieves `4.70 ms` median (`q_RTF = 0.0064`), outperforming `CPU-MT` (`7.14 ms`) and `GPU-FP32` (`9.98 ms`), whereas `GPU-AMP-FP16` (`4,355.2` samples/s) and `GPU-FP32` (`4,309.0` samples/s) lead batched inference. Furthermore, **tokenization dominates end-to-end host latency (`74%–91%` of $T_{\text{e2e}}$ at $B=1$)**, identifying on-sensor / AER streaming tokenization as the primary deployment latency lever.
+In `HV-11` (`T_tok` excluded for pure model forward): `ARCH-01` `CPU-1T` achieves `4.70 ms` median (`q_RTF = 0.0064`), outperforming `CPU-MT` (`7.14 ms`) and `GPU-FP32` (`9.98 ms`), whereas `GPU-AMP-FP16` (`4,355.2` samples/s) and `GPU-FP32` (`4,309.0` samples/s) lead batched inference. Furthermore, **tokenization dominated historical `HV-08` host latency (`74.3%` CPU-1T / `83.6%` CUDA for `ARCH-01`; `90.8%` med / `91.4%` mean for `ARCH-02` CUDA; `60.9%–93.7%` across all `B=1` configs)** — **Superseded (Phase 4.1 `WP2.1`):** event-driven CSR tokenization lowered CPU-1T `B=1` share to `28.4%–40.1%` ([wp2-1-host-tokenization-bottleneck.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wp2-1-host-tokenization-bottleneck.md)), while CUDA still runs `_forward_vectorized`.
 
 ---
 

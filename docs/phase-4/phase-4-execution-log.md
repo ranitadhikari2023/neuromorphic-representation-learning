@@ -5,6 +5,8 @@
 **Target Platforms:** Intel Loihi 2 and SpiNNaker2  
 **Status Summary:** All dependency-ready software, fixed-point conversion, analytical hardware partitioning, C/NIR kernel emission, CPU/GPU latency (`HV-08`, `HV-11`), host GPU power telemetry (`HV-09`), and long-sequence stability tests (`HV-10`) were executed cleanly. External neuromorphic SDK simulators (`lava`, `py-spinnaker2`, `brian2`), physical Loihi 2 / SpiNNaker2 silicon (`HV-02`..`HV-10` hardware runs), and cross-modal SSC/DVS128 hardware validation (`HV-12`) remain **BLOCKED** pending SDK installation, INRC / SpiNNcloud access, and raw SSC/DVS128 archives.
 
+> **Superseded (Phase 4.1 Wave 4):** Cross-modal `HV-12` **software and fixed-point emulation** (`N-MNIST`, `DVS128 Gesture`, `SSC`, seeds `42, 43, 44`) is now **COMPLETE** ([wave-4-final-report.md](file:///d:/neuromorphic-representation-learning/docs/phase-4.1/wave-4-final-report.md)), and the raw `SSC` and `DVS128 Gesture` archives are verified locally (MD5 `OK`). External SDK simulators and physical silicon (Levels 4–6) remain **UNVERIFIED**. Canonical status: [PROJECT_PHASE_STATUS.md](file:///d:/neuromorphic-representation-learning/PROJECT_PHASE_STATUS.md).
+
 ---
 
 ## 1. Chronological Execution Record
